@@ -25,6 +25,10 @@ local playlists, and merging segments into MP4 with ffmpeg. See
   gitignored `vendor/ffmpeg/`). Never commit binaries; keep `ffmpeg.LICENSE`
   and `ffmpeg.README` bundled with each build.
 - **Keep the upstream copyright line in `LICENSE`** (MIT requires it).
+- **Fonts are bundled, never fetched.** The UI uses Noto Sans from
+  `@fontsource-variable/*`, set up in `src/renderer/src/fonts.css`; use
+  `var(--app-font)` rather than naming font families (monospace excepted). Keep
+  the OFL license files shipped (`extraResources` → `Resources/licenses/`).
 
 ## Build & test
 

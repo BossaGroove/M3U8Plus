@@ -1,0 +1,49 @@
+/*
+ * App font: Noto Sans everywhere, bundled with the app (Fontsource variable fonts,
+ * SIL Open Font License 1.1); nothing is loaded from the network.
+ *
+ * Latin letters and digits always come from Noto Sans, so they look the same in
+ * every language. CJK text comes from the Noto Sans variant of the UI language:
+ * Chinese and Japanese share code points but draw many of them differently, so
+ * Japanese uses JP, Simplified Chinese SC and Traditional Chinese (Hong Kong) HK.
+ * The other two variants stay as fallbacks for user content in another script.
+ * Each font is split into unicode-range slices; only the slices in use are loaded.
+ */
+@import '@fontsource-variable/noto-sans/wght.css';
+@import '@fontsource-variable/noto-sans-jp/wght.css';
+@import '@fontsource-variable/noto-sans-sc/wght.css';
+@import '@fontsource-variable/noto-sans-hk/wght.css';
+
+:root {
+  --app-font-latin: 'Noto Sans Variable';
+  /* en / de: CJK only appears in user content (task names, URLs). */
+  --app-font-cjk: 'Noto Sans SC Variable', 'Noto Sans HK Variable', 'Noto Sans JP Variable';
+  --app-font: var(--app-font-latin), var(--app-font-cjk), sans-serif;
+  /* Element Plus components read this variable (its default lists Arial, PingFang SC, ...). */
+  --el-font-family: var(--app-font);
+}
+
+:root:lang(ja) {
+  --app-font-cjk: 'Noto Sans JP Variable', 'Noto Sans SC Variable', 'Noto Sans HK Variable';
+}
+
+:root:lang(zh-CN) {
+  --app-font-cjk: 'Noto Sans SC Variable', 'Noto Sans HK Variable', 'Noto Sans JP Variable';
+}
+
+:root:lang(zh-HK) {
+  --app-font-cjk: 'Noto Sans HK Variable', 'Noto Sans SC Variable', 'Noto Sans JP Variable';
+}
+
+html,
+body,
+button,
+input,
+textarea,
+select {
+  font-family: var(--app-font);
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+}

@@ -16,7 +16,9 @@ HLS video streams.
 | HTTP proxy | ✓ |
 
 Available in English, 繁體中文, 简体中文, 日本語 and Deutsch. It follows the system
-language by default; change it in Settings.
+language by default; change it in Settings. The interface uses Google's Noto Sans
+in every language (bundled with the app), with the matching Japanese, Simplified
+Chinese or Hong Kong Chinese variant for CJK text.
 
 # How it works
 
@@ -98,6 +100,7 @@ yarn build
 | `src/renderer/` | UI: Vue 3 + Element Plus (main window `index.html`, player `player.html`) |
 | `src/shared/` | Types and the IPC contract shared by the main process and the UI |
 | `src/locale/` | Translations: `en.json` (base language), `zh-HK.json`, `zh-CN.json`, `ja.json`, `de.json` |
+| `src/renderer/src/fonts.css` | App font: bundled Noto Sans, CJK variant chosen by the UI language |
 | `resource/icon/` | App and tray icons |
 | `scripts/fetch-ffmpeg.mjs` | Downloads and verifies FFmpeg per platform |
 | `scripts/check-locales.mjs` | Checks that every locale has the same messages and placeholders (part of `yarn typecheck`) |
@@ -136,8 +139,11 @@ yarn release-mac
 
 Windows packaging (`yarn pack-win`) isn't maintained or tested at the moment.
 
-### FFmpeg license
+### Third-party licenses
 
-The bundled FFmpeg is a separate, GPL-licensed program. Its license text and
-build notes ship with the app (`Contents/Resources/ffmpeg.LICENSE` and
-`ffmpeg.README` inside the installer).
+- **FFmpeg** is a separate, GPL-licensed program. Its license text and build
+  notes ship with the app (`Contents/Resources/ffmpeg.LICENSE` and
+  `ffmpeg.README`).
+- **Noto Sans** fonts (Latin, JP, SC, HK; via [Fontsource](https://fontsource.org))
+  are licensed under the SIL Open Font License 1.1. The license texts ship with
+  the app (`Contents/Resources/licenses/`).
