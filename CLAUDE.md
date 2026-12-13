@@ -1,0 +1,59 @@
+# CLAUDE.md
+
+Guidance for AI-assisted development in this repository.
+
+## What this is
+
+**M3U8 Plus** is a desktop app (Electron, macOS first) for downloading HLS
+(M3U8) video: on-demand and live streams, AES-128 decryption, custom headers,
+local playlists, and merging segments into MP4 with ffmpeg. See
+[README.md](README.md) for features and build instructions.
+
+## Hard rules
+
+- **No tracking.** No analytics, telemetry, update pings or other third-party
+  network calls. The app only contacts the stream URLs the user enters,
+  through the proxy they configure.
+- **The UI stays sandboxed.** Windows run with `sandbox: true`,
+  `contextIsolation: true` and no `nodeIntegration`. A new capability gets a
+  typed channel in `src/shared/ipc.ts` (including the runtime allowlist), a
+  handler in `src/main/ipc.ts`, and argument checks there. Never loosen
+  `webPreferences` or the Content-Security-Policy to make something work.
+- **TypeScript stays on 6.0.x.** vue-tsc needs the compiler API that
+  TypeScript 7 no longer ships.
+- **ffmpeg comes from `scripts/fetch-ffmpeg.mjs`** (SHA-256 pinned, into the
+  gitignored `vendor/ffmpeg/`). Never commit binaries; keep `ffmpeg.LICENSE`
+  and `ffmpeg.README` bundled with each build.
+- **Keep the upstream copyright line in `LICENSE`** (MIT requires it).
+
+## Build & test
+
+```bash
+yarn              # install; postinstall fetches ffmpeg
+yarn dev          # dev build with hot reload for the UI
+yarn typecheck    # tsc (main/preload/shared) + vue-tsc (renderer)
+yarn build        # typecheck + electron-vite build -> out/
+yarn pack-mac     # arm64 + x64 DMGs in dist/ (never publishes)
+```
+
+Electron downloads its binary on first use; after any `yarn add` / `yarn
+remove`, `yarn dev` fetches it again (or run
+`node node_modules/electron/install.js`).
+
+## Conventions
+
+- Electron 45, macOS 13+. electron-vite: ESM main process, CommonJS preload
+  (required for sandboxed preloads), Vue 3 + Element Plus renderer. Strict
+  TypeScript with `verbatimModuleSyntax` (use `import type`).
+- UI text is Chinese (zh-CN); keep the existing wording unless a change is
+  decided.
+- Commit style: short imperative subject; group by feature.
+- `TODO(bug)` comments and IDs like "D1" refer to the defect list in the
+  maintainers' private working docs (see below); treat them as stable
+  identifiers.
+
+## Private working docs
+
+If an `internal/` directory exists in this checkout (a separate private
+repository, gitignored here), read `internal/CLAUDE.md` before starting
+work. It carries the full project context.
