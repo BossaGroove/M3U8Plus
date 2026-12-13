@@ -8,7 +8,9 @@ import SettingsTab from './components/SettingsTab.vue'
 import TaskList from './components/TaskList.vue'
 import { useConfig } from './composables/useConfig'
 import { useTasks } from './composables/useTasks'
+import { elementLocale, useT } from './i18n'
 
+const t = useT()
 const { version, activeTab, load: loadConfig } = useConfig()
 const { load: loadTasks } = useTasks()
 
@@ -24,19 +26,21 @@ function hideWindow(): void {
 </script>
 
 <template>
-  <div class="app">
-    <header class="app-header">
-      <div class="title">M3U8 Plus v{{ version }}</div>
-      <div class="system-tool">
-        <el-button class="tool-button" :icon="Setting" title="设置" @click="activeTab = 'setting'" />
-        <el-button class="tool-button" :icon="Close" title="隐藏到托盘" @click="hideWindow" />
-      </div>
-    </header>
-    <el-tabs v-model="activeTab" type="border-card" class="main-tabs">
-      <el-tab-pane label="M3U8视频下载" name="download"><TaskList /></el-tab-pane>
-      <el-tab-pane label="M3U8批量下载" name="batch"><BatchTab /></el-tab-pane>
-      <el-tab-pane label="合并视频片段" name="merge"><MergeTab /></el-tab-pane>
-      <el-tab-pane label="设置" name="setting"><SettingsTab /></el-tab-pane>
-    </el-tabs>
-  </div>
+  <el-config-provider :locale="elementLocale">
+    <div class="app">
+      <header class="app-header">
+        <div class="title">M3U8 Plus v{{ version }}</div>
+        <div class="system-tool">
+          <el-button class="tool-button" :icon="Setting" :title="t('header.settings')" @click="activeTab = 'setting'" />
+          <el-button class="tool-button" :icon="Close" :title="t('header.hide')" @click="hideWindow" />
+        </div>
+      </header>
+      <el-tabs v-model="activeTab" type="border-card" class="main-tabs">
+        <el-tab-pane :label="t('tabs.download')" name="download"><TaskList /></el-tab-pane>
+        <el-tab-pane :label="t('tabs.batch')" name="batch"><BatchTab /></el-tab-pane>
+        <el-tab-pane :label="t('tabs.merge')" name="merge"><MergeTab /></el-tab-pane>
+        <el-tab-pane :label="t('tabs.settings')" name="setting"><SettingsTab /></el-tab-pane>
+      </el-tabs>
+    </div>
+  </el-config-provider>
 </template>

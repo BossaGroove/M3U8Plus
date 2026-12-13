@@ -4,7 +4,9 @@ import { ref } from 'vue'
 import { api } from '../api'
 import { useConfig } from '../composables/useConfig'
 import { useTasks } from '../composables/useTasks'
+import { useT } from '../i18n'
 
+const t = useT()
 const { requireSaveDir } = useConfig()
 const { sharedForm } = useTasks()
 const m3u8Urls = ref('')
@@ -12,7 +14,7 @@ const m3u8Urls = ref('')
 async function submit(): Promise<void> {
   if (!requireSaveDir()) return
   if (!m3u8Urls.value) {
-    ElMessage({ type: 'error', message: '请输入正确的M3U8-URL', offset: 100, duration: 1000 })
+    ElMessage({ type: 'error', message: t('batch.invalidSource'), offset: 100, duration: 1000 })
     return
   }
   const reply = await api.invoke('tasks:add-batch', {
@@ -22,10 +24,11 @@ async function submit(): Promise<void> {
     myKeyIV: '',
     taskName: ''
   })
+  if (!reply.messageKey) return
   ElNotification({
-    title: '提示',
+    title: t('common.notice'),
     type: reply.code === 0 ? 'success' : 'error',
-    message: reply.message,
+    message: t(`addTask.${reply.messageKey}`, reply.params ?? {}),
     showClose: true,
     duration: 3000,
     position: 'bottom-right'
@@ -34,28 +37,18 @@ async function submit(): Promise<void> {
 </script>
 
 <template>
-  <el-form label-width="130px" class="batch-form">
-    <el-form-item label="批量视频源">
-      <el-input
-        v-model="m3u8Urls"
-        type="textarea"
-        :rows="6"
-        :placeholder="'请输入一行一个M3U8视频源，格式：视频源----任务名（可空）,例如：\nhttps://host/index1.m3u8----第一个视频\nhttps://host/index2.m3u8----第二个视频\nhttps://host/index3.m3u8'"
-      />
+  <el-form label-width="auto" class="batch-form">
+    <el-form-item :label="t('batch.sources')">
+      <el-input v-model="m3u8Urls" type="textarea" :rows="6" :placeholder="t('batch.sourcesPlaceholder')" />
     </el-form-item>
-    <el-form-item label="附加头">
-      <el-input
-        v-model="sharedForm.headers"
-        type="textarea"
-        :rows="4"
-        :placeholder="'[可空] 请输入一行一个Header，例如：\nOrigin: http://www.host.com\nReferer: http://www.host.com'"
-      />
+    <el-form-item :label="t('newTask.headers')">
+      <el-input v-model="sharedForm.headers" type="textarea" :rows="4" :placeholder="t('newTask.headersPlaceholder')" />
     </el-form-item>
-    <el-form-item label="合并完成">
-      <el-checkbox v-model="sharedForm.taskIsDelTs">删除TS片段</el-checkbox>
+    <el-form-item :label="t('newTask.afterMerge')">
+      <el-checkbox v-model="sharedForm.taskIsDelTs">{{ t('newTask.deleteSegments') }}</el-checkbox>
     </el-form-item>
     <el-form-item>
-      <el-button type="primary" class="wide-button" @click="submit">批量下载</el-button>
+      <el-button type="primary" class="wide-button" @click="submit">{{ t('batch.start') }}</el-button>
     </el-form-item>
   </el-form>
 </template>

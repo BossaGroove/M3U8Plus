@@ -31,7 +31,7 @@ export async function startDownloadLive(input: DownloadInput): Promise<void> {
     segment_total: 100,
     segment_downloaded: countDownloaded,
     time: formatDateTime(),
-    status: '初始化...',
+    status: { key: 'initializing' },
     isLiving: true,
     myKeyIV,
     taskName,
@@ -64,7 +64,7 @@ export async function startDownloadLive(input: DownloadInput): Promise<void> {
       parser.push(body)
       parser.end()
       const segments = parser.manifest.segments
-      logger.info(`解析到 ${segments.length} 片段`)
+      logger.info(`live playlist: ${segments.length} segments`)
       if (!segments.length) break
 
       // Time the next playlist reload from when this round of downloads started.
@@ -110,7 +110,7 @@ export async function startDownloadLive(input: DownloadInput): Promise<void> {
               ffmpeg.done.then(
                 () => {
                   video.videopath = outPath
-                  video.status = '已完成'
+                  video.status = { key: 'done' }
                   sendToRenderer('task-notify-end', video)
                   saveTasks()
                 },
@@ -118,7 +118,7 @@ export async function startDownloadLive(input: DownloadInput): Promise<void> {
               ).catch((error: unknown) => logger.error(error))
             } else {
               video.videopath = outPath
-              video.status = '已完成，未发现本地FFMPEG，不进行合成。'
+              video.status = { key: 'doneNoFfmpeg' }
               sendToRenderer('task-notify-update', video)
             }
           }
@@ -129,7 +129,7 @@ export async function startDownloadLive(input: DownloadInput): Promise<void> {
           }
           countDownloaded++
           video.segment_downloaded = countDownloaded
-          video.status = `直播中... [${countDownloaded}]`
+          video.status = { key: 'liveRecording', params: { count: countDownloaded } }
           sendToRenderer('task-notify-update', video)
           break
         }
@@ -152,7 +152,7 @@ export async function startDownloadLive(input: DownloadInput): Promise<void> {
 
   if (countDownloaded <= 0) {
     video.videopath = ''
-    video.status = '已完成，下载失败'
+    video.status = { key: 'liveFailed' }
     sendToRenderer('task-notify-end', video)
   }
 }

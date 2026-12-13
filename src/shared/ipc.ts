@@ -1,5 +1,7 @@
+import type { LanguageSetting, Locale } from './i18n'
 import type {
   ConfigDirReply,
+  LanguageReply,
   MergeTsRequest,
   MergeTsStatus,
   TaskAddMultiRequest,
@@ -25,6 +27,8 @@ export interface InvokeChannels {
   'tasks:clear': [[], void]
   'config:get': [[], ConfigDirReply]
   'config:set-proxy': [[proxy: string], void]
+  /** Saves the language choice, applies it everywhere (also broadcast as locale-changed). */
+  'config:set-language': [[language: LanguageSetting], LanguageReply]
   /** Folder picker for the save folder; returns the new config, or null when cancelled. */
   'dialog:choose-save-dir': [[], ConfigDirReply | null]
   /** File picker for a local .m3u8; returns a file:/// URL, or null when cancelled. */
@@ -45,6 +49,8 @@ export interface EventChannels {
   'task-notify-update': [task: VideoTask]
   'task-notify-end': [task: VideoTask]
   'start-merge-ts-status': [status: MergeTsStatus]
+  /** Sent to every window when the language changes. */
+  'locale-changed': [locale: Locale]
 }
 
 export type InvokeChannel = keyof InvokeChannels
@@ -64,6 +70,7 @@ export const INVOKE_CHANNELS: readonly InvokeChannel[] = [
   'tasks:clear',
   'config:get',
   'config:set-proxy',
+  'config:set-language',
   'dialog:choose-save-dir',
   'dialog:choose-m3u8',
   'dialog:choose-ts',
@@ -77,7 +84,8 @@ export const EVENT_CHANNELS: readonly EventChannel[] = [
   'task-notify-create',
   'task-notify-update',
   'task-notify-end',
-  'start-merge-ts-status'
+  'start-merge-ts-status',
+  'locale-changed'
 ]
 
 /** What the preload script exposes to the UI as `window.api`. */

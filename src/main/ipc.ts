@@ -3,8 +3,10 @@ import path from 'node:path'
 import { app, dialog, ipcMain, shell, type IpcMainInvokeEvent, type OpenDialogOptions, type OpenDialogReturnValue } from 'electron'
 import type { InvokeArgs, InvokeChannel, InvokeResult } from '../shared/ipc'
 import type { ConfigDirReply, DownloadInput, MergeTsRequest, TaskAddMultiRequest, TaskAddRequest } from '../shared/types'
+import { isLanguageSetting, type LanguageSetting, type Locale } from '../shared/i18n'
 import { resolveFfmpegPath } from './ffmpeg'
 import { setProxy } from './http'
+import { currentLocale, systemLocale, t } from './i18n'
 import { logDir, logger } from './logger'
 import { settings } from './settings'
 import { addDefaultOriginReferer, parseHeaders } from './tasks/headers'
@@ -80,11 +82,18 @@ function currentConfig(): ConfigDirReply {
   return {
     config_save_dir: settings.get('SaveVideoDir'),
     config_ffmpeg: resolveFfmpegPath(),
-    config_proxy: settings.get('config_proxy')
+    config_proxy: settings.get('config_proxy'),
+    language: settings.get('language'),
+    locale: currentLocale(),
+    systemLocale: systemLocale()
   }
 }
 
-export function registerIpcHandlers(): void {
+/**
+ * Registers every request handler. `onLanguageChange` applies a new language
+ * app-wide (menus, open windows) and returns the resulting locale.
+ */
+export function registerIpcHandlers(onLanguageChange: (language: LanguageSetting) => Locale): void {
   handle('app:get-version', () => app.getVersion())
 
   handle('window:hide', () => hideMainWindow())
@@ -113,13 +122,13 @@ export function registerIpcHandlers(): void {
       if (manifest.endList) {
         const duration = manifest.segments.reduce((sum, segment) => sum + segment.duration, 0)
         run(startDownload(input))
-        return { code: 0, message: `点播资源解析成功，有 ${count} 个片段，时长：${formatTime(duration)}，即将开始缓存...` }
+        return { code: 0, messageKey: 'vodReady', params: { count, duration: formatTime(duration) } }
       }
       run(startDownloadLive(input))
-      return { code: 0, message: '直播资源解析成功，即将开始缓存...' }
+      return { code: 0, messageKey: 'liveReady' }
     }
-    if (manifest.playlists?.length) return { code: 1, message: '', playlists: manifest.playlists }
-    return { code: -1, message: '解析资源失败！' }
+    if (manifest.playlists?.length) return { code: 1, playlists: manifest.playlists }
+    return { code: -1, messageKey: 'parseFailed' }
   })
 
   handle('tasks:add-batch', (_event, request) => {
@@ -146,7 +155,7 @@ export function registerIpcHandlers(): void {
       run(startDownload(input, iidx))
       iidx++
     }
-    return { code: 0, message: '批量添加成功，正在下载...' }
+    return { code: 0, messageKey: 'batchAdded' }
   })
 
   handle('tasks:delete', (_event, id) => {
@@ -162,7 +171,7 @@ export function registerIpcHandlers(): void {
     logger.info(String(id))
     if (!running.has(id)) {
       // TODO(bug): tasks interrupted by quitting the app can't be resumed (nothing is running after a restart).
-      logger.info('不存在此任务')
+      logger.info(`task ${id} is not running in this session`)
       return null
     }
     const resume = !running.get(id)
@@ -185,32 +194,39 @@ export function registerIpcHandlers(): void {
     setProxy(proxy)
   })
 
+  handle('config:set-language', (_event, language) => {
+    if (!isLanguageSetting(language)) throw new TypeError(`unknown language: ${String(language)}`)
+    settings.set('language', language)
+    const locale = onLanguageChange(language)
+    return { language, locale }
+  })
+
   handle('dialog:choose-save-dir', async () => {
     const saveDir = settings.get('SaveVideoDir')
-    logger.debug(`初始目录 ${saveDir}`)
+    logger.debug(`choose save dir, current: ${saveDir}`)
     const result = await openDialog({
-      title: '请选择文件夹',
+      title: t('native.dialog.chooseSaveDir'),
       defaultPath: saveDir || '',
       properties: ['openDirectory', 'createDirectory']
     })
     if (result.canceled || result.filePaths.length !== 1) return null
-    logger.debug(`选择目录 ${result.filePaths[0]}`)
+    logger.debug(`save dir chosen: ${result.filePaths[0]}`)
     settings.set('SaveVideoDir', result.filePaths[0])
     return currentConfig()
   })
 
   handle('dialog:choose-m3u8', async () => {
-    const result = await openDialog({ title: '请选择一个M3U8文件', properties: ['openFile'] })
+    const result = await openDialog({ title: t('native.dialog.chooseM3u8'), properties: ['openFile'] })
     return !result.canceled && result.filePaths.length === 1 ? `file:///${result.filePaths[0]}` : null
   })
 
   handle('dialog:choose-ts', async () => {
     const result = await openDialog({
-      title: '请选择欲合并的TS文件',
+      title: t('native.dialog.chooseTs'),
       properties: ['openFile', 'multiSelections'],
       filters: [
-        { name: '视频片段', extensions: ['ts'] },
-        { name: '所有文件', extensions: ['*'] }
+        { name: t('native.dialog.tsFilter'), extensions: ['ts'] },
+        { name: t('native.dialog.allFiles'), extensions: ['*'] }
       ]
     })
     if (result.canceled || !result.filePaths.length) return null

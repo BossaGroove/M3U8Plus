@@ -1,27 +1,58 @@
 <script setup lang="ts">
 import { FolderOpened } from '@element-plus/icons-vue'
-import { onBeforeUnmount, ref } from 'vue'
-import type { MergeTsRequest } from '../../../shared/types'
+import { computed, onBeforeUnmount, ref } from 'vue'
+import type { MergeStage, MergeTsRequest } from '../../../shared/types'
 import { api } from '../api'
 import { useConfig } from '../composables/useConfig'
+import { useT } from '../i18n'
 
+const t = useT()
 const { requireSaveDir } = useConfig()
 
-/** Text shown in the input: a folder path or "选择了 [n] 个视频". */
-const tsDirLabel = ref('')
 const tsFiles = ref<string[]>([])
+/** A dropped folder's path, shown when the input doesn't show the selection count. */
+const folderText = ref('')
+const showSelection = ref(false)
 const taskName = ref('')
 const mergeType = ref<MergeTsRequest['mergeType']>('speed')
 const progress = ref(0)
-const status = ref('')
+const stage = ref<MergeStage | null>(null)
+const detail = ref('')
 const resultDir = ref('')
 const resultPath = ref('')
+
+/** The input shows "n videos selected" (translated) or a folder path; clearing it resets both. */
+const inputText = computed({
+  get: () => (showSelection.value ? t('merge.selected', tsFiles.value.length) : folderText.value),
+  set: (value: string) => {
+    showSelection.value = false
+    folderText.value = value
+  }
+})
+
+/** Text for the log box, from the latest stage reported by the main process. */
+const logText = computed(() => {
+  switch (stage.value) {
+    case 'starting':
+      return t('merge.stage.starting')
+    case 'merging':
+      return t('merge.stage.merging', { percent: progress.value })
+    case 'progress':
+      return detail.value
+    case 'noFfmpeg':
+      return t('merge.stage.noFfmpeg')
+    case 'failed':
+      return t('merge.stage.failed', { detail: detail.value })
+    default:
+      return ''
+  }
+})
 
 const isTs = (file: string): boolean => file.endsWith('.ts') || file.endsWith('.TS')
 
 function setFiles(files: string[]): void {
   tsFiles.value = files
-  tsDirLabel.value = `选择了 [${files.length}] 个视频`
+  showSelection.value = true
 }
 
 async function chooseFiles(): Promise<void> {
@@ -39,7 +70,7 @@ async function onDrop(event: DragEvent): Promise<void> {
   }
   if (dropped.length === 1) {
     // A dropped folder: merge the .ts files inside it.
-    tsDirLabel.value = dropped[0]
+    inputText.value = dropped[0]
     const inside = await api.invoke('fs:list-ts', dropped[0])
     if (inside.length) setFiles(inside)
   }
@@ -49,7 +80,8 @@ function resetResult(): void {
   resultDir.value = ''
   resultPath.value = ''
   progress.value = 0
-  status.value = ''
+  stage.value = null
+  detail.value = ''
 }
 
 async function start(): Promise<void> {
@@ -59,7 +91,7 @@ async function start(): Promise<void> {
 }
 
 function clearAll(): void {
-  tsDirLabel.value = ''
+  inputText.value = ''
   tsFiles.value = []
   taskName.value = ''
   resetResult()
@@ -67,7 +99,8 @@ function clearAll(): void {
 
 const unsubscribe = api.on('start-merge-ts-status', (msg) => {
   if (msg.progress !== -1) progress.value = msg.progress
-  if (msg.status) status.value = msg.status
+  stage.value = msg.stage
+  detail.value = msg.detail ?? ''
   if (msg.code === 1) {
     resultDir.value = msg.dir ?? ''
     resultPath.value = msg.path ?? ''
@@ -79,37 +112,37 @@ onBeforeUnmount(unsubscribe)
 <template>
   <div class="merge-tab">
     <div class="form-row">
-      <span class="row-label">视频片段</span>
+      <span class="row-label">{{ t('merge.segments') }}</span>
       <div class="row-field drop-zone" @drop.prevent="onDrop" @dragover.prevent @dragenter.prevent>
-        <el-input v-model="tsDirLabel" placeholder="选择一个包含TS流的目录或将所有TS文件拖拽至此" clearable>
-          <template #suffix><el-icon class="clickable" title="选择TS文件" @click="chooseFiles"><FolderOpened /></el-icon></template>
+        <el-input v-model="inputText" :placeholder="t('merge.segmentsPlaceholder')" clearable>
+          <template #suffix><el-icon class="clickable" :title="t('merge.chooseFiles')" @click="chooseFiles"><FolderOpened /></el-icon></template>
         </el-input>
       </div>
     </div>
     <div class="form-row">
-      <span class="row-label">合并名称</span>
-      <el-input v-model="taskName" class="row-field" placeholder="[可空] 默认当前时间戳" clearable />
+      <span class="row-label">{{ t('merge.name') }}</span>
+      <el-input v-model="taskName" class="row-field" :placeholder="t('merge.namePlaceholder')" clearable />
     </div>
     <div class="form-row actions">
       <el-radio-group v-model="mergeType">
-        <el-radio value="speed">快速合并</el-radio>
-        <el-radio value="transcoding">修复合并(慢|转码)</el-radio>
+        <el-radio value="speed">{{ t('merge.fast') }}</el-radio>
+        <el-radio value="transcoding">{{ t('merge.repair') }}</el-radio>
       </el-radio-group>
-      <span class="count">共导入 {{ tsFiles.length }} 个视频片段</span>
-      <el-button type="primary" :disabled="tsFiles.length === 0" @click="start">开始合并</el-button>
-      <el-button type="danger" :disabled="tsFiles.length === 0" @click="clearAll">清空</el-button>
+      <span class="count">{{ t('merge.count', tsFiles.length) }}</span>
+      <el-button type="primary" :disabled="tsFiles.length === 0" @click="start">{{ t('merge.start') }}</el-button>
+      <el-button type="danger" :disabled="tsFiles.length === 0" @click="clearAll">{{ t('merge.clear') }}</el-button>
     </div>
 
-    <div v-if="status" class="form-row result">
-      <span class="row-label">{{ status === 'success' ? '查看文件' : '合并进度' }}</span>
-      <el-progress v-if="status !== 'success'" type="circle" :percentage="progress" status="success" :width="100" />
-      <el-button v-else type="success" @click="api.invoke('shell:open-dir', resultDir)">打开文件夹</el-button>
-      <el-button v-if="resultPath" type="success" @click="api.invoke('player:open', resultPath)">播放视频</el-button>
+    <div v-if="stage" class="form-row result">
+      <span class="row-label">{{ stage === 'success' ? t('merge.result') : t('merge.progress') }}</span>
+      <el-progress v-if="stage !== 'success'" type="circle" :percentage="progress" status="success" :width="100" />
+      <el-button v-else type="success" @click="api.invoke('shell:open-dir', resultDir)">{{ t('merge.openFolder') }}</el-button>
+      <el-button v-if="resultPath" type="success" @click="api.invoke('player:open', resultPath)">{{ t('merge.play') }}</el-button>
     </div>
 
-    <div v-if="status && status !== 'success'" class="form-row">
-      <span class="row-label">日志</span>
-      <el-input v-model="status" class="row-field" type="textarea" :rows="4" readonly />
+    <div v-if="stage && stage !== 'success'" class="form-row">
+      <span class="row-label">{{ t('merge.log') }}</span>
+      <el-input :model-value="logText" class="row-field" type="textarea" :rows="4" readonly />
     </div>
   </div>
 </template>

@@ -1,19 +1,24 @@
-# M3U8 Plus [直接下载](#下载可执行包)
-M3U8 Plus是基于Electron框架开发的一款可以下载、播放HLS视频流的APP，功能特点如下：
+# M3U8 Plus [Download](#download)
 
-| 功能 | 支持 |
+M3U8 Plus is a desktop app (built with Electron) for downloading and playing
+HLS video streams.
+
+| Feature | Supported |
 | :-- | --: |
-| HLS协议点播源 | ✓ |
-| 自定义Http协议头下载 | ✓ |
-| 自定义KEY和IV解密 | ✓ |
-| 本地M3U8文件下载 | ✓ |
-| HLS协议直播源 | ✓ |
-| 标准 AES-128-CBC加密 | ✓ |
-| 标准 AES-196-CBC加密 | ✓ |
-| 标准 AES-256-CBC加密 | ✓ |
-| 非标准 AES-*-CBC加密 | ㄨ(可定制) |
+| HLS video on demand | ✓ |
+| HLS live streams (record while live) | ✓ |
+| Custom HTTP headers | ✓ |
+| AES-128 encrypted streams (standard HLS encryption) | ✓ |
+| Custom decryption KEY and IV | ✓ |
+| Local M3U8 files | ✓ |
+| Batch downloads | ✓ |
+| Merge TS segments into MP4 | ✓ |
+| HTTP proxy | ✓ |
 
-# 流程原理图
+Available in English, 繁體中文, 简体中文, 日本語 and Deutsch. It follows the system
+language by default; change it in Settings.
+
+# How it works
 
 ---
 
@@ -25,99 +30,114 @@ M3U8 Plus是基于Electron框架开发的一款可以下载、播放HLS视频流
 
 ---
 
-# 获取M3U8视频地址
+# Finding a stream's M3U8 address
 
-在chrome浏览器打开视频网页，按下F12,页签点击到Network页面，在Filter框里输入"m3u8",然后按F5刷新页面，如果网页里的视频使用的是HLS源，就可以在这里捕获到视频流地址，然后选中右键 Copy -> Copy Link Address.
-提供m3u8源地址，下载并无损转码Mp4文件
+Open the video page in Chrome and press F12 to open DevTools. Switch to the
+Network tab, type "m3u8" into the filter box, then press F5 to reload the page.
+If the video is an HLS stream, its playlist shows up in the list: right-click it
+and choose Copy → Copy link address. Paste that address into M3U8 Plus to
+download the video and save it as an MP4 without re-encoding.
 
-# 下载可执行包
+# Download
 
-## Github 下载
-## [Releases下载](https://github.com/BossaGroove/M3U8Plus/releases)
+[Releases on GitHub](https://github.com/BossaGroove/M3U8Plus/releases)
 
+# Building from source
 
-# 运行源码
-### NodeJS开发环境搭建
+### Requirements
 
-安装 NodeJS 22.12 或更高版本，[NodeJs Download](http://nodejs.cn/download/)
-
-### Clone 代码
-
-在任意文件夹下新建一个文件夹存放代码，并执行以下命令
-```
-cd newdir
-
-git clone https://github.com/BossaGroove/M3U8Plus.git .
-```
-### Yarn 环境安装
+Node.js 22.12 or later ([download](https://nodejs.org/)) and Yarn 1:
 
 ```
-npm install yarn -g
+npm install -g yarn
 ```
 
-### Package 依赖安装
+### Get the code
+
+```
+git clone https://github.com/BossaGroove/M3U8Plus.git
+cd M3U8Plus
+```
+
+### Install dependencies
 
 ```
 yarn
 ```
 
-安装时会自动下载应用使用的 FFmpeg（[ffmpeg-static](https://github.com/eugeneware/ffmpeg-static) 发布的静态版本，逐个校验 SHA-256），存放在 `vendor/ffmpeg/<平台>-<架构>/`。在 macOS 上会同时下载 Apple Silicon 与 Intel 两个版本，供打包使用。如需单独重新下载：
+This also downloads the FFmpeg binaries the app uses (static builds published by
+[ffmpeg-static](https://github.com/eugeneware/ffmpeg-static), each checked
+against its SHA-256) into `vendor/ffmpeg/<platform>-<arch>/`. On macOS both the
+Apple Silicon and Intel builds are fetched, for packaging. To fetch them again:
 
 ```
 yarn fetch-ffmpeg
 ```
-### 运行M3U8 Plus（开发模式）
+
+### Run in development
 
 ```
 yarn dev
 ```
 
-首次运行时会自动下载 Electron。
+Electron is downloaded the first time this runs.
 
-### 类型检查与构建
+### Type-check and build
 
 ```
 yarn typecheck
 yarn build
 ```
 
-### 项目结构
+### Project layout
 
-| 路径 | 说明 |
+| Path | Contents |
 | :-- | :-- |
-| `src/main/` | 主进程：窗口、托盘、IPC、下载、解密、FFmpeg 合并、本地视频协议 |
-| `src/preload/` | 预加载脚本：在沙箱中向界面暴露 `window.api` |
-| `src/renderer/` | 界面：Vue 3 + Element Plus（主窗口 `index.html`、播放器 `player.html`） |
-| `src/shared/` | 主进程与界面共用的类型与 IPC 通道定义 |
-| `resource/icon/` | 应用与托盘图标 |
-| `scripts/fetch-ffmpeg.mjs` | 下载并校验各平台的 FFmpeg |
-| `electron.vite.config.ts` | electron-vite 构建配置 |
+| `src/main/` | Main process: windows, tray, IPC, downloading, decryption, FFmpeg merging, local video playback |
+| `src/preload/` | Preload script: exposes `window.api` to the sandboxed UI |
+| `src/renderer/` | UI: Vue 3 + Element Plus (main window `index.html`, player `player.html`) |
+| `src/shared/` | Types and the IPC contract shared by the main process and the UI |
+| `src/locale/` | Translations: `en.json` (base language), `zh-HK.json`, `zh-CN.json`, `ja.json`, `de.json` |
+| `resource/icon/` | App and tray icons |
+| `scripts/fetch-ffmpeg.mjs` | Downloads and verifies FFmpeg per platform |
+| `scripts/check-locales.mjs` | Checks that every locale has the same messages and placeholders (part of `yarn typecheck`) |
+| `electron.vite.config.ts` | electron-vite build configuration |
 
-### 打包发布（macOS）
+### Translations
+
+All user-facing text lives in `src/locale/`. English (`en.json`) is the base
+language and the fallback for anything missing. To change or add text, edit
+`en.json` first, then the other files with the same keys; `yarn typecheck`
+reports missing keys and mismatched `{placeholders}`. Messages use vue-i18n
+syntax: `|` separates plural forms, so don't use `|` or `@` as plain text.
+
+### Packaging (macOS)
 
 ```
 yarn pack-mac
 ```
 
-在 `dist/` 生成两个安装包，各自带对应架构的 FFmpeg：
+This creates two installers in `dist/`, each with the FFmpeg for its
+architecture:
 
-| 文件 | 适用 |
+| File | For |
 | :-- | :-- |
-| `M3U8 Plus-mac_arm64-<版本>.dmg` | Apple Silicon（M 系列芯片） |
-| `M3U8 Plus-mac_x64-<版本>.dmg` | Intel 芯片 |
+| `M3U8 Plus-mac_arm64-<version>.dmg` | Apple Silicon (M-series chips) |
+| `M3U8 Plus-mac_x64-<version>.dmg` | Intel |
 
-目前安装包未签名、未公证，从网络下载后会被 macOS Gatekeeper 拦截。
+The installers aren't signed or notarized yet, so macOS Gatekeeper blocks them
+when downloaded from the internet.
 
-发布到 GitHub Releases（需要设置 `GH_TOKEN`）：
+To publish to GitHub Releases (needs `GH_TOKEN`):
 
 ```
 yarn release-mac
 ```
 
-Windows 打包（`yarn pack-win`）暂未维护和测试。
+Windows packaging (`yarn pack-win`) isn't maintained or tested at the moment.
 
-### FFmpeg 许可
+### FFmpeg license
 
-应用内附带的 FFmpeg 为 GPL 授权的独立程序，其许可文本与构建说明随应用一起分发（安装包内 `Contents/Resources/ffmpeg.LICENSE` 与 `ffmpeg.README`）。
-
-### Enjoy it
+The bundled FFmpeg is a separate, GPL-licensed program. Its license text and
+build notes ship with the app (`Contents/Resources/ffmpeg.LICENSE` and
+`ffmpeg.README` inside the installer).

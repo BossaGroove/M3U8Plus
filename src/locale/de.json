@@ -1,0 +1,159 @@
+{
+  "common": {
+    "notice": "Hinweis"
+  },
+  "header": {
+    "settings": "Einstellungen",
+    "hide": "In den Infobereich ausblenden"
+  },
+  "tabs": {
+    "download": "Downloads",
+    "batch": "Stapel-Download",
+    "merge": "Segmente zusammenfügen",
+    "settings": "Einstellungen"
+  },
+  "taskList": {
+    "newTask": "Neuer Download",
+    "clear": "Aufgaben leeren ({count})",
+    "name": "Name:",
+    "time": "Zeit:",
+    "status": "Status:",
+    "openFolder": "Ordner öffnen",
+    "delete": "Löschen",
+    "play": "Abspielen",
+    "stop": "Stopp",
+    "restart": "Neu starten",
+    "empty": "Noch keine Downloads. Sobald Sie im Browser einen M3U8-(HLS-)Stream gefunden haben, können Sie ihn hier herunterladen."
+  },
+  "task": {
+    "status": {
+      "initializing": "Wird vorbereitet...",
+      "downloading": "Wird heruntergeladen... {done}/{total}",
+      "mergeStarting": "Heruntergeladen, wird zusammengefügt...",
+      "merging": "Wird zusammengefügt [{percent} %]",
+      "done": "Fertig",
+      "doneNoFfmpeg": "Fertig (ffmpeg nicht gefunden, Segmente nicht zusammengefügt)",
+      "segmentFailed": "Fehlgeschlagen: Ein Segment konnte nach mehreren Versuchen nicht geladen werden",
+      "linkInvalid": "Download fehlgeschlagen, bitte den Link prüfen",
+      "mergeFailed": "Zusammenfügen fehlgeschlagen, bitte manuell zusammenfügen",
+      "liveRecording": "Live-Aufnahme läuft... [{count}]",
+      "liveFailed": "Beendet, nichts heruntergeladen",
+      "legacyText": "{text}"
+    }
+  },
+  "newTask": {
+    "title": "Neuer Download",
+    "source": "Quelle",
+    "sourcePlaceholder": "Stream-URL eingeben oder eine M3U8-Datei hierher ziehen",
+    "chooseFile": "M3U8-Datei auswählen",
+    "quality": "* Qualität",
+    "qualityPlaceholder": "Stream auswählen",
+    "bandwidth": "Bitrate - {value}",
+    "resolution": "Auflösung - {width}x{height}",
+    "link": "Link - {uri}",
+    "taskName": "Aufgabenname",
+    "taskNamePlaceholder": "[Optional] Standard: aktueller Zeitstempel",
+    "urlPrefix": "URL-Präfix",
+    "urlPrefixHelp1": "Ausfüllen, wenn die M3U8-Datei aus dem Web heruntergeladen wurde, die TS-Segmente online liegen und ihre URLs in der Datei kein http(s)-Präfix haben.",
+    "urlPrefixHelp2": "Leer lassen, wenn die TS-Segmente im selben Ordner wie die M3U8-Datei liegen.",
+    "urlPrefixPlaceholder": "[Optional] M3U8-URL-Präfix, z. B. https://example.com/cdn/123456/",
+    "headers": "Header",
+    "headersPlaceholder": "[Optional] Ein Header pro Zeile, z. B.\nOrigin: http://www.host.com\nReferer: http://www.host.com",
+    "key": "Eigener Schlüssel",
+    "keyHelp": "32-stelliger Hex-KEY, optional gefolgt von einer 32-stelligen Hex-IV (die IV kann entfallen)",
+    "keyHelpExample": "Beispiel:",
+    "keyHelpOr": "oder:",
+    "keyPlaceholder": "[Optional] KEY und IV (hex)",
+    "afterMerge": "Nach dem Zusammenfügen",
+    "deleteSegments": "TS-Segmente löschen",
+    "ok": "OK",
+    "enterSource": "Bitte eine M3U8-Quelle eingeben",
+    "checking": "Link wird geprüft...",
+    "chooseQuality": "Bitte eine Qualität wählen",
+    "invalidSource": "Bitte eine gültige M3U8-URL eingeben oder eine .m3u8-Datei importieren"
+  },
+  "addTask": {
+    "vodReady": "VOD-Stream erkannt: {count} Segmente, Dauer {duration}. Download startet...",
+    "liveReady": "Live-Stream erkannt. Aufnahme startet...",
+    "parseFailed": "Die Quelle konnte nicht gelesen werden!",
+    "batchAdded": "Stapel hinzugefügt. Download läuft..."
+  },
+  "batch": {
+    "sources": "Quellen",
+    "sourcesPlaceholder": "Eine M3U8-Quelle pro Zeile, als Quelle----Aufgabenname (Name optional), z. B.\nhttps://host/index1.m3u8----Erstes Video\nhttps://host/index2.m3u8----Zweites Video\nhttps://host/index3.m3u8",
+    "start": "Alle herunterladen",
+    "invalidSource": "Bitte eine gültige M3U8-URL eingeben"
+  },
+  "merge": {
+    "segments": "Segmente",
+    "segmentsPlaceholder": "Einen Ordner mit TS-Segmenten wählen oder alle TS-Dateien hierher ziehen",
+    "chooseFiles": "TS-Dateien auswählen",
+    "selected": "{count} Video ausgewählt | {count} Videos ausgewählt",
+    "name": "Name",
+    "namePlaceholder": "[Optional] Standard: aktueller Zeitstempel",
+    "fast": "Schnell zusammenfügen",
+    "repair": "Reparieren (langsam, neu kodieren)",
+    "count": "{count} Segment importiert | {count} Segmente importiert",
+    "start": "Zusammenfügen",
+    "clear": "Leeren",
+    "progress": "Fortschritt",
+    "result": "Ergebnis",
+    "openFolder": "Ordner öffnen",
+    "play": "Video abspielen",
+    "log": "Protokoll",
+    "stage": {
+      "starting": "Zusammenfügen startet...",
+      "merging": "Wird zusammengefügt... [{percent} %]",
+      "noFfmpeg": "ffmpeg nicht gefunden, Zusammenfügen übersprungen.",
+      "failed": "Zusammenfügen fehlgeschlagen: {detail}"
+    }
+  },
+  "settings": {
+    "saveDir": "Speicherort",
+    "saveDirPlaceholder": "Ordner über die Schaltfläche rechts auswählen",
+    "browse": "Durchsuchen",
+    "proxy": "HTTP-Proxy",
+    "proxyPlaceholder": "HTTP-Proxy eingeben (z. B. http://127.0.0.1:7890)",
+    "logs": "Protokolle",
+    "openLogs": "Protokollordner öffnen",
+    "language": "Sprache",
+    "followSystem": "Systemsprache",
+    "saveDirRequired": "Bitte vor dem Download einen Speicherort festlegen"
+  },
+  "player": {
+    "title": "Player",
+    "playing": "[ {title} ] wird abgespielt...",
+    "close": "Schließen"
+  },
+  "native": {
+    "tray": {
+      "show": "Fenster anzeigen",
+      "quit": "Beenden"
+    },
+    "balloon": {
+      "title": "Hinweis",
+      "content": "M3U8 Plus läuft hier weiter. Doppelklicken, um das Fenster anzuzeigen."
+    },
+    "dialog": {
+      "chooseSaveDir": "Ordner auswählen",
+      "chooseM3u8": "M3U8-Datei auswählen",
+      "chooseTs": "Zusammenzufügende TS-Dateien auswählen",
+      "tsFilter": "Videosegmente",
+      "allFiles": "Alle Dateien"
+    },
+    "contextMenu": {
+      "cut": "Ausschneiden",
+      "copy": "Kopieren",
+      "paste": "Einsetzen",
+      "pasteAndMatchStyle": "Einsetzen und Stil anpassen",
+      "selectAll": "Alles auswählen",
+      "lookUpSelection": "„{selection}“ nachschlagen",
+      "searchWithGoogle": "Mit Google suchen",
+      "learnSpelling": "Schreibweise lernen",
+      "copyLink": "Link kopieren",
+      "saveLinkAs": "Link speichern unter…",
+      "inspect": "Element untersuchen",
+      "services": "Dienste"
+    }
+  }
+}

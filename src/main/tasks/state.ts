@@ -1,7 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { app } from 'electron'
-import type { VideoTask } from '../../shared/types'
+import type { TaskStatus, VideoTask } from '../../shared/types'
 import { logger } from '../logger'
 
 const tasksFile = path.join(app.getPath('userData'), 'config_videos.json')
@@ -14,10 +14,39 @@ let tasks: VideoTask[] = []
  */
 export const running = new Map<number, boolean>()
 
+/** Exact status texts written by earlier versions (Chinese only), mapped to status keys. */
+const LEGACY_STATUS: Record<string, TaskStatus['key']> = {
+  '初始化...': 'initializing',
+  '已完成，合并中...': 'mergeStarting',
+  '已完成': 'done',
+  '已完成，未发现本地FFMPEG，不进行合成。': 'doneNoFfmpeg',
+  '多次尝试，下载片段失败': 'segmentFailed',
+  '下载失败，请检查链接有效性': 'linkInvalid',
+  '合并出错，请尝试手动合并': 'mergeFailed',
+  '已完成，下载失败': 'liveFailed'
+}
+
+/** Converts a status saved as text by an earlier version into a translatable status. */
+function migrateStatus(status: unknown): TaskStatus {
+  if (typeof status === 'object' && status !== null && 'key' in status) return status as TaskStatus
+  const text = String(status ?? '')
+  if (text in LEGACY_STATUS) return { key: LEGACY_STATUS[text] }
+  let m = /^下载中\.\.\.(\d+)\/(\d+)$/.exec(text)
+  if (m) return { key: 'downloading', params: { done: Number(m[1]), total: Number(m[2]) } }
+  m = /^合并中\[(\d+)%\]$/.exec(text)
+  if (m) return { key: 'merging', params: { percent: Number(m[1]) } }
+  m = /^直播中\.\.\. \[(\d+)\]$/.exec(text)
+  if (m) return { key: 'liveRecording', params: { count: Number(m[1]) } }
+  return { key: 'legacyText', params: { text } }
+}
+
 export function loadTasks(): void {
   if (!fs.existsSync(tasksFile)) return
   try {
-    tasks = JSON.parse(fs.readFileSync(tasksFile, 'utf8')) as VideoTask[]
+    tasks = (JSON.parse(fs.readFileSync(tasksFile, 'utf8')) as VideoTask[]).map((task) => ({
+      ...task,
+      status: migrateStatus(task.status)
+    }))
   } catch (error) {
     logger.error(error)
   }

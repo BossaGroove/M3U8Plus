@@ -145,31 +145,35 @@ body,
   background: var(--panel);
 }
 
+/* A row: icon | URL over name/time/status | buttons. A grid rather than fixed
+   positions, because label and button widths vary a lot between languages. */
 .task-list .item {
-  position: relative;
-  height: 64px;
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: stretch;
+  min-height: 64px;
   margin: 0 0 10px;
   padding: 5px;
   border-bottom: 1px solid #ececec;
 }
 
 .task-list .m3u8-icon {
-  display: inline-block;
-  width: 64px;
-  height: 100%;
   background: url('./assets/m3u8.png') no-repeat left center / contain;
 }
 
-.task-list .link {
-  position: absolute;
-  top: 5px;
-  left: 74px;
-  right: 230px;
+.task-list .info {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  padding: 2px 0;
 }
 
-.task-list .link input {
+.task-list .link {
   width: 100%;
   border: 0;
+  padding: 0;
   background: transparent;
   font: inherit;
   font-size: 14px;
@@ -178,61 +182,46 @@ body,
   outline: none;
 }
 
-.task-list .name,
-.task-list .time,
-.task-list .status {
-  position: absolute;
-  bottom: 6px;
+.task-list .meta {
+  display: flex;
+  gap: 24px;
+  min-width: 0;
   font-size: 14px;
   color: #606266;
   white-space: nowrap;
 }
 
-.task-list .name {
-  left: 74px;
+.task-list .meta .label {
+  margin-right: 4px;
 }
 
 .task-list .name .value {
   display: inline-block;
-  max-width: 130px;
+  max-width: 140px;
   overflow: hidden;
   text-overflow: ellipsis;
   vertical-align: bottom;
 }
 
-.task-list .time {
-  left: 260px;
-}
-
 .task-list .status {
-  left: 470px;
-  right: 230px;
+  flex: 1;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .task-list .opt {
-  position: absolute;
-  top: 0;
-  right: 10px;
-  bottom: 0;
-  width: 210px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 4px;
 }
 
 .task-list .opt .top,
 .task-list .opt .bottom {
-  position: absolute;
-  right: 0;
   display: flex;
   gap: 4px;
-}
-
-.task-list .opt .top {
-  top: 4px;
-}
-
-.task-list .opt .bottom {
-  bottom: 4px;
 }
 
 .task-list .opt .el-button + .el-button {
@@ -275,6 +264,20 @@ body,
   width: 30%;
 }
 
+.help-line {
+  margin: 0 0 4px;
+  max-width: 520px;
+  line-height: 1.5;
+}
+
+.help-line.mono {
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+}
+
+.language-select {
+  width: 240px;
+}
+
 /* ---- Batch / merge / settings tabs ---- */
 .batch-form {
   margin-right: 65px;
@@ -293,7 +296,7 @@ body,
 
 .form-row .row-label {
   flex: none;
-  width: 72px;
+  width: 110px;
   text-align: right;
   color: #606266;
   font-size: 14px;
@@ -305,7 +308,7 @@ body,
 }
 
 .form-row.actions {
-  padding-left: 84px;
+  padding-left: 122px;
   flex-wrap: wrap;
 }
 

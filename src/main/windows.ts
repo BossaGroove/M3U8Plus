@@ -1,6 +1,7 @@
 import path from 'node:path'
 import { app, BrowserWindow, Menu, nativeImage, shell, Tray, type WebContents } from 'electron'
 import type { EventChannel, EventChannels } from '../shared/ipc'
+import { currentLocale, t } from './i18n'
 import { logger } from './logger'
 import { mediaUrlFor } from './media'
 
@@ -24,10 +25,12 @@ const secureWebPreferences = {
 }
 
 /** Loads one of the renderer pages (index.html, player.html) from Vite in dev or from out/renderer. */
-function loadPage(window: BrowserWindow, page: string, query?: Record<string, string>): void {
+function loadPage(window: BrowserWindow, page: string, extraQuery?: Record<string, string>): void {
+  // The page reads `lang` at startup, so it renders in the right language from the first paint.
+  const query = { lang: currentLocale(), ...extraQuery }
   if (devServerUrl) {
     const url = new URL(page, devServerUrl.endsWith('/') ? devServerUrl : devServerUrl + '/')
-    for (const [key, value] of Object.entries(query ?? {})) url.searchParams.set(key, value)
+    for (const [key, value] of Object.entries(query)) url.searchParams.set(key, value)
     void window.loadURL(url.toString())
   } else {
     void window.loadFile(appFile('out', 'renderer', page), { query })
@@ -50,6 +53,13 @@ function lockNavigation(contents: WebContents): void {
 
 export function getMainWindow(): BrowserWindow | null {
   return mainWindow
+}
+
+/** Sends a push message to every open window (main window and player). */
+export function broadcast<C extends EventChannel>(channel: C, ...args: EventChannels[C]): void {
+  for (const window of BrowserWindow.getAllWindows()) {
+    if (!window.isDestroyed()) window.webContents.send(channel, ...args)
+  }
 }
 
 /** Sends a push message to the main window's UI, if the window is still open. */
@@ -91,8 +101,8 @@ export function hideMainWindow(): void {
     // Windows only; a no-op elsewhere.
     tray.displayBalloon({
       icon: appFile('resource', 'icon', 'logo-512.png'),
-      title: '提示',
-      content: '我隐藏到这里了哦，双击我显示主窗口！'
+      title: t('native.balloon.title'),
+      content: t('native.balloon.content')
     })
     firstHide = false
   }
@@ -141,12 +151,17 @@ export function createTray(): void {
   tray.setTitle(app.getName())
   tray.setToolTip(app.getName())
   tray.on('double-click', showMainWindow)
-  tray.setContextMenu(
+  refreshTrayMenu()
+}
+
+/** (Re)builds the tray menu in the current language. */
+export function refreshTrayMenu(): void {
+  tray?.setContextMenu(
     Menu.buildFromTemplate([
-      { label: '显示窗口', type: 'normal', click: showMainWindow },
+      { label: t('native.tray.show'), type: 'normal', click: showMainWindow },
       { type: 'separator' },
       {
-        label: '退出',
+        label: t('native.tray.quit'),
         type: 'normal',
         click: () => {
           playerWindow?.close()

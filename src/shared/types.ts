@@ -1,6 +1,34 @@
 // Data shapes shared by the main process and the UI.
 // Field names (snake_case, ...) are kept from the original app because tasks
 // are persisted in config_videos.json with these names.
+//
+// Nothing here carries display text: statuses and messages are keys (with
+// parameters) that the UI translates with src/locale/*.json.
+
+import type { LanguageSetting, Locale } from './i18n'
+
+/** Keys under task.status in the locale files. */
+export type TaskStatusKey =
+  | 'initializing'
+  | 'downloading'
+  | 'mergeStarting'
+  | 'merging'
+  | 'done'
+  | 'doneNoFfmpeg'
+  | 'segmentFailed'
+  | 'linkInvalid'
+  | 'mergeFailed'
+  | 'liveRecording'
+  | 'liveFailed'
+  /** A status saved as plain text by an earlier version; shown as-is (params.text). */
+  | 'legacyText'
+
+export type MessageParams = Record<string, string | number>
+
+export interface TaskStatus {
+  key: TaskStatusKey
+  params?: MessageParams
+}
 
 /** A download task as stored in config_videos.json and shown in the task list. */
 export interface VideoTask {
@@ -12,7 +40,7 @@ export interface VideoTask {
   segment_downloaded: number
   /** Creation time, "yyyy-mm-dd HH:MM:ss". */
   time: string
-  status: string
+  status: TaskStatus
   isLiving: boolean
   headers: Record<string, string>
   taskName: string
@@ -58,10 +86,15 @@ export interface PlaylistVariant {
   attributes: Record<string, unknown>
 }
 
+/** Keys under addTask in the locale files. */
+export type AddTaskMessageKey = 'vodReady' | 'liveReady' | 'parseFailed' | 'batchAdded'
+
 export interface TaskAddReply {
   /** -1 failed, 0 started, 1 master playlist: pick one of `playlists`. */
   code: number
-  message: string
+  /** Absent for code 1. */
+  messageKey?: AddTaskMessageKey
+  params?: MessageParams
   playlists?: PlaylistVariant[]
 }
 
@@ -69,6 +102,17 @@ export interface ConfigDirReply {
   config_save_dir: string
   config_ffmpeg: string
   config_proxy?: string
+  /** The user's choice in Settings. */
+  language: LanguageSetting
+  /** The language actually in use (resolves "system"). */
+  locale: Locale
+  /** What "system" resolves to on this machine. */
+  systemLocale: Locale
+}
+
+export interface LanguageReply {
+  language: LanguageSetting
+  locale: Locale
 }
 
 export interface MergeTsRequest {
@@ -77,12 +121,20 @@ export interface MergeTsRequest {
   name: string
 }
 
+/**
+ * Merge-tab progress. `stage` picks the text (merge.stage.* in the locale files):
+ * starting, merging (with `progress`), progress (raw ffmpeg stats in `detail`),
+ * success, noFfmpeg, failed (error text in `detail`).
+ */
+export type MergeStage = 'starting' | 'merging' | 'progress' | 'success' | 'noFfmpeg' | 'failed'
+
 export interface MergeTsStatus {
   /** -2 ffmpeg error, -1 no ffmpeg, 0 in progress, 1 done. */
   code: number
-  /** 0-100, or -1 when only `status` changed. */
+  /** 0-100, or -1 when only the detail changed. */
   progress: number
-  status: string
+  stage: MergeStage
+  detail?: string
   dir?: string
   path?: string
 }

@@ -42,7 +42,7 @@ export async function startDownload(input: DownloadInput, iidx?: number): Promis
     segment_total: countSeg,
     segment_downloaded: countDownloaded,
     time: formatDateTime(),
-    status: '初始化...',
+    status: { key: 'initializing' },
     isLiving: false,
     headers,
     taskName,
@@ -62,7 +62,7 @@ export async function startDownload(input: DownloadInput, iidx?: number): Promis
     job.onSuccess = () => {
       countDownloaded++
       video.segment_downloaded = countDownloaded
-      video.status = `下载中...${countDownloaded}/${countSeg}`
+      video.status = { key: 'downloading', params: { done: countDownloaded, total: countSeg } }
       if (video.success) sendToRenderer('task-notify-update', video)
     }
     job.onFail = () => {
@@ -73,7 +73,7 @@ export async function startDownload(input: DownloadInput, iidx?: number): Promis
       running.set(id, false)
       video.success = false
       logger.info(`URL:${video.url} | ${segment.uri} download failed`)
-      video.status = '多次尝试，下载片段失败'
+      video.status = { key: 'segmentFailed' }
       sendToRenderer('task-notify-end', video)
       saveTasks()
     }
@@ -85,14 +85,14 @@ export async function startDownload(input: DownloadInput, iidx?: number): Promis
   if (!video.success) return
 
   logger.info('download success')
-  video.status = '已完成，合并中...'
+  video.status = { key: 'mergeStarting' }
   sendToRenderer('task-notify-end', video)
 
   const fileSegments = segments.map((_, idx) => path.join(dir, segmentFileName(idx))).filter((file) => fs.existsSync(file))
   if (!fileSegments.length) {
-    video.status = '下载失败，请检查链接有效性'
+    video.status = { key: 'linkInvalid' }
     sendToRenderer('task-notify-end', video)
-    logger.error(`[${url}] 下载失败，请检查链接有效性`)
+    logger.error(`[${url}] download failed: no segment could be downloaded`)
     return
   }
 
@@ -101,7 +101,7 @@ export async function startDownload(input: DownloadInput, iidx?: number): Promis
   const ffmpegPath = resolveFfmpegPath()
   if (!fs.existsSync(ffmpegPath)) {
     video.videopath = outPath
-    video.status = '已完成，未发现本地FFMPEG，不进行合成。'
+    video.status = { key: 'doneNoFfmpeg' }
     sendToRenderer('task-notify-end', video)
     return
   }
@@ -117,7 +117,7 @@ export async function startDownload(input: DownloadInput, iidx?: number): Promis
         fs.renameSync(outPath, finalPath)
         video.videopath = finalPath
       }
-      video.status = '已完成'
+      video.status = { key: 'done' }
       sendToRenderer('task-notify-end', video)
       if (video.taskIsDelTs) {
         fs.rmSync(path.join(dir, 'index.txt'), { force: true })
@@ -130,7 +130,7 @@ export async function startDownload(input: DownloadInput, iidx?: number): Promis
     (error: unknown) => {
       logger.error(error)
       video.videopath = ''
-      video.status = '合并出错，请尝试手动合并'
+      video.status = { key: 'mergeFailed' }
       sendToRenderer('task-notify-end', video)
       saveTasks()
     }
@@ -138,7 +138,7 @@ export async function startDownload(input: DownloadInput, iidx?: number): Promis
 
   for (let i = 0; i < fileSegments.length; i++) {
     const percent = Math.floor(((i + 1) * 100) / fileSegments.length)
-    video.status = `合并中[${percent}%]`
+    video.status = { key: 'merging', params: { percent } }
     sendToRenderer('task-notify-end', video)
     if (fs.existsSync(fileSegments[i])) await ffmpeg.writeFile(fileSegments[i])
   }

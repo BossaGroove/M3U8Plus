@@ -4,7 +4,7 @@ import { api } from '../api'
 
 // Module-level state: the task list is shared by every component that calls useTasks().
 const tasks = ref<VideoTask[]>([])
-/** Whether the user stopped a task (from tasks:toggle); drives the 停止 / 重新开始 label. */
+/** Whether the user stopped a task (from tasks:toggle); drives the Stop / Restart label. */
 const stopped = ref<Record<number, boolean>>({})
 let subscribed = false
 

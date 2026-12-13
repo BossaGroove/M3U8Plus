@@ -1,10 +1,16 @@
 <script setup lang="ts">
 // Player window: a native <video> element streaming the file through the
 // m3u8plus-media:// scheme that the main process serves (see src/main/media.ts).
+import { watchEffect } from 'vue'
+import { useT } from '../i18n'
+
+const t = useT()
 const params = new URLSearchParams(location.search)
 const src = params.get('src') ?? ''
 const title = params.get('title') ?? ''
-document.title = title || '播放器'
+watchEffect(() => {
+  document.title = title || t('player.title')
+})
 
 function closeWindow(): void {
   window.close()
@@ -14,8 +20,8 @@ function closeWindow(): void {
 <template>
   <div class="player">
     <header class="player-header">
-      <span class="title">[ {{ title }} ] 正在播放...</span>
-      <button class="close" title="关闭" @click="closeWindow">✕</button>
+      <span class="title">{{ t('player.playing', { title }) }}</span>
+      <button class="close" :title="t('player.close')" @click="closeWindow">✕</button>
     </header>
     <video class="video" :src="src" controls autoplay></video>
   </div>

@@ -1,0 +1,159 @@
+{
+  "common": {
+    "notice": "提示"
+  },
+  "header": {
+    "settings": "设置",
+    "hide": "隐藏到托盘"
+  },
+  "tabs": {
+    "download": "M3U8视频下载",
+    "batch": "M3U8批量下载",
+    "merge": "合并视频片段",
+    "settings": "设置"
+  },
+  "taskList": {
+    "newTask": "新建下载",
+    "clear": "清空下载任务（{count}）",
+    "name": "名称：",
+    "time": "时间：",
+    "status": "状态：",
+    "openFolder": "打开文件夹",
+    "delete": "删除",
+    "play": "播放",
+    "stop": "停止",
+    "restart": "重新开始",
+    "empty": "您还没有添加下载任务，在浏览器里嗅探到M3U8(HLS协议)视频流后，可以在这里缓存下载，快来试试吧。"
+  },
+  "task": {
+    "status": {
+      "initializing": "初始化...",
+      "downloading": "下载中...{done}/{total}",
+      "mergeStarting": "已完成，合并中...",
+      "merging": "合并中[{percent}%]",
+      "done": "已完成",
+      "doneNoFfmpeg": "已完成，未发现本地FFMPEG，不进行合成。",
+      "segmentFailed": "多次尝试，下载片段失败",
+      "linkInvalid": "下载失败，请检查链接有效性",
+      "mergeFailed": "合并出错，请尝试手动合并",
+      "liveRecording": "直播中... [{count}]",
+      "liveFailed": "已完成，下载失败",
+      "legacyText": "{text}"
+    }
+  },
+  "newTask": {
+    "title": "新建下载任务",
+    "source": "视频源",
+    "sourcePlaceholder": "输入在线网络视频源URL，或将M3U8文件拖拽至此",
+    "chooseFile": "选择M3U8文件",
+    "quality": "* 画质",
+    "qualityPlaceholder": "选择视频源",
+    "bandwidth": "码率 - {value}",
+    "resolution": "分辨率 - {width}x{height}",
+    "link": "链接 - {uri}",
+    "taskName": "任务名",
+    "taskNamePlaceholder": "[可空] 默认当前时间戳",
+    "urlPrefix": "URL前缀",
+    "urlPrefixHelp1": "如果M3U8文件是从网上直接下载下来的，TS流是在网络上的且M3U8文件里没有URL(http)前缀，就需要填写",
+    "urlPrefixHelp2": "如果TS视频流在M3U8文件目录下，则不需要填写这块",
+    "urlPrefixPlaceholder": "[可空] M3U8 URL前缀，例如：https://example.com/cdn/123456/",
+    "headers": "附加头",
+    "headersPlaceholder": "[可空] 请输入一行一个Header，例如：\nOrigin: http://www.host.com\nReferer: http://www.host.com",
+    "key": "私有KEY",
+    "keyHelp": "32位HEX格式KEY和32位IV值，IV值可空",
+    "keyHelpExample": "示例：",
+    "keyHelpOr": "或者：",
+    "keyPlaceholder": "[可空] KEY和IV值(HEX格式)",
+    "afterMerge": "合并完成",
+    "deleteSegments": "删除TS片段",
+    "ok": "确 定",
+    "enterSource": "请输入M3U8视频源",
+    "checking": "正在检查链接...",
+    "chooseQuality": "请选择一种画质",
+    "invalidSource": "请输入正确的M3U8-URL或者导入(.m3u8)文件"
+  },
+  "addTask": {
+    "vodReady": "点播资源解析成功，有 {count} 个片段，时长：{duration}，即将开始缓存...",
+    "liveReady": "直播资源解析成功，即将开始缓存...",
+    "parseFailed": "解析资源失败！",
+    "batchAdded": "批量添加成功，正在下载..."
+  },
+  "batch": {
+    "sources": "批量视频源",
+    "sourcesPlaceholder": "请输入一行一个M3U8视频源，格式：视频源----任务名（可空），例如：\nhttps://host/index1.m3u8----第一个视频\nhttps://host/index2.m3u8----第二个视频\nhttps://host/index3.m3u8",
+    "start": "批量下载",
+    "invalidSource": "请输入正确的M3U8-URL"
+  },
+  "merge": {
+    "segments": "视频片段",
+    "segmentsPlaceholder": "选择一个包含TS流的目录或将所有TS文件拖拽至此",
+    "chooseFiles": "选择TS文件",
+    "selected": "选择了 [{count}] 个视频",
+    "name": "合并名称",
+    "namePlaceholder": "[可空] 默认当前时间戳",
+    "fast": "快速合并",
+    "repair": "修复合并（慢，转码）",
+    "count": "共导入 {count} 个视频片段",
+    "start": "开始合并",
+    "clear": "清空",
+    "progress": "合并进度",
+    "result": "查看文件",
+    "openFolder": "打开文件夹",
+    "play": "播放视频",
+    "log": "日志",
+    "stage": {
+      "starting": "开始合并...",
+      "merging": "合并中...[{percent}%]",
+      "noFfmpeg": "未检测到FFMPEG，不进行合并操作。",
+      "failed": "合并出错：{detail}"
+    }
+  },
+  "settings": {
+    "saveDir": "视频存储",
+    "saveDirPlaceholder": "请单击右侧按钮选择存储文件夹",
+    "browse": "浏览",
+    "proxy": "HTTP代理",
+    "proxyPlaceholder": "请输入HTTP代理（如：http://127.0.0.1:7890）",
+    "logs": "日志",
+    "openLogs": "查看日志目录",
+    "language": "语言",
+    "followSystem": "跟随系统",
+    "saveDirRequired": "请先设置存储路径，再开始下载视频"
+  },
+  "player": {
+    "title": "播放器",
+    "playing": "[ {title} ] 正在播放...",
+    "close": "关闭"
+  },
+  "native": {
+    "tray": {
+      "show": "显示窗口",
+      "quit": "退出"
+    },
+    "balloon": {
+      "title": "提示",
+      "content": "我隐藏到这里了哦，双击我显示主窗口！"
+    },
+    "dialog": {
+      "chooseSaveDir": "请选择文件夹",
+      "chooseM3u8": "请选择一个M3U8文件",
+      "chooseTs": "请选择欲合并的TS文件",
+      "tsFilter": "视频片段",
+      "allFiles": "所有文件"
+    },
+    "contextMenu": {
+      "cut": "剪切",
+      "copy": "复制",
+      "paste": "粘贴",
+      "pasteAndMatchStyle": "粘贴并匹配样式",
+      "selectAll": "全选",
+      "lookUpSelection": "查询“{selection}”",
+      "searchWithGoogle": "使用 Google 搜索",
+      "learnSpelling": "学习拼写",
+      "copyLink": "复制链接",
+      "saveLinkAs": "链接另存为…",
+      "inspect": "检查元素",
+      "services": "服务"
+    }
+  }
+}

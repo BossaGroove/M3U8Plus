@@ -2,11 +2,13 @@
 import { FolderOpened, Link } from '@element-plus/icons-vue'
 import { ElMessage, ElNotification } from 'element-plus'
 import { ref, watch } from 'vue'
-import type { PlaylistVariant } from '../../../shared/types'
+import type { PlaylistVariant, TaskAddReply } from '../../../shared/types'
 import { api } from '../api'
 import { useTasks } from '../composables/useTasks'
+import { useT } from '../i18n'
 
 const visible = defineModel<boolean>({ required: true })
+const t = useT()
 const { sharedForm } = useTasks()
 
 const m3u8Url = ref('')
@@ -15,14 +17,17 @@ const urlPrefix = ref('')
 const myKeyIV = ref('')
 const playlists = ref<PlaylistVariant[]>([])
 const playlistUri = ref('')
-const message = ref('')
+/** Footer message, kept as a key so it follows language changes. */
+const messageKey = ref<'enterSource' | 'checking' | 'chooseQuality'>('enterSource')
+const failed = ref(false)
 const checking = ref(false)
 
 /** Any edit of the source invalidates a previously offered quality list. */
 function onUrlChange(): void {
   playlists.value = []
   playlistUri.value = ''
-  message.value = '请输入M3U8视频源'
+  messageKey.value = 'enterSource'
+  failed.value = false
 }
 
 watch(visible, (open) => {
@@ -48,20 +53,28 @@ function playlistLabel(playlist: PlaylistVariant): string {
     RESOLUTION?: { width: number; height: number }
     resolution?: { width: number; height: number }
   }
-  if (attr.BANDWIDTH) return `码率 - ${String(attr.BANDWIDTH)}`
-  if (attr.bandwidth) return `码率 - ${String(attr.bandwidth)}`
-  if (attr.RESOLUTION) return `分辨率 - ${attr.RESOLUTION.width}x${attr.RESOLUTION.height}`
-  if (attr.resolution) return `分辨率 - ${attr.resolution.width}x${attr.resolution.height}`
-  return '链接 - ' + playlist.uri
+  if (attr.BANDWIDTH) return t('newTask.bandwidth', { value: String(attr.BANDWIDTH) })
+  if (attr.bandwidth) return t('newTask.bandwidth', { value: String(attr.bandwidth) })
+  if (attr.RESOLUTION) return t('newTask.resolution', { width: attr.RESOLUTION.width, height: attr.RESOLUTION.height })
+  if (attr.resolution) return t('newTask.resolution', { width: attr.resolution.width, height: attr.resolution.height })
+  return t('newTask.link', { uri: playlist.uri })
 }
 
-function notify(code: number, text: string): void {
-  ElNotification({ title: '提示', type: code === 0 ? 'success' : 'error', message: text, showClose: true, duration: 3000, position: 'bottom-right' })
+function notify(reply: Pick<TaskAddReply, 'code' | 'messageKey' | 'params'>): void {
+  if (!reply.messageKey) return
+  ElNotification({
+    title: t('common.notice'),
+    type: reply.code === 0 ? 'success' : 'error',
+    message: t(`addTask.${reply.messageKey}`, reply.params ?? {}),
+    showClose: true,
+    duration: 3000,
+    position: 'bottom-right'
+  })
 }
 
 async function submit(): Promise<void> {
   if (!m3u8Url.value) {
-    ElMessage({ type: 'error', message: '请输入正确的M3U8-URL或者导入(.m3u8)文件', offset: 100, duration: 1000 })
+    ElMessage({ type: 'error', message: t('newTask.invalidSource'), offset: 100, duration: 1000 })
     return
   }
   let url = m3u8Url.value
@@ -71,7 +84,8 @@ async function submit(): Promise<void> {
     url = uri[0] === '/' ? url.substring(0, url.indexOf('/', 10)) + uri : uri
   }
 
-  message.value = '正在检查链接...'
+  messageKey.value = 'checking'
+  failed.value = false
   checking.value = true
   try {
     const reply = await api.invoke('tasks:add', {
@@ -85,14 +99,14 @@ async function submit(): Promise<void> {
     if (reply.code === 1 && reply.playlists?.length) {
       playlists.value = reply.playlists
       playlistUri.value = reply.playlists[0].uri
-      message.value = '请选择一种画质'
+      messageKey.value = 'chooseQuality'
       return
     }
     visible.value = false
-    notify(reply.code, reply.message)
+    notify(reply)
   } catch {
-    message.value = '解析资源失败！'
-    notify(-1, '解析资源失败！')
+    failed.value = true
+    notify({ code: -1, messageKey: 'parseFailed' })
   } finally {
     checking.value = false
   }
@@ -100,57 +114,56 @@ async function submit(): Promise<void> {
 </script>
 
 <template>
-  <el-dialog v-model="visible" title="新建下载任务" width="60%" :close-on-click-modal="false" :close-on-press-escape="false">
-    <el-form label-width="80px" class="new-task-form">
-      <el-form-item label="视频源">
+  <el-dialog v-model="visible" :title="t('newTask.title')" width="60%" :close-on-click-modal="false" :close-on-press-escape="false">
+    <el-form label-width="auto" class="new-task-form">
+      <el-form-item :label="t('newTask.source')">
         <div class="drop-zone" @drop.prevent="onDrop" @dragover.prevent @dragenter.prevent>
-          <el-input v-model="m3u8Url" placeholder="输入在线网络视频源URL，或将M3U8文件拖拽至此" @input="onUrlChange">
+          <el-input v-model="m3u8Url" :placeholder="t('newTask.sourcePlaceholder')" @input="onUrlChange">
             <template #prefix><el-icon><Link /></el-icon></template>
-            <template #suffix><el-icon class="clickable" title="选择M3U8文件" @click="chooseFile"><FolderOpened /></el-icon></template>
+            <template #suffix><el-icon class="clickable" :title="t('newTask.chooseFile')" @click="chooseFile"><FolderOpened /></el-icon></template>
           </el-input>
         </div>
       </el-form-item>
-      <el-form-item v-if="playlists.length" label="* 画质">
-        <el-select v-model="playlistUri" placeholder="选择视频源" class="full-width">
+      <el-form-item v-if="playlists.length" :label="t('newTask.quality')">
+        <el-select v-model="playlistUri" :placeholder="t('newTask.qualityPlaceholder')" class="full-width">
           <el-option v-for="playlist in playlists" :key="playlist.uri" :label="playlistLabel(playlist)" :value="playlist.uri" />
         </el-select>
       </el-form-item>
-      <el-form-item label="任务名">
-        <el-input v-model="taskName" placeholder="[可空] 默认当前时间戳" />
+      <el-form-item :label="t('newTask.taskName')">
+        <el-input v-model="taskName" :placeholder="t('newTask.taskNamePlaceholder')" />
       </el-form-item>
-      <el-form-item v-if="m3u8Url.startsWith('file:///')" label="URL前缀">
+      <el-form-item v-if="m3u8Url.startsWith('file:///')" :label="t('newTask.urlPrefix')">
         <el-tooltip effect="light" placement="top-start">
           <template #content>
-            如果M3U8文件是从网上直接下载下来的，TS流是在网络上的且M3U8文件里没有URL(http)前缀，就需要填写<br /><br />
-            如果TS视频流在M3U8文件目录下，则不需要填写这块
+            <p class="help-line">{{ t('newTask.urlPrefixHelp1') }}</p>
+            <p class="help-line">{{ t('newTask.urlPrefixHelp2') }}</p>
           </template>
-          <el-input v-model="urlPrefix" placeholder="[可空] M3U8 URL前缀，例如：https://example.com/cdn/123456/" />
+          <el-input v-model="urlPrefix" :placeholder="t('newTask.urlPrefixPlaceholder')" />
         </el-tooltip>
       </el-form-item>
-      <el-form-item label="附加头">
-        <el-input
-          v-model="sharedForm.headers"
-          type="textarea"
-          :rows="4"
-          :placeholder="'[可空] 请输入一行一个Header，例如：\nOrigin: http://www.host.com\nReferer: http://www.host.com'"
-        />
+      <el-form-item :label="t('newTask.headers')">
+        <el-input v-model="sharedForm.headers" type="textarea" :rows="4" :placeholder="t('newTask.headersPlaceholder')" />
       </el-form-item>
-      <el-form-item label="私有KEY">
+      <el-form-item :label="t('newTask.key')">
         <el-tooltip effect="light" placement="top-start">
           <template #content>
-            32位HEX格式KEY和32位IV值，IV值可空<br />示例：<br />ABABABABABBBBBBBABABABABABBBBBBBABABABABABBBBBBBABABABABABBBBBBB<br />或者：<br />ABABABABABBBBBBBABABABABABBBBBBB
+            <p class="help-line">{{ t('newTask.keyHelp') }}</p>
+            <p class="help-line">{{ t('newTask.keyHelpExample') }}</p>
+            <p class="help-line mono">ABABABABABBBBBBBABABABABABBBBBBBABABABABABBBBBBBABABABABABBBBBBB</p>
+            <p class="help-line">{{ t('newTask.keyHelpOr') }}</p>
+            <p class="help-line mono">ABABABABABBBBBBBABABABABABBBBBBB</p>
           </template>
-          <el-input v-model="myKeyIV" placeholder="[可空] KEY和IV值(HEX格式)" />
+          <el-input v-model="myKeyIV" :placeholder="t('newTask.keyPlaceholder')" />
         </el-tooltip>
       </el-form-item>
-      <el-form-item label="合并完成">
-        <el-checkbox v-model="sharedForm.taskIsDelTs">删除TS片段</el-checkbox>
+      <el-form-item :label="t('newTask.afterMerge')">
+        <el-checkbox v-model="sharedForm.taskIsDelTs">{{ t('newTask.deleteSegments') }}</el-checkbox>
       </el-form-item>
     </el-form>
     <template #footer>
       <div class="dialog-footer">
-        <el-alert :title="message" type="error" :closable="false" class="dialog-message" />
-        <el-button type="primary" class="dialog-ok" :loading="checking" @click="submit">确 定</el-button>
+        <el-alert :title="failed ? t('addTask.parseFailed') : t(`newTask.${messageKey}`)" type="error" :closable="false" class="dialog-message" />
+        <el-button type="primary" class="dialog-ok" :loading="checking" @click="submit">{{ t('newTask.ok') }}</el-button>
       </div>
     </template>
   </el-dialog>

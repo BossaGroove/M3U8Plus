@@ -1,13 +1,15 @@
 import os from 'node:os'
 import { app } from 'electron'
 import contextMenu from 'electron-context-menu'
+import type { LanguageSetting, Locale } from '../shared/i18n'
 import { setProxy } from './http'
+import { applyLanguage, t } from './i18n'
 import { registerIpcHandlers } from './ipc'
 import { logger } from './logger'
 import { handleMediaScheme, registerMediaScheme } from './media'
 import { settings } from './settings'
 import { loadTasks } from './tasks/state'
-import { createMainWindow, createTray, destroyTray, focusMainWindow, getMainWindow, showMainWindow } from './windows'
+import { broadcast, createMainWindow, createTray, destroyTray, focusMainWindow, getMainWindow, refreshTrayMenu, showMainWindow } from './windows'
 
 // Only one copy of the app may run; a second launch focuses the first one.
 if (!app.requestSingleInstanceLock()) {
@@ -16,8 +18,45 @@ if (!app.requestSingleInstanceLock()) {
   start()
 }
 
+let disposeContextMenu: (() => void) | undefined
+
+/** (Re)installs the right-click menu with labels in the current language. */
+function installContextMenu(): void {
+  disposeContextMenu?.()
+  disposeContextMenu = contextMenu({
+    showCopyImage: false,
+    showCopyImageAddress: false,
+    showInspectElement: false,
+    showServices: false,
+    labels: {
+      cut: t('native.contextMenu.cut'),
+      copy: t('native.contextMenu.copy'),
+      paste: t('native.contextMenu.paste'),
+      pasteAndMatchStyle: t('native.contextMenu.pasteAndMatchStyle'),
+      selectAll: t('native.contextMenu.selectAll'),
+      // electron-context-menu fills in {selection} itself.
+      lookUpSelection: t('native.contextMenu.lookUpSelection'),
+      searchWithGoogle: t('native.contextMenu.searchWithGoogle'),
+      learnSpelling: t('native.contextMenu.learnSpelling'),
+      copyLink: t('native.contextMenu.copyLink'),
+      saveLinkAs: t('native.contextMenu.saveLinkAs'),
+      inspect: t('native.contextMenu.inspect'),
+      services: t('native.contextMenu.services')
+    }
+  })
+}
+
+/** Applies a language choice everywhere: main-process menus and every open window. */
+function changeLanguage(language: LanguageSetting): Locale {
+  const locale = applyLanguage(language)
+  logger.info(`language: ${language} -> ${locale}`)
+  installContextMenu()
+  refreshTrayMenu()
+  broadcast('locale-changed', locale)
+  return locale
+}
+
 function start(): void {
-  contextMenu({ showCopyImage: false, showCopyImageAddress: false, showInspectElement: false, showServices: false })
   registerMediaScheme()
 
   process.on('uncaughtException', (error, origin) => logger.error(`uncaughtException: ${error.stack ?? String(error)} | ${origin}`))
@@ -27,9 +66,13 @@ function start(): void {
 
   app.on('second-instance', focusMainWindow)
 
-  registerIpcHandlers()
+  registerIpcHandlers(changeLanguage)
 
   void app.whenReady().then(() => {
+    // Before any window or menu exists, so everything starts in the right language.
+    const locale = applyLanguage(settings.get('language'))
+    logger.info(`language: ${settings.get('language')} -> ${locale} (system: ${app.getPreferredSystemLanguages().join(', ')})`)
+    installContextMenu()
     handleMediaScheme()
     createMainWindow()
     createTray()

@@ -1,4 +1,5 @@
 import { createApp } from 'vue'
+import { i18n } from '../i18n'
 import PlayerApp from './PlayerApp.vue'
 
-createApp(PlayerApp).mount('#app')
+createApp(PlayerApp).use(i18n).mount('#app')

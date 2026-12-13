@@ -1,12 +1,21 @@
 import { ElMessage } from 'element-plus'
 import { reactive, ref } from 'vue'
+import { BASE_LOCALE } from '../../../shared/i18n'
 import type { ConfigDirReply } from '../../../shared/types'
 import { api } from '../api'
+import { setLocale, translate } from '../i18n'
 
 export type TabName = 'download' | 'batch' | 'merge' | 'setting'
 
 // Module-level state: shared by every component that calls useConfig().
-const config = reactive<ConfigDirReply>({ config_save_dir: '', config_ffmpeg: '', config_proxy: '' })
+const config = reactive<ConfigDirReply>({
+  config_save_dir: '',
+  config_ffmpeg: '',
+  config_proxy: '',
+  language: 'system',
+  locale: BASE_LOCALE,
+  systemLocale: BASE_LOCALE
+})
 const version = ref('')
 const activeTab = ref<TabName>('download')
 
@@ -21,7 +30,7 @@ export function useConfig() {
   function requireSaveDir(): boolean {
     if (config.config_save_dir) return true
     activeTab.value = 'setting'
-    ElMessage({ type: 'error', message: '请先设置存储路径，再开始下载视频', offset: 100, duration: 1000 })
+    ElMessage({ type: 'error', message: translate('settings.saveDirRequired'), offset: 100, duration: 1000 })
     return false
   }
 
@@ -34,5 +43,12 @@ export function useConfig() {
     await api.invoke('config:set-proxy', config.config_proxy ?? '')
   }
 
-  return { config, version, activeTab, load, requireSaveDir, chooseSaveDir, saveProxy }
+  /** Saves the language choice; the main process applies it to every window. */
+  async function saveLanguage(): Promise<void> {
+    const reply = await api.invoke('config:set-language', config.language)
+    config.locale = reply.locale
+    setLocale(reply.locale)
+  }
+
+  return { config, version, activeTab, load, requireSaveDir, chooseSaveDir, saveProxy, saveLanguage }
 }
