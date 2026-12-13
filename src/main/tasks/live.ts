@@ -38,7 +38,7 @@ export async function startDownloadLive(input: DownloadInput): Promise<void> {
     headers,
     videopath: ''
   }
-  // TODO(bug): restarting a stopped task (input.id set) adds a second record with the same id.
+  // TODO(bug D4): restarting a stopped task (input.id set) adds a second record with the same id.
   addTask(video)
   if (!input.id) sendToRenderer('task-notify-create', video)
 
@@ -49,7 +49,7 @@ export async function startDownloadLive(input: DownloadInput): Promise<void> {
   let outputStarted = false
   running.set(id, true)
 
-  // TODO(bug): live recording ignores encryption (EXT-X-KEY) and the user's key.
+  // TODO(bug D11): live recording ignores encryption (EXT-X-KEY) and the user's key.
   while (running.get(id)) {
     try {
       let body: string | undefined

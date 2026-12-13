@@ -67,6 +67,7 @@ function listDir(dir: string): string[] {
 
 /** Opens a folder in Finder/Explorer, falling back to revealing its first file. */
 function showDirInExplorer(dir: string): void {
+  // TODO(bug D23): use shell.openPath(dir); openExternal with a plain path only works via the fallback.
   shell.openExternal(dir).catch((reason: unknown) => {
     logger.error(`openExternal Error:${dir} ${String(reason)}`)
     try {
@@ -103,6 +104,7 @@ export function registerIpcHandlers(onLanguageChange: (language: LanguageSetting
   handle('tasks:add', async (_event, request) => {
     assertObject<TaskAddRequest>(request, 'request')
     assertString(request.url, 'url')
+    // TODO(bug D30): the URL isn't trimmed. TODO(bug D21): this logs header values (cookies, tokens).
     logger.info(JSON.stringify(request))
     const headers = parseHeaders(request.headers)
     addDefaultOriginReferer(request.url, headers)
@@ -135,7 +137,7 @@ export function registerIpcHandlers(onLanguageChange: (language: LanguageSetting
     assertObject<TaskAddMultiRequest>(request, 'request')
     assertString(request.m3u8_urls, 'm3u8_urls')
     logger.info(JSON.stringify(request))
-    // TODO(bug): one header object is shared by every URL, so all of them get the first URL's Origin/Referer.
+    // TODO(bug D14): one header object is shared by every URL, so all of them get the first URL's Origin/Referer.
     const headers = parseHeaders(request.headers)
     let iidx = 0
     for (const line of request.m3u8_urls.split(/\r|\n/g)) {
@@ -161,7 +163,7 @@ export function registerIpcHandlers(onLanguageChange: (language: LanguageSetting
   handle('tasks:delete', (_event, id) => {
     const task = getTasks().find((t) => t.id === Number(id))
     if (!task) return null
-    // TODO(bug): deleting a task does not stop its download.
+    // TODO(bug D6): deleting a task does not stop its download.
     removeTask(task)
     return task
   })
@@ -170,7 +172,7 @@ export function registerIpcHandlers(onLanguageChange: (language: LanguageSetting
     const id = Number(rawId)
     logger.info(String(id))
     if (!running.has(id)) {
-      // TODO(bug): tasks interrupted by quitting the app can't be resumed (nothing is running after a restart).
+      // TODO(bug D5): tasks interrupted by quitting the app can't be resumed (nothing is running after a restart).
       logger.info(`task ${id} is not running in this session`)
       return null
     }

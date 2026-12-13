@@ -14,7 +14,7 @@ export function formatDateTime(date = new Date()): string {
 export function formatTime(duration: number): string {
   const sec = Math.floor(duration % 60)
   const min = Math.floor((duration / 60) % 60)
-  // TODO(bug): hours wrap at 60 (kept from the original implementation).
+  // TODO(bug D19): hours wrap at 60 (kept from the original implementation).
   const hour = Math.floor((duration / 3600) % 60)
   return `${pad2(hour)}:${pad2(min)}:${pad2(sec)}`
 }
@@ -23,7 +23,7 @@ export function formatTime(duration: number): string {
  * Strips characters that are not allowed (or not wanted) in folder and file names,
  * including curly quotes (U+201C, U+201D), the full-width comma (U+FF0C) and the
  * ideographic full stop (U+3002).
- * TODO(bug): this also removes spaces and dots (D16).
+ * TODO(bug D16): this also removes spaces and dots; an all-stripped name becomes empty.
  */
 export function sanitizeTaskName(name: string): string {
   return name.replace(/["\u201c\u201d\uff0c.\u3002|/\\ *:;?<>]/g, '')

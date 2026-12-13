@@ -52,6 +52,8 @@ export class SegmentJob {
         return
       }
 
+      // TODO(bug D26): segment.map (EXT-X-MAP init segment, fMP4/CMAF) is ignored.
+      // TODO(bug D27): segment.byterange (EXT-X-BYTERANGE) is ignored; the whole resource is fetched.
       const parentUri = parentUriOf(url)
       const uriTs = this.resolveSegmentUri(parentUri)
       if (uriTs === undefined) {
@@ -76,10 +78,11 @@ export class SegmentJob {
           })
         }
         if (!fs.existsSync(dlPath)) continue
-        // TODO(bug): an empty download is deleted here but the code below still uses it, so the segment is lost without a retry.
+        // TODO(bug D12): an empty download is deleted here but the code below still uses it, so the segment is lost without a retry.
         if (fs.statSync(dlPath).size <= 0) fs.unlinkSync(dlPath)
 
         if (segment.key?.method != null) {
+          // TODO(bug D3): one key file per task (no key rotation). TODO(bug D32): every job fetches it while missing.
           const aesPath = path.join(dir, 'aes.key')
           if (!myKeyIV && !fs.existsSync(aesPath)) {
             const fetched = await this.fetchKey(parentUri, aesPath)
@@ -99,7 +102,7 @@ export class SegmentJob {
               fs.rmSync(dlPath, { force: true })
               this.onSuccess?.()
             } catch (error) {
-              // TODO(bug): a failed decryption is neither reported nor retried, so the segment is silently missing.
+              // TODO(bug D13): a failed decryption is neither reported nor retried, so the segment is silently missing.
               logger.error(error)
               fs.rmSync(dlPath, { force: true })
             }
@@ -173,7 +176,7 @@ export class SegmentJob {
 
   private keyAndIv(aesPath: string): { key: Buffer; iv: Buffer } {
     const { idx, myKeyIV, segment } = this.opts
-    // TODO(bug): HLS says the default IV is the media sequence number, not the position in the playlist.
+    // TODO(bug D2): HLS says the default IV is the media sequence number, not the position in the playlist.
     const indexIv = (): Buffer => Buffer.from(idx.toString(16).padStart(32, '0'), 'hex')
     if (myKeyIV) {
       const key = Buffer.from(myKeyIV.substring(0, 32), 'hex')
@@ -183,6 +186,7 @@ export class SegmentJob {
     let key = fs.readFileSync(aesPath)
     // A 32-byte key file holds the key as hex text.
     if (key.length === 32) key = Buffer.from(fs.readFileSync(aesPath, 'utf8'), 'hex')
+    // TODO(bug D1): Buffer.from(Uint32Array.buffer) uses the CPU's byte order, so each 4-byte word of the IV is reversed.
     const iv = segment.key?.iv != null ? Buffer.from(segment.key.iv.buffer) : indexIv()
     return { key, iv }
   }

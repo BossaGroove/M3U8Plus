@@ -4,6 +4,7 @@ import { getText } from '../http'
 import { logger } from '../logger'
 
 export const isFileUrl = (url: string): boolean => /^file:\/\/\//.test(url)
+// TODO(bug D18): string stripping instead of fileURLToPath; relies on the UI's four-slash file:/// URLs on macOS.
 export const fileUrlToPath = (url: string): string => url.replace(/^file:\/\/\//, '')
 
 /** Guards against master playlists that (directly or indirectly) point at themselves. */
@@ -14,7 +15,8 @@ const MAX_VARIANT_HOPS = 5
  *
  * A master playlist (variants, no segments) fetched over HTTP is followed to its
  * first variant automatically, so `url` is the playlist that was finally parsed.
- * TODO(bug): this always picks the first variant and the quality picker is never shown for HTTP sources.
+ * TODO(bug D9): this always picks the first variant and the quality picker is never shown for HTTP sources.
+ * TODO(bug D28): separate audio renditions (EXT-X-MEDIA TYPE=AUDIO) are ignored.
  */
 export async function loadPlaylist(src: string, headers: Record<string, string>): Promise<{ url: string; manifest: Manifest }> {
   let url = src

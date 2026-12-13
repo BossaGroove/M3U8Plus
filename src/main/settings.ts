@@ -10,7 +10,10 @@ export interface Settings {
   language: LanguageSetting
 }
 
-/** Persisted in <userData>/config.json. */
+/**
+ * Persisted in <userData>/config.json.
+ * TODO(bug D31): an invalid config.json makes this throw at startup (clearInvalidConfig is off).
+ */
 export const settings = new Store<Settings>({
   defaults: {
     SaveVideoDir: '',

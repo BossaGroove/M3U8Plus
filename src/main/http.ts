@@ -3,6 +3,7 @@ import { pipeline } from 'node:stream/promises'
 import got, { type Agents, type OptionsInit } from 'got'
 import { HttpProxyAgent, HttpsProxyAgent } from 'hpagent'
 
+// TODO(bug D20): 10-minute timeouts; a stalled segment blocks a worker that long.
 const timeout = { socket: 600_000, request: 600_000, response: 600_000 }
 
 let agents: Agents | undefined
@@ -29,7 +30,7 @@ function requestOptions(headers: Record<string, string>): OptionsInit {
     headers,
     timeout,
     ...(agents ? { agent: agents } : {}),
-    // TODO(security): certificate checks are off, as in the original app.
+    // TODO(security D17): certificate checks are off, as in the original app.
     https: { rejectUnauthorized: false }
   }
 }

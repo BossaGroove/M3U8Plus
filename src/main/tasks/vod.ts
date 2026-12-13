@@ -51,7 +51,7 @@ export async function startDownload(input: DownloadInput, iidx?: number): Promis
     success: true,
     videopath: ''
   }
-  // TODO(bug): restarting a stopped task (input.id set) adds a second record with the same id.
+  // TODO(bug D4): restarting a stopped task (input.id set) adds a second record with the same id.
   addTask(video)
   if (!input.id) sendToRenderer('task-notify-create', video)
 
@@ -81,7 +81,7 @@ export async function startDownload(input: DownloadInput, iidx?: number): Promis
   })
   await queue.onIdle()
 
-  // TODO(bug): stopping a task also lands here and merges whatever was downloaded so far.
+  // TODO(bug D8): stopping a task also lands here and merges whatever was downloaded so far.
   if (!video.success) return
 
   logger.info('download success')
@@ -97,6 +97,7 @@ export async function startDownload(input: DownloadInput, iidx?: number): Promis
   }
 
   const outPath = path.join(dir, safeName + '.mp4')
+  // TODO(bug D15): an existing file with the same name is overwritten.
   const finalPath = path.join(settings.get('SaveVideoDir'), safeName + '.mp4')
   const ffmpegPath = resolveFfmpegPath()
   if (!fs.existsSync(ffmpegPath)) {
@@ -122,7 +123,7 @@ export async function startDownload(input: DownloadInput, iidx?: number): Promis
       if (video.taskIsDelTs) {
         fs.rmSync(path.join(dir, 'index.txt'), { force: true })
         for (const file of fileSegments) fs.rmSync(file, { force: true })
-        // TODO(bug): fails when aes.key is still in the folder, and the final status is then not saved.
+        // TODO(bug D7): fails when aes.key is still in the folder, and the final status is then not saved.
         fs.rmdirSync(dir)
       }
       saveTasks()

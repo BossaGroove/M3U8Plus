@@ -110,6 +110,7 @@ export function hideMainWindow(): void {
 
 /** Brings the existing window forward when a second copy of the app is launched. */
 export function focusMainWindow(): void {
+  // TODO(bug D24): quits the running app if its window was closed (e.g. Cmd+W) instead of re-creating it.
   if (!mainWindow) {
     app.quit()
     return

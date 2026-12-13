@@ -80,7 +80,7 @@ async function submit(): Promise<void> {
   let url = m3u8Url.value
   if (playlistUri.value) {
     const uri = playlistUri.value
-    // TODO(bug): relative variant URIs without a leading "/" are passed on unresolved.
+    // TODO(bug D10): relative variant URIs without a leading "/" are passed on unresolved.
     url = uri[0] === '/' ? url.substring(0, url.indexOf('/', 10)) + uri : uri
   }
 
