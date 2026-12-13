@@ -1,7 +1,8 @@
 import path from 'node:path'
-import { app, BrowserWindow, Menu, nativeImage, shell, Tray } from 'electron'
-import type { MainToRenderer } from '../shared/ipc'
+import { app, BrowserWindow, Menu, nativeImage, shell, Tray, type WebContents } from 'electron'
+import type { EventChannel, EventChannels } from '../shared/ipc'
 import { logger } from './logger'
+import { mediaUrlFor } from './media'
 
 let mainWindow: BrowserWindow | null = null
 let playerWindow: BrowserWindow | null = null
@@ -11,12 +12,48 @@ let firstHide = true
 /** Project root in development, app.asar in a packaged app. */
 const appFile = (...parts: string[]): string => path.join(app.getAppPath(), ...parts)
 
+/** Set by `electron-vite dev`: the Vite dev server serving src/renderer. */
+const devServerUrl = !app.isPackaged ? process.env['ELECTRON_RENDERER_URL'] : undefined
+
+const secureWebPreferences = {
+  preload: appFile('out', 'preload', 'index.cjs'),
+  sandbox: true,
+  contextIsolation: true,
+  nodeIntegration: false,
+  spellcheck: false
+}
+
+/** Loads one of the renderer pages (index.html, player.html) from Vite in dev or from out/renderer. */
+function loadPage(window: BrowserWindow, page: string, query?: Record<string, string>): void {
+  if (devServerUrl) {
+    const url = new URL(page, devServerUrl.endsWith('/') ? devServerUrl : devServerUrl + '/')
+    for (const [key, value] of Object.entries(query ?? {})) url.searchParams.set(key, value)
+    void window.loadURL(url.toString())
+  } else {
+    void window.loadFile(appFile('out', 'renderer', page), { query })
+  }
+}
+
+/** Keeps a window on the app's own pages: links open in the default browser instead. */
+function lockNavigation(contents: WebContents): void {
+  contents.setWindowOpenHandler((details) => {
+    if (/^https?:/.test(details.url)) void shell.openExternal(details.url)
+    return { action: 'deny' }
+  })
+  contents.on('will-navigate', (event, url) => {
+    if (new URL(url).origin !== new URL(contents.getURL()).origin) {
+      event.preventDefault()
+      if (/^https?:/.test(url)) void shell.openExternal(url)
+    }
+  })
+}
+
 export function getMainWindow(): BrowserWindow | null {
   return mainWindow
 }
 
-/** Sends a message to the main window's UI, if the window is still open. */
-export function sendToRenderer<C extends keyof MainToRenderer>(channel: C, ...args: MainToRenderer[C]): void {
+/** Sends a push message to the main window's UI, if the window is still open. */
+export function sendToRenderer<C extends EventChannel>(channel: C, ...args: EventChannels[C]): void {
   if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send(channel, ...args)
 }
 
@@ -24,33 +61,21 @@ export function createMainWindow(): void {
   mainWindow = new BrowserWindow({
     width: 1024,
     height: 600,
-    skipTaskbar: false,
-    transparent: false,
+    minWidth: 900,
+    minHeight: 480,
     frame: false,
     resizable: true,
-    icon: appFile('resource', 'icon', 'logo.png'),
-    alwaysOnTop: false,
     hasShadow: false,
-    webPreferences: {
-      // TODO(phase 2): the legacy UI (start.js) calls require('electron') directly, so it needs
-      // Node access in the page. Replace with a sandboxed preload + contextBridge in the Vue rewrite.
-      nodeIntegration: true,
-      contextIsolation: false,
-      sandbox: false,
-      spellcheck: false,
-      webSecurity: app.isPackaged
-    }
+    icon: appFile('resource', 'icon', 'logo.png'),
+    webPreferences: secureWebPreferences
   })
   mainWindow.setMenu(null)
-  void mainWindow.loadFile(appFile('start.html'))
+  lockNavigation(mainWindow.webContents)
+  loadPage(mainWindow, 'index.html')
   if (!app.isPackaged) mainWindow.webContents.openDevTools({ mode: 'detach' })
 
   mainWindow.on('closed', () => {
     mainWindow = null
-  })
-  mainWindow.webContents.setWindowOpenHandler((details) => {
-    void shell.openExternal(details.url)
-    return { action: 'deny' }
   })
 }
 
@@ -87,28 +112,27 @@ export function focusMainWindow(): void {
   }
 }
 
-export function createPlayerWindow(src: string): void {
+export function createPlayerWindow(videoPath: string): void {
   if (!playerWindow) {
     playerWindow = new BrowserWindow({
       width: 1024,
       height: 600,
-      skipTaskbar: false,
-      transparent: false,
       frame: false,
       resizable: true,
-      icon: appFile('resource', 'icon', 'logo.png'),
-      alwaysOnTop: false,
       hasShadow: false,
+      backgroundColor: '#000000',
+      icon: appFile('resource', 'icon', 'logo.png'),
       parent: mainWindow ?? undefined,
-      webPreferences: { nodeIntegration: true }
+      webPreferences: secureWebPreferences
     })
     playerWindow.setMenu(null)
+    lockNavigation(playerWindow.webContents)
     playerWindow.on('closed', () => {
       logger.info('playerWindow close.')
       playerWindow = null
     })
   }
-  void playerWindow.loadFile(appFile('player.html'), { search: 'src=' + src })
+  loadPage(playerWindow, 'player.html', { src: mediaUrlFor(videoPath), title: path.basename(videoPath) })
 }
 
 export function createTray(): void {

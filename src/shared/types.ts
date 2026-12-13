@@ -1,6 +1,6 @@
 // Data shapes shared by the main process and the UI.
-// Field names (snake_case, "muti", ...) are kept as-is for now because the
-// legacy UI reads them directly; they can be renamed with the Vue rewrite.
+// Field names (snake_case, ...) are kept from the original app because tasks
+// are persisted in config_videos.json with these names.
 
 /** A download task as stored in config_videos.json and shown in the task list. */
 export interface VideoTask {
@@ -69,11 +69,6 @@ export interface ConfigDirReply {
   config_save_dir: string
   config_ffmpeg: string
   config_proxy?: string
-}
-
-export interface SetConfigRequest {
-  key: 'config_proxy'
-  value: string
 }
 
 export interface MergeTsRequest {

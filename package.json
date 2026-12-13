@@ -13,7 +13,9 @@
   "scripts": {
     "dev": "electron-vite dev",
     "start": "electron-vite preview",
-    "typecheck": "tsc --noEmit -p tsconfig.node.json --composite false",
+    "typecheck:node": "tsc --noEmit -p tsconfig.node.json --composite false",
+    "typecheck:web": "vue-tsc --noEmit -p tsconfig.web.json --composite false",
+    "typecheck": "yarn typecheck:node && yarn typecheck:web",
     "build": "yarn typecheck && electron-vite build",
     "postinstall": "electron-builder install-app-deps",
     "pack-mac": "yarn build && electron-builder --mac --publish always",
@@ -32,13 +34,18 @@
     "winston": "^3.19.0"
   },
   "devDependencies": {
+    "@element-plus/icons-vue": "^2.3.2",
     "@types/m3u8-parser": "^7.2.6",
     "@types/node": "^24.0.0",
+    "@vitejs/plugin-vue": "^6.1.1",
     "electron": "^45.7.0",
     "electron-builder": "^26.18.0",
     "electron-vite": "^6.0.0",
+    "element-plus": "^2.14.9",
     "typescript": "~6.0.3",
-    "vite": "^8.4.2"
+    "vite": "^8.4.2",
+    "vue": "^3.5.47",
+    "vue-tsc": "^3.4.1"
   },
   "build": {
     "appId": "com.bossagroove.m3u8plus",
@@ -50,12 +57,7 @@
     },
     "files": [
       "out/**/*",
-      "start.html",
-      "start.js",
-      "player.html",
-      "player.js",
-      "resource/**/*",
-      "!resource/flowchart.*",
+      "resource/icon/**/*",
       "!resource/icon/logo.psd",
       "!node_modules/ffmpeg-static/ffmpeg.exe",
       "!node_modules/ffmpeg-static/ffmpeg"

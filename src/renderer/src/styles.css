@@ -1,0 +1,324 @@
+/* Keeps the original app's look: blue title bar with the tabs in it, light grey body. */
+:root {
+  --brand: #009afb;
+  --page: #f3f3f3;
+  --panel: #f8f8f8;
+  --header-text: #f3f3f3;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: var(--page);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+/* ---- Title bar (frameless window: this is the drag handle) ---- */
+.app-header {
+  flex: none;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--brand);
+  -webkit-app-region: drag;
+  user-select: none;
+}
+
+.app-header .title {
+  margin-left: 12px;
+  font-weight: 600;
+  font-size: 16px;
+  color: var(--header-text);
+}
+
+.system-tool {
+  display: flex;
+  height: 100%;
+  -webkit-app-region: no-drag;
+}
+
+.system-tool .tool-button,
+.system-tool .tool-button + .tool-button {
+  width: 44px;
+  height: 100%;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--header-text);
+  font-size: 18px;
+}
+
+.system-tool .tool-button:hover,
+.system-tool .tool-button:focus-visible {
+  background: #d71526;
+  color: #fff;
+}
+
+/* ---- Tabs ---- */
+.main-tabs.el-tabs--border-card {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.main-tabs.el-tabs--border-card > .el-tabs__header {
+  flex: none;
+  padding: 0 10px;
+  border: 0;
+  background: var(--brand);
+  -webkit-app-region: drag;
+}
+
+.main-tabs.el-tabs--border-card > .el-tabs__header .el-tabs__item {
+  border: 0;
+  color: #fff;
+  font-size: 16px;
+  -webkit-app-region: no-drag;
+}
+
+.main-tabs.el-tabs--border-card > .el-tabs__header .el-tabs__item.is-active {
+  color: var(--brand);
+  background: var(--page);
+}
+
+.main-tabs.el-tabs--border-card > .el-tabs__header .el-tabs__item:not(.is-disabled):hover {
+  color: #fff;
+  opacity: 0.85;
+}
+
+.main-tabs.el-tabs--border-card > .el-tabs__header .el-tabs__item.is-active:hover {
+  color: var(--brand);
+  opacity: 1;
+}
+
+.main-tabs > .el-tabs__content {
+  flex: 1;
+  min-height: 0;
+  padding: 16px 4%;
+}
+
+.main-tabs > .el-tabs__content > .el-tab-pane {
+  height: 100%;
+}
+
+/* ---- Download tab ---- */
+.task-tab {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.toolbar {
+  flex: none;
+  display: flex;
+  gap: 16px;
+}
+
+.task-list {
+  flex: 1;
+  min-height: 0;
+  margin: 12px 0 0;
+  padding: 10px 0;
+  list-style: none;
+  overflow-y: auto;
+  background: var(--panel);
+}
+
+.task-list .item {
+  position: relative;
+  height: 64px;
+  margin: 0 0 10px;
+  padding: 5px;
+  border-bottom: 1px solid #ececec;
+}
+
+.task-list .m3u8-icon {
+  display: inline-block;
+  width: 64px;
+  height: 100%;
+  background: url('./assets/m3u8.png') no-repeat left center / contain;
+}
+
+.task-list .link {
+  position: absolute;
+  top: 5px;
+  left: 74px;
+  right: 230px;
+}
+
+.task-list .link input {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+  color: #303133;
+  text-overflow: ellipsis;
+  outline: none;
+}
+
+.task-list .name,
+.task-list .time,
+.task-list .status {
+  position: absolute;
+  bottom: 6px;
+  font-size: 14px;
+  color: #606266;
+  white-space: nowrap;
+}
+
+.task-list .name {
+  left: 74px;
+}
+
+.task-list .name .value {
+  display: inline-block;
+  max-width: 130px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: bottom;
+}
+
+.task-list .time {
+  left: 260px;
+}
+
+.task-list .status {
+  left: 470px;
+  right: 230px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.task-list .opt {
+  position: absolute;
+  top: 0;
+  right: 10px;
+  bottom: 0;
+  width: 210px;
+}
+
+.task-list .opt .top,
+.task-list .opt .bottom {
+  position: absolute;
+  right: 0;
+  display: flex;
+  gap: 4px;
+}
+
+.task-list .opt .top {
+  top: 4px;
+}
+
+.task-list .opt .bottom {
+  bottom: 4px;
+}
+
+.task-list .opt .el-button + .el-button {
+  margin-left: 0;
+}
+
+.empty-hint {
+  margin-top: 10px;
+  height: 100px;
+}
+
+/* ---- New task dialog ---- */
+.new-task-form .el-form-item {
+  margin-bottom: 10px;
+}
+
+.drop-zone {
+  width: 100%;
+}
+
+.full-width {
+  width: 100%;
+}
+
+.clickable {
+  cursor: pointer;
+}
+
+.dialog-footer {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.dialog-message {
+  flex: 1;
+}
+
+.dialog-ok {
+  width: 30%;
+}
+
+/* ---- Batch / merge / settings tabs ---- */
+.batch-form {
+  margin-right: 65px;
+}
+
+.wide-button {
+  min-width: 160px;
+}
+
+.form-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.form-row .row-label {
+  flex: none;
+  width: 72px;
+  text-align: right;
+  color: #606266;
+  font-size: 14px;
+}
+
+.form-row .row-field {
+  flex: 1;
+  min-width: 0;
+}
+
+.form-row.actions {
+  padding-left: 84px;
+  flex-wrap: wrap;
+}
+
+.form-row.actions .count {
+  margin-left: auto;
+  color: #606266;
+  font-size: 14px;
+}
+
+.form-row.result {
+  align-items: center;
+}
+
+.form-row .el-button + .el-button {
+  margin-left: 0;
+}

@@ -4,6 +4,7 @@ import contextMenu from 'electron-context-menu'
 import { setProxy } from './http'
 import { registerIpcHandlers } from './ipc'
 import { logger } from './logger'
+import { handleMediaScheme, registerMediaScheme } from './media'
 import { settings } from './settings'
 import { loadTasks } from './tasks/state'
 import { createMainWindow, createTray, destroyTray, focusMainWindow, getMainWindow, showMainWindow } from './windows'
@@ -17,16 +18,7 @@ if (!app.requestSingleInstanceLock()) {
 
 function start(): void {
   contextMenu({ showCopyImage: false, showCopyImageAddress: false, showInspectElement: false, showServices: false })
-
-  // TODO(phase 2): these switches came with the original app. Re-evaluate once the UI is
-  // sandboxed; "no-sandbox" in particular turns off Chromium's sandbox for every process.
-  app.commandLine.appendSwitch('no-sandbox')
-  app.commandLine.appendSwitch('disable-gpu')
-  app.commandLine.appendSwitch('disable-software-rasterizer')
-  app.commandLine.appendSwitch('disable-gpu-compositing')
-  app.commandLine.appendSwitch('disable-gpu-rasterization')
-  app.commandLine.appendSwitch('disable-gpu-sandbox')
-  app.disableHardwareAcceleration()
+  registerMediaScheme()
 
   process.on('uncaughtException', (error, origin) => logger.error(`uncaughtException: ${error.stack ?? String(error)} | ${origin}`))
   process.on('unhandledRejection', (reason) => logger.error(`unhandledRejection: ${reason instanceof Error ? (reason.stack ?? reason.message) : String(reason)}`))
@@ -38,6 +30,7 @@ function start(): void {
   registerIpcHandlers()
 
   void app.whenReady().then(() => {
+    handleMediaScheme()
     createMainWindow()
     createTray()
     loadTasks()

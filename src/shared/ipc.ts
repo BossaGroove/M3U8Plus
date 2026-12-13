@@ -2,48 +2,92 @@ import type {
   ConfigDirReply,
   MergeTsRequest,
   MergeTsStatus,
-  SetConfigRequest,
   TaskAddMultiRequest,
   TaskAddReply,
   TaskAddRequest,
   VideoTask
 } from './types'
 
-/** Messages the UI sends to the main process, with their arguments. */
-export interface RendererToMain {
-  'hide-windows': []
-  'get-version': []
-  'get-all-videos': []
-  'open-log-dir': []
-  'task-clear': []
-  'task-add': [request: TaskAddRequest]
-  'task-add-muti': [request: TaskAddMultiRequest]
-  /** The legacy UI sends ids as strings (read from DOM attributes). */
-  delvideo: [id: string]
-  opendir: [dir: string]
-  playvideo: [videoPath: string]
-  StartOrStop: [id: string]
-  'get-config-dir': []
-  'set-config': [request: SetConfigRequest]
-  'open-config-dir': []
-  'open-select-m3u8': []
-  /** With a folder path (dropped folder), lists its .ts files; without, opens a file dialog. */
-  'open-select-ts-dir': [dir?: string]
-  'start-merge-ts': [request: MergeTsRequest]
+/**
+ * Request/response calls from the UI to the main process (ipcRenderer.invoke ->
+ * ipcMain.handle). Each entry is [arguments, result].
+ */
+export interface InvokeChannels {
+  'app:get-version': [[], string]
+  'window:hide': [[], void]
+  'tasks:list': [[], VideoTask[]]
+  'tasks:add': [[request: TaskAddRequest], TaskAddReply]
+  'tasks:add-batch': [[request: TaskAddMultiRequest], TaskAddReply]
+  /** Returns the removed task, or null when the id is unknown. */
+  'tasks:delete': [[id: number], VideoTask | null]
+  /** Stops a running task or restarts a stopped one; returns whether it now runs, or null when unknown. */
+  'tasks:toggle': [[id: number], boolean | null]
+  'tasks:clear': [[], void]
+  'config:get': [[], ConfigDirReply]
+  'config:set-proxy': [[proxy: string], void]
+  /** Folder picker for the save folder; returns the new config, or null when cancelled. */
+  'dialog:choose-save-dir': [[], ConfigDirReply | null]
+  /** File picker for a local .m3u8; returns a file:/// URL, or null when cancelled. */
+  'dialog:choose-m3u8': [[], string | null]
+  /** File picker for .ts files to merge; returns the chosen files, or null when cancelled. */
+  'dialog:choose-ts': [[], string[] | null]
+  /** Full paths of the .ts files in a folder (for a folder dropped on the merge tab). */
+  'fs:list-ts': [[dir: string], string[]]
+  'merge:start': [[request: MergeTsRequest], void]
+  'shell:open-dir': [[dir: string], void]
+  'shell:open-log-dir': [[], void]
+  'player:open': [[videoPath: string], void]
 }
 
-/** Messages the main process sends to the UI, with their arguments. */
-export interface MainToRenderer {
-  'get-version-reply': [version: string]
-  'get-all-videos-reply': [tasks: VideoTask[]]
-  'task-add-reply': [reply: TaskAddReply]
+/** Push messages from the main process to the UI, with their arguments. */
+export interface EventChannels {
   'task-notify-create': [task: VideoTask]
   'task-notify-update': [task: VideoTask]
   'task-notify-end': [task: VideoTask]
-  'delvideo-reply': [task: VideoTask]
-  'get-config-dir-reply': [reply: ConfigDirReply]
-  'open-select-m3u8-reply': [fileUrl: string]
-  'open-select-ts-dir-reply': [path: string]
-  'open-select-ts-select-reply': [files: string[]]
   'start-merge-ts-status': [status: MergeTsStatus]
 }
+
+export type InvokeChannel = keyof InvokeChannels
+export type InvokeArgs<C extends InvokeChannel> = InvokeChannels[C][0]
+export type InvokeResult<C extends InvokeChannel> = InvokeChannels[C][1]
+export type EventChannel = keyof EventChannels
+
+/** Runtime allowlists, checked by the preload script. */
+export const INVOKE_CHANNELS: readonly InvokeChannel[] = [
+  'app:get-version',
+  'window:hide',
+  'tasks:list',
+  'tasks:add',
+  'tasks:add-batch',
+  'tasks:delete',
+  'tasks:toggle',
+  'tasks:clear',
+  'config:get',
+  'config:set-proxy',
+  'dialog:choose-save-dir',
+  'dialog:choose-m3u8',
+  'dialog:choose-ts',
+  'fs:list-ts',
+  'merge:start',
+  'shell:open-dir',
+  'shell:open-log-dir',
+  'player:open'
+]
+export const EVENT_CHANNELS: readonly EventChannel[] = [
+  'task-notify-create',
+  'task-notify-update',
+  'task-notify-end',
+  'start-merge-ts-status'
+]
+
+/** What the preload script exposes to the UI as `window.api`. */
+export interface PreloadApi {
+  invoke<C extends InvokeChannel>(channel: C, ...args: InvokeArgs<C>): Promise<InvokeResult<C>>
+  /** Subscribes to a push message; returns an unsubscribe function. */
+  on<C extends EventChannel>(channel: C, listener: (...args: EventChannels[C]) => void): () => void
+  /** Local path of a dragged-and-dropped File ('' when it has none). */
+  getPathForFile(file: File): string
+}
+
+/** Custom URL scheme the player uses to stream local video files. */
+export const MEDIA_SCHEME = 'm3u8plus-media'

@@ -1,8 +1,26 @@
+import { resolve } from 'node:path'
+import vue from '@vitejs/plugin-vue'
 import { defineConfig } from 'electron-vite'
 
-// Phase 1: only the main process is built here. The window still loads the
-// legacy start.html/start.js UI from the project root; the preload script and
-// the Vue renderer are added when that UI is rewritten.
 export default defineConfig({
-  main: {}
+  main: {},
+  preload: {
+    build: {
+      rolldownOptions: {
+        // The windows are sandboxed, and sandboxed preload scripts must be CommonJS.
+        output: { format: 'cjs', entryFileNames: '[name].cjs' }
+      }
+    }
+  },
+  renderer: {
+    plugins: [vue()],
+    build: {
+      rolldownOptions: {
+        input: {
+          index: resolve('src/renderer/index.html'),
+          player: resolve('src/renderer/player.html')
+        }
+      }
+    }
+  }
 })

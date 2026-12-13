@@ -79,9 +79,11 @@ yarn build
 
 | 路径 | 说明 |
 | :-- | :-- |
-| `src/main/` | 主进程（TypeScript）：窗口、托盘、IPC、下载、解密、FFmpeg 合并 |
+| `src/main/` | 主进程：窗口、托盘、IPC、下载、解密、FFmpeg 合并、本地视频协议 |
+| `src/preload/` | 预加载脚本：在沙箱中向界面暴露 `window.api` |
+| `src/renderer/` | 界面：Vue 3 + Element Plus（主窗口 `index.html`、播放器 `player.html`） |
 | `src/shared/` | 主进程与界面共用的类型与 IPC 通道定义 |
-| `start.html` / `start.js` / `player.*` / `resource/` | 界面（旧版，将改写为 Vue 3 + Element Plus） |
+| `resource/icon/` | 应用与托盘图标 |
 | `electron.vite.config.ts` | electron-vite 构建配置 |
 
 ### 打包发布

@@ -1,8 +1,8 @@
 import fs from 'node:fs'
 import path from 'node:path'
-import { app, dialog, ipcMain, shell, type IpcMainEvent, type OpenDialogOptions, type OpenDialogReturnValue } from 'electron'
-import type { MainToRenderer, RendererToMain } from '../shared/ipc'
-import type { DownloadInput } from '../shared/types'
+import { app, dialog, ipcMain, shell, type IpcMainInvokeEvent, type OpenDialogOptions, type OpenDialogReturnValue } from 'electron'
+import type { InvokeArgs, InvokeChannel, InvokeResult } from '../shared/ipc'
+import type { ConfigDirReply, DownloadInput, MergeTsRequest, TaskAddMultiRequest, TaskAddRequest } from '../shared/types'
 import { resolveFfmpegPath } from './ffmpeg'
 import { setProxy } from './http'
 import { logDir, logger } from './logger'
@@ -16,23 +16,36 @@ import { startDownload } from './tasks/vod'
 import { formatTime } from './util'
 import { createPlayerWindow, getMainWindow, hideMainWindow } from './windows'
 
-type Handler<C extends keyof RendererToMain> = (event: IpcMainEvent, ...args: RendererToMain[C]) => void | Promise<void>
+type Handler<C extends InvokeChannel> = (
+  event: IpcMainInvokeEvent,
+  ...args: InvokeArgs<C>
+) => InvokeResult<C> | Promise<InvokeResult<C>>
 
-/** Registers a typed handler; errors are logged instead of becoming unhandled rejections. */
-function on<C extends keyof RendererToMain>(channel: C, handler: Handler<C>): void {
-  ipcMain.on(channel, (event, ...args) => {
-    Promise.resolve()
-      .then(() => handler(event, ...(args as RendererToMain[C])))
-      .catch((error: unknown) => logger.error(`[ipc ${channel}] ${error instanceof Error ? (error.stack ?? error.message) : String(error)}`))
+const describe = (error: unknown): string => (error instanceof Error ? (error.stack ?? error.message) : String(error))
+
+/** Registers a typed request handler. Failures are logged and passed back to the caller as a rejection. */
+function handle<C extends InvokeChannel>(channel: C, handler: Handler<C>): void {
+  ipcMain.handle(channel, async (event, ...args) => {
+    try {
+      return await handler(event, ...(args as InvokeArgs<C>))
+    } catch (error) {
+      logger.error(`[ipc ${channel}] ${describe(error)}`)
+      throw error
+    }
   })
 }
 
-function reply<C extends keyof MainToRenderer>(event: IpcMainEvent, channel: C, ...args: MainToRenderer[C]): void {
-  event.sender.send(channel, ...args)
+/** Runs a background job; its failure is logged rather than left unhandled. */
+function run(promise: Promise<void>): void {
+  promise.catch((error: unknown) => logger.error(describe(error)))
 }
 
-function run(promise: Promise<void>): void {
-  promise.catch((error: unknown) => logger.error(error instanceof Error ? (error.stack ?? error.message) : String(error)))
+function assertString(value: unknown, name: string): asserts value is string {
+  if (typeof value !== 'string') throw new TypeError(`${name} must be a string`)
+}
+
+function assertObject<T extends object>(value: unknown, name: string): asserts value is T {
+  if (typeof value !== 'object' || value === null) throw new TypeError(`${name} must be an object`)
 }
 
 function openDialog(options: OpenDialogOptions): Promise<OpenDialogReturnValue> {
@@ -41,6 +54,14 @@ function openDialog(options: OpenDialogOptions): Promise<OpenDialogReturnValue> 
 }
 
 const isTsFile = (file: string): boolean => file.endsWith('.ts') || file.endsWith('.TS')
+
+function listDir(dir: string): string[] {
+  try {
+    return fs.readdirSync(dir).map((file) => path.join(dir, file))
+  } catch {
+    return []
+  }
+}
 
 /** Opens a folder in Finder/Explorer, falling back to revealing its first file. */
 function showDirInExplorer(dir: string): void {
@@ -55,18 +76,24 @@ function showDirInExplorer(dir: string): void {
   })
 }
 
+function currentConfig(): ConfigDirReply {
+  return {
+    config_save_dir: settings.get('SaveVideoDir'),
+    config_ffmpeg: resolveFfmpegPath(),
+    config_proxy: settings.get('config_proxy')
+  }
+}
+
 export function registerIpcHandlers(): void {
-  on('hide-windows', () => hideMainWindow())
+  handle('app:get-version', () => app.getVersion())
 
-  on('get-version', (event) => reply(event, 'get-version-reply', app.getVersion()))
+  handle('window:hide', () => hideMainWindow())
 
-  on('get-all-videos', (event) => reply(event, 'get-all-videos-reply', getTasks()))
+  handle('tasks:list', () => getTasks())
 
-  on('open-log-dir', () => showDirInExplorer(logDir))
-
-  on('task-clear', () => clearTasks())
-
-  on('task-add', async (event, request) => {
+  handle('tasks:add', async (_event, request) => {
+    assertObject<TaskAddRequest>(request, 'request')
+    assertString(request.url, 'url')
     logger.info(JSON.stringify(request))
     const headers = parseHeaders(request.headers)
     addDefaultOriginReferer(request.url, headers)
@@ -85,25 +112,19 @@ export function registerIpcHandlers(): void {
     if (count > 0) {
       if (manifest.endList) {
         const duration = manifest.segments.reduce((sum, segment) => sum + segment.duration, 0)
-        reply(event, 'task-add-reply', {
-          code: 0,
-          message: `点播资源解析成功，有 ${count} 个片段，时长：${formatTime(duration)}，即将开始缓存...`
-        })
         run(startDownload(input))
-      } else {
-        reply(event, 'task-add-reply', { code: 0, message: '直播资源解析成功，即将开始缓存...' })
-        run(startDownloadLive(input))
+        return { code: 0, message: `点播资源解析成功，有 ${count} 个片段，时长：${formatTime(duration)}，即将开始缓存...` }
       }
-      return
+      run(startDownloadLive(input))
+      return { code: 0, message: '直播资源解析成功，即将开始缓存...' }
     }
-    if (manifest.playlists?.length) {
-      reply(event, 'task-add-reply', { code: 1, message: '', playlists: manifest.playlists })
-      return
-    }
-    reply(event, 'task-add-reply', { code: -1, message: '解析资源失败！' })
+    if (manifest.playlists?.length) return { code: 1, message: '', playlists: manifest.playlists }
+    return { code: -1, message: '解析资源失败！' }
   })
 
-  on('task-add-muti', (event, request) => {
+  handle('tasks:add-batch', (_event, request) => {
+    assertObject<TaskAddMultiRequest>(request, 'request')
+    assertString(request.m3u8_urls, 'm3u8_urls')
     logger.info(JSON.stringify(request))
     // TODO(bug): one header object is shared by every URL, so all of them get the first URL's Origin/Referer.
     const headers = parseHeaders(request.headers)
@@ -125,56 +146,46 @@ export function registerIpcHandlers(): void {
       run(startDownload(input, iidx))
       iidx++
     }
-    reply(event, 'task-add-reply', { code: 0, message: '批量添加成功，正在下载...' })
+    return { code: 0, message: '批量添加成功，正在下载...' }
   })
 
-  on('delvideo', (event, id) => {
+  handle('tasks:delete', (_event, id) => {
     const task = getTasks().find((t) => t.id === Number(id))
-    if (!task) return
+    if (!task) return null
     // TODO(bug): deleting a task does not stop its download.
     removeTask(task)
-    reply(event, 'delvideo-reply', task)
+    return task
   })
 
-  on('opendir', (_event, dir) => showDirInExplorer(dir))
-
-  on('playvideo', (_event, videoPath) => createPlayerWindow(videoPath))
-
-  on('StartOrStop', (_event, arg) => {
-    logger.info(arg)
-    const id = Number.parseInt(arg)
+  handle('tasks:toggle', (_event, rawId) => {
+    const id = Number(rawId)
+    logger.info(String(id))
     if (!running.has(id)) {
       // TODO(bug): tasks interrupted by quitting the app can't be resumed (nothing is running after a restart).
       logger.info('不存在此任务')
-      return
+      return null
     }
     const resume = !running.get(id)
     running.set(id, resume)
-    if (!resume) return
-    for (const task of [...getTasks()]) {
-      if (task.id !== id) continue
-      run(task.isLiving ? startDownloadLive(task) : startDownload(task))
+    if (resume) {
+      for (const task of [...getTasks()]) {
+        if (task.id === id) run(task.isLiving ? startDownloadLive(task) : startDownload(task))
+      }
     }
+    return resume
   })
 
-  on('get-config-dir', (event) =>
-    reply(event, 'get-config-dir-reply', {
-      config_save_dir: settings.get('SaveVideoDir'),
-      config_ffmpeg: resolveFfmpegPath(),
-      config_proxy: settings.get('config_proxy')
-    })
-  )
+  handle('tasks:clear', () => clearTasks())
 
-  on('set-config', (_event, { key, value }) => {
-    if (key !== 'config_proxy') {
-      logger.error(`set-config: unknown key ${String(key)}`)
-      return
-    }
-    settings.set(key, value)
-    setProxy(value)
+  handle('config:get', () => currentConfig())
+
+  handle('config:set-proxy', (_event, proxy) => {
+    assertString(proxy, 'proxy')
+    settings.set('config_proxy', proxy)
+    setProxy(proxy)
   })
 
-  on('open-config-dir', async (event) => {
+  handle('dialog:choose-save-dir', async () => {
     const saveDir = settings.get('SaveVideoDir')
     logger.debug(`初始目录 ${saveDir}`)
     const result = await openDialog({
@@ -182,36 +193,18 @@ export function registerIpcHandlers(): void {
       defaultPath: saveDir || '',
       properties: ['openDirectory', 'createDirectory']
     })
-    if (result.canceled || result.filePaths.length !== 1) return
+    if (result.canceled || result.filePaths.length !== 1) return null
     logger.debug(`选择目录 ${result.filePaths[0]}`)
     settings.set('SaveVideoDir', result.filePaths[0])
-    reply(event, 'get-config-dir-reply', { config_save_dir: result.filePaths[0], config_ffmpeg: resolveFfmpegPath() })
+    return currentConfig()
   })
 
-  on('open-select-m3u8', async (event) => {
+  handle('dialog:choose-m3u8', async () => {
     const result = await openDialog({ title: '请选择一个M3U8文件', properties: ['openFile'] })
-    if (!result.canceled && result.filePaths.length === 1) {
-      reply(event, 'open-select-m3u8-reply', `file:///${result.filePaths[0]}`)
-    }
+    return !result.canceled && result.filePaths.length === 1 ? `file:///${result.filePaths[0]}` : null
   })
 
-  on('open-select-ts-dir', async (event, droppedDir) => {
-    const listDir = (dir: string): string[] => {
-      try {
-        return fs.readdirSync(dir).map((file) => path.join(dir, file))
-      } catch {
-        return []
-      }
-    }
-
-    if (droppedDir) {
-      // A folder was dropped on the input: merge the .ts files inside it.
-      // (Previously read an undefined variable here, and returned bare file names.)
-      const tsFiles = listDir(droppedDir).filter(isTsFile)
-      if (tsFiles.length) reply(event, 'open-select-ts-select-reply', tsFiles)
-      return
-    }
-
+  handle('dialog:choose-ts', async () => {
     const result = await openDialog({
       title: '请选择欲合并的TS文件',
       properties: ['openFile', 'multiSelections'],
@@ -220,23 +213,39 @@ export function registerIpcHandlers(): void {
         { name: '所有文件', extensions: ['*'] }
       ]
     })
-    if (result.canceled || !result.filePaths.length) return
-
+    if (result.canceled || !result.filePaths.length) return null
     if (result.filePaths.length === 1) {
-      reply(event, 'open-select-ts-dir-reply', result.filePaths[0])
+      // A single selected folder (possible on some platforms) means "the files inside it".
       const files = listDir(result.filePaths[0])
       if (files.length) {
         const tsFiles = files.filter(isTsFile)
-        reply(event, 'open-select-ts-select-reply', tsFiles.length ? tsFiles : files)
-        return
+        return tsFiles.length ? tsFiles : files
       }
     }
     const tsFiles = result.filePaths.filter(isTsFile)
-    reply(event, 'open-select-ts-select-reply', tsFiles.length ? tsFiles : result.filePaths)
+    return tsFiles.length ? tsFiles : result.filePaths
   })
 
-  on('start-merge-ts', async (_event, task) => {
-    if (!task) return
-    await mergeTsFiles(task)
+  handle('fs:list-ts', (_event, dir) => {
+    assertString(dir, 'dir')
+    return listDir(dir).filter(isTsFile)
+  })
+
+  handle('merge:start', (_event, request) => {
+    assertObject<MergeTsRequest>(request, 'request')
+    if (!Array.isArray(request.ts_files)) throw new TypeError('ts_files must be an array')
+    run(mergeTsFiles(request))
+  })
+
+  handle('shell:open-dir', (_event, dir) => {
+    assertString(dir, 'dir')
+    showDirInExplorer(dir)
+  })
+
+  handle('shell:open-log-dir', () => showDirInExplorer(logDir))
+
+  handle('player:open', (_event, videoPath) => {
+    assertString(videoPath, 'videoPath')
+    createPlayerWindow(videoPath)
   })
 }
