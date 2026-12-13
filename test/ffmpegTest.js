@@ -10,7 +10,7 @@ const ffmpegPath = require('ffmpeg-static');
 
 (async ()=>{
     
-    var respose = await got("https://tools.heisir.cn/HLSDownload/ChromeVideoPlugin.crx",{responseType:"buffer"});
+    var respose = await got("https://example.com/test.bin",{responseType:"buffer"});
     console.log(respose.headers['content-length'])
     console.log(respose.body.length)
     console.log(respose.error);

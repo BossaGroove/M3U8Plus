@@ -1,5 +1,5 @@
 const os = require('os')
-const { app, BrowserWindow, Tray, ipcMain, shell, Menu, dialog, nativeImage, session } = require('electron');
+const { app, BrowserWindow, Tray, ipcMain, shell, Menu, dialog, nativeImage } = require('electron');
 const isDev = require('electron-is-dev');
 const { spawn } = require('child_process');
 const path = require('path');
@@ -22,7 +22,6 @@ const Aria2 = require('aria2');
 const forever = require('forever-monitor');
 const { HttpProxyAgent, HttpsProxyAgent } = require('hpagent');
 const url = require('url');
-const GA4 = require('./GA4');
 
 contextMenu({ showCopyImage: false, showCopyImageAddress: false, showInspectElement: false, showServices: false });
 
@@ -34,7 +33,7 @@ let isdelts = true;
 let mainWindow = null;
 let playerWindow = null;
 let tray = null;
-let AppTitle = 'M3U8-Downloader'
+let AppTitle = package_self.productName
 let firstHide = true;
 
 var configVideos = [];
@@ -52,8 +51,6 @@ let proxy_agent = null;
 let globalConfigSaveVideoDir = '';
 
 const httpTimeout = { socket: 600000, request: 600000, response: 600000 };
-
-const referer = `https://tools.heisir.cn/M3U8Soft-Client?v=${package_self.version}`;
 
 function transformConfig(config) {
   const result = []
@@ -164,10 +161,6 @@ function createWindow() {
     shell.openExternal(details.url);
     return { action: 'deny' };
   });
-  session.defaultSession.webRequest.onBeforeSendHeaders((details, callback) => {
-    details.requestHeaders['referer'] = referer;
-    callback({ cancel: false, requestHeaders: details.requestHeaders });
-  });
 }
 function createPlayerWindow(src) {
   if (playerWindow == null) {
@@ -198,43 +191,6 @@ function createPlayerWindow(src) {
   playerWindow.loadFile(path.join(__dirname, 'player.html'), { search: "src=" + src });
 }
 
-// 9999.9999.9999 > 1.1.1 最高支持4位版本对比。  1.2.1 > 1.2.0   1.3 > 1.2.9999
-function version2float(v) {
-  let va = v.split('.');
-  if (va) {
-    let result = 0;
-    let base = 10000000.0;
-    va.forEach(vf => {
-      result = result + base * vf;
-      base = base / 10000.0;
-    });
-    return result;
-  }
-  return 0;
-}
-
-async function checkUpdate() {
-  //const { body } =await got("https://raw.githubusercontent.com/HeiSir2014/M3U8-Downloader/master/package.json").catch(logger.error);
-
-  const { body } = await got("https://tools.heisir.cn/HLSDownload/package.json", {
-    https: {
-      rejectUnauthorized: false
-    }
-  }).catch(logger.error);
-  if (body != '') {
-    try {
-      let _package = JSON.parse(body);
-      if (version2float(_package.version) > version2float(package_self.version)) {
-        if (dialog.showMessageBoxSync(mainWindow, { type: 'question', buttons: ["Yes", "No"], message: `检测到新版本(${_package.version})，是否要打开升级页面，下载最新版` }) == 0) {
-          shell.openExternal("https://tools.heisir.cn/HLSDownload/download.html");
-          return;
-        }
-      }
-    } catch (error) {
-      logger.error(error);
-    }
-  }
-}
 app.on('ready', () => {
 
   createWindow();
@@ -303,16 +259,6 @@ app.on('ready', () => {
     })
   } : null;
 
-  //百度统计代码
-  (async () => {
-    try {
-      checkUpdate();
-      setInterval(checkUpdate, 600000);
-    } catch (error) {
-      logger.error(error)
-    }
-  })();
-  GA4.sendEvent('open', { time: dateFormat(new Date(), "yyyy-mm-dd HH:MM:ss") });
   return;
 
   const EMPTY_STRING = '';
@@ -386,11 +332,9 @@ function downloadComplete(e) {
 }
 
 // 当全部窗口关闭时退出。
-app.on('window-all-closed', async () => {
+app.on('window-all-closed', () => {
 
   console.log('window-all-closed')
-  let HMACCOUNT = nconf.get('HMACCOUNT');
-  HMACCOUNT && await got(`http://hm.baidu.com/hm.gif?cc=1&ck=1&cl=24-bit&ds=1920x1080&vl=977&et=0&ja=0&ln=zh-cn&lo=0&rnd=0&si=300991eff395036b1ba22ae155143ff3&v=1.2.74&lv=1&sn=0&r=0&ww=1920&ct=!!&tt=M3U8Soft-Client`, { headers: { "Referer": referer, "Cookie": "HMACCOUNT=" + HMACCOUNT } });
 
   // 在 macOS 上，除非用户用 Cmd + Q 确定地退出，
   // 否则绝大部分应用及其菜单栏会保持激活。
@@ -835,8 +779,6 @@ async function startDownload(object, iidx) {
   }
 
   logger.info(dir);
-
-  GA4.sendEvent('download', { time: dateFormat(new Date(), "yyyy-mm-dd HH:MM:ss") });
 
   if (!fs.existsSync(dir)) {
     fs.mkdirSync(dir, { recursive: true });
@@ -1450,7 +1392,6 @@ ipcMain.on('open-select-ts-dir', function (event, arg) {
 
 ipcMain.on('start-merge-ts', async function (event, task) {
   if (!task) return;
-  GA4.sendEvent('video_merge', { time: dateFormat(new Date(), "yyyy-mm-dd HH:MM:ss") });
   let name = task.name ? task.name : (new Date().getTime() + '');
 
   let dir = path.join(globalConfigSaveVideoDir, name);
@@ -1497,9 +1438,4 @@ ipcMain.on('start-merge-ts', async function (event, task) {
   else {
     mainWindow.webContents.send('start-merge-ts-status', { code: -1, progress: 100, status: '未检测到FFMPEG,不进行合并操作。' });
   }
-});
-
-
-ipcMain.on("new-hook-url-window", function () {
-
 });
