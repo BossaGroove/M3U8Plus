@@ -3,18 +3,18 @@ import fs from 'node:fs'
 import path from 'node:path'
 import type { Readable, Writable } from 'node:stream'
 import { app } from 'electron'
-import ffmpegStatic from 'ffmpeg-static'
+
+const ffmpegExe = process.platform === 'win32' ? 'ffmpeg.exe' : 'ffmpeg'
 
 /**
- * Path of the bundled ffmpeg binary: from the ffmpeg-static package in development,
- * and from the app's Resources folder in a packaged app (copied there by the
- * "extraResources" entries in package.json).
+ * Path of the ffmpeg binary for this platform and CPU. In development it is the copy
+ * downloaded by scripts/fetch-ffmpeg.mjs into vendor/ffmpeg/<platform>-<arch>/; a
+ * packaged app carries its own architecture's copy in its Resources folder (copied
+ * by the "extraResources" entries in package.json).
  */
 export function resolveFfmpegPath(): string {
-  if (app.isPackaged) {
-    return path.join(process.resourcesPath, process.platform === 'win32' ? 'ffmpeg.exe' : 'ffmpeg')
-  }
-  return ffmpegStatic ?? ''
+  if (app.isPackaged) return path.join(process.resourcesPath, ffmpegExe)
+  return path.join(app.getAppPath(), 'vendor', 'ffmpeg', `${process.platform}-${process.arch}`, ffmpegExe)
 }
 
 /** Same fields fluent-ffmpeg used to report. */

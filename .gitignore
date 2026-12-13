@@ -2,6 +2,7 @@
 yarn-*
 dist/
 out/
+vendor/
 .vscode
 package-lock.json
 .DS_Store

@@ -10,6 +10,7 @@
     "name": "BossaGroove"
   },
   "license": "MIT",
+  "repository": "github:BossaGroove/M3U8Plus",
   "scripts": {
     "dev": "electron-vite dev",
     "start": "electron-vite preview",
@@ -17,16 +18,15 @@
     "typecheck:web": "vue-tsc --noEmit -p tsconfig.web.json --composite false",
     "typecheck": "yarn typecheck:node && yarn typecheck:web",
     "build": "yarn typecheck && electron-vite build",
-    "postinstall": "electron-builder install-app-deps",
-    "pack-mac": "yarn build && electron-builder --mac --publish always",
-    "pack-win": "yarn build && electron-builder --win --publish always",
-    "windows-latest": "yarn pack-win",
-    "macos-latest": "yarn pack-mac"
+    "postinstall": "electron-builder install-app-deps && node scripts/fetch-ffmpeg.mjs",
+    "fetch-ffmpeg": "node scripts/fetch-ffmpeg.mjs",
+    "pack-mac": "yarn build && electron-builder --mac --publish never",
+    "pack-win": "node scripts/fetch-ffmpeg.mjs win32-x64 && yarn build && electron-builder --win --publish never",
+    "release-mac": "yarn build && electron-builder --mac --publish always"
   },
   "dependencies": {
     "electron-context-menu": "^5.1.0",
     "electron-store": "^12.0.0",
-    "ffmpeg-static": "^5.3.0",
     "got": "^16.3.2",
     "hpagent": "^1.2.0",
     "m3u8-parser": "^7.2.1",
@@ -58,9 +58,7 @@
     "files": [
       "out/**/*",
       "resource/icon/**/*",
-      "!resource/icon/logo.psd",
-      "!node_modules/ffmpeg-static/ffmpeg.exe",
-      "!node_modules/ffmpeg-static/ffmpeg"
+      "!resource/icon/logo.psd"
     ],
     "asar": true,
     "win": {
@@ -80,8 +78,16 @@
       ],
       "extraResources": [
         {
-          "from": "node_modules/ffmpeg-static/ffmpeg.exe",
+          "from": "vendor/ffmpeg/win32-${arch}/ffmpeg.exe",
           "to": "ffmpeg.exe"
+        },
+        {
+          "from": "vendor/ffmpeg/win32-${arch}/ffmpeg.LICENSE",
+          "to": "ffmpeg.LICENSE"
+        },
+        {
+          "from": "vendor/ffmpeg/win32-${arch}/ffmpeg.README",
+          "to": "ffmpeg.README"
         }
       ],
       "icon": "resource/icon/logo-512.png"
@@ -119,8 +125,16 @@
       ],
       "extraResources": [
         {
-          "from": "node_modules/ffmpeg-static/ffmpeg",
+          "from": "vendor/ffmpeg/darwin-${arch}/ffmpeg",
           "to": "ffmpeg"
+        },
+        {
+          "from": "vendor/ffmpeg/darwin-${arch}/ffmpeg.LICENSE",
+          "to": "ffmpeg.LICENSE"
+        },
+        {
+          "from": "vendor/ffmpeg/darwin-${arch}/ffmpeg.README",
+          "to": "ffmpeg.README"
         }
       ],
       "icon": "resource/icon/logo.icns"

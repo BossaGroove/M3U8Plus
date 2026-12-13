@@ -60,6 +60,12 @@ npm install yarn -g
 ```
 yarn
 ```
+
+安装时会自动下载应用使用的 FFmpeg（[ffmpeg-static](https://github.com/eugeneware/ffmpeg-static) 发布的静态版本，逐个校验 SHA-256），存放在 `vendor/ffmpeg/<平台>-<架构>/`。在 macOS 上会同时下载 Apple Silicon 与 Intel 两个版本，供打包使用。如需单独重新下载：
+
+```
+yarn fetch-ffmpeg
+```
 ### 运行M3U8 Plus（开发模式）
 
 ```
@@ -84,17 +90,34 @@ yarn build
 | `src/renderer/` | 界面：Vue 3 + Element Plus（主窗口 `index.html`、播放器 `player.html`） |
 | `src/shared/` | 主进程与界面共用的类型与 IPC 通道定义 |
 | `resource/icon/` | 应用与托盘图标 |
+| `scripts/fetch-ffmpeg.mjs` | 下载并校验各平台的 FFmpeg |
 | `electron.vite.config.ts` | electron-vite 构建配置 |
 
-### 打包发布
+### 打包发布（macOS）
 
 ```
-//windows 平台打包
-yarn pack-win
-
-//mac 平台打包
 yarn pack-mac
+```
+
+在 `dist/` 生成两个安装包，各自带对应架构的 FFmpeg：
+
+| 文件 | 适用 |
+| :-- | :-- |
+| `M3U8 Plus-mac_arm64-<版本>.dmg` | Apple Silicon（M 系列芯片） |
+| `M3U8 Plus-mac_x64-<版本>.dmg` | Intel 芯片 |
+
+目前安装包未签名、未公证，从网络下载后会被 macOS Gatekeeper 拦截。
+
+发布到 GitHub Releases（需要设置 `GH_TOKEN`）：
 
 ```
+yarn release-mac
+```
+
+Windows 打包（`yarn pack-win`）暂未维护和测试。
+
+### FFmpeg 许可
+
+应用内附带的 FFmpeg 为 GPL 授权的独立程序，其许可文本与构建说明随应用一起分发（安装包内 `Contents/Resources/ffmpeg.LICENSE` 与 `ffmpeg.README`）。
 
 ### Enjoy it
