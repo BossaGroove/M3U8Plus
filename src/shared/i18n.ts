@@ -1,6 +1,12 @@
 // Languages the app ships. English is the base language and the fallback for any
 // missing message. Messages live in src/locale/<locale>.json.
 
+import de from '../locale/de.json'
+import en from '../locale/en.json'
+import ja from '../locale/ja.json'
+import zhCN from '../locale/zh-CN.json'
+import zhHK from '../locale/zh-HK.json'
+
 export const LOCALES = ['en', 'zh-HK', 'zh-CN', 'ja', 'de'] as const
 export type Locale = (typeof LOCALES)[number]
 
@@ -9,13 +15,16 @@ export type LanguageSetting = 'system' | Locale
 
 export const BASE_LOCALE: Locale = 'en'
 
-/** Each language's own name, shown in the language picker regardless of the UI language. */
+/**
+ * Each language's own name (meta.name in its locale file), shown in the language
+ * picker regardless of the UI language.
+ */
 export const LOCALE_NAMES: Record<Locale, string> = {
-  en: 'English',
-  'zh-HK': '繁體中文',
-  'zh-CN': '简体中文',
-  ja: '日本語',
-  de: 'Deutsch'
+  en: en.meta.name,
+  'zh-HK': zhHK.meta.name,
+  'zh-CN': zhCN.meta.name,
+  ja: ja.meta.name,
+  de: de.meta.name
 }
 
 /** Dotted paths of all string leaves of a message catalog, e.g. "native.tray.quit". */

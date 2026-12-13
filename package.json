@@ -2,7 +2,7 @@
   "name": "m3u8-plus",
   "productName": "M3U8 Plus",
   "version": "1.0.0",
-  "description": "M3U8 Plus，用于下载主流网站的视频和直播。",
+  "description": "M3U8 Plus: download HLS (M3U8) video and live streams.",
   "private": true,
   "type": "module",
   "main": "./out/main/index.js",

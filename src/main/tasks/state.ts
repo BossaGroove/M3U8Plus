@@ -14,30 +14,13 @@ let tasks: VideoTask[] = []
  */
 export const running = new Map<number, boolean>()
 
-/** Exact status texts written by earlier versions (Chinese only), mapped to status keys. */
-const LEGACY_STATUS: Record<string, TaskStatus['key']> = {
-  '初始化...': 'initializing',
-  '已完成，合并中...': 'mergeStarting',
-  '已完成': 'done',
-  '已完成，未发现本地FFMPEG，不进行合成。': 'doneNoFfmpeg',
-  '多次尝试，下载片段失败': 'segmentFailed',
-  '下载失败，请检查链接有效性': 'linkInvalid',
-  '合并出错，请尝试手动合并': 'mergeFailed',
-  '已完成，下载失败': 'liveFailed'
-}
-
-/** Converts a status saved as text by an earlier version into a translatable status. */
-function migrateStatus(status: unknown): TaskStatus {
+/**
+ * Statuses are stored as { key, params }. Development builds before i18n stored plain
+ * text instead; such a record is shown as-is (no released version ever wrote text).
+ */
+function normalizeStatus(status: unknown): TaskStatus {
   if (typeof status === 'object' && status !== null && 'key' in status) return status as TaskStatus
-  const text = String(status ?? '')
-  if (text in LEGACY_STATUS) return { key: LEGACY_STATUS[text] }
-  let m = /^下载中\.\.\.(\d+)\/(\d+)$/.exec(text)
-  if (m) return { key: 'downloading', params: { done: Number(m[1]), total: Number(m[2]) } }
-  m = /^合并中\[(\d+)%\]$/.exec(text)
-  if (m) return { key: 'merging', params: { percent: Number(m[1]) } }
-  m = /^直播中\.\.\. \[(\d+)\]$/.exec(text)
-  if (m) return { key: 'liveRecording', params: { count: Number(m[1]) } }
-  return { key: 'legacyText', params: { text } }
+  return { key: 'legacyText', params: { text: String(status ?? '') } }
 }
 
 export function loadTasks(): void {
@@ -45,7 +28,7 @@ export function loadTasks(): void {
   try {
     tasks = (JSON.parse(fs.readFileSync(tasksFile, 'utf8')) as VideoTask[]).map((task) => ({
       ...task,
-      status: migrateStatus(task.status)
+      status: normalizeStatus(task.status)
     }))
   } catch (error) {
     logger.error(error)
