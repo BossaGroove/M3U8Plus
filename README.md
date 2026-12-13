@@ -39,7 +39,7 @@ M3U8 Plus是基于Electron框架开发的一款可以下载、播放HLS视频流
 # 运行源码
 ### NodeJS开发环境搭建
 
-安装NodeJs最新版，[NodeJs Download](http://nodejs.cn/download/)
+安装 NodeJS 22.12 或更高版本，[NodeJs Download](http://nodejs.cn/download/)
 
 ### Clone 代码
 
@@ -60,11 +60,30 @@ npm install yarn -g
 ```
 yarn
 ```
-### 运行M3U8 Plus
+### 运行M3U8 Plus（开发模式）
 
 ```
-yarn start
+yarn dev
 ```
+
+首次运行时会自动下载 Electron。
+
+### 类型检查与构建
+
+```
+yarn typecheck
+yarn build
+```
+
+### 项目结构
+
+| 路径 | 说明 |
+| :-- | :-- |
+| `src/main/` | 主进程（TypeScript）：窗口、托盘、IPC、下载、解密、FFmpeg 合并 |
+| `src/shared/` | 主进程与界面共用的类型与 IPC 通道定义 |
+| `start.html` / `start.js` / `player.*` / `resource/` | 界面（旧版，将改写为 Vue 3 + Element Plus） |
+| `electron.vite.config.ts` | electron-vite 构建配置 |
+
 ### 打包发布
 
 ```

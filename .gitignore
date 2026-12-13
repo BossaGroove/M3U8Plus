@@ -1,6 +1,7 @@
 [Nn]ode_modules/
-yarn.lock
 yarn-*
 dist/
+out/
 .vscode
 package-lock.json
+.DS_Store
