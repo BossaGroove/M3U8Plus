@@ -65,6 +65,8 @@ export interface EventChannels {
 	'start-merge-ts-status': [status: MergeTsStatus]
 	/** Sent to every window when the language changes. */
 	'locale-changed': [locale: Locale]
+	/** App menu → Settings…: the main window switches to its Settings tab. */
+	'show-settings': []
 }
 
 export type InvokeChannel = keyof InvokeChannels
@@ -104,7 +106,8 @@ export const EVENT_CHANNELS: readonly EventChannel[] = [
 	'task-notify-update',
 	'task-notify-end',
 	'start-merge-ts-status',
-	'locale-changed'
+	'locale-changed',
+	'show-settings'
 ]
 
 /** What the preload script exposes to the UI as `window.api`. */

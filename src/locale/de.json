@@ -154,6 +154,27 @@
 			"tsFilter": "Videosegmente",
 			"allFiles": "Alle Dateien"
 		},
+		"menu": {
+			"about": "Über {name}",
+			"settings": "Einstellungen …",
+			"services": "Dienste",
+			"hide": "{name} ausblenden",
+			"hideOthers": "Andere ausblenden",
+			"showAll": "Alle einblenden",
+			"quit": "{name} beenden",
+			"edit": "Bearbeiten",
+			"undo": "Widerrufen",
+			"redo": "Wiederholen",
+			"view": "Darstellung",
+			"reload": "Neu laden",
+			"toggleDevTools": "Entwicklertools ein-/ausblenden",
+			"toggleFullScreen": "Vollbildmodus ein/aus",
+			"window": "Fenster",
+			"minimize": "Im Dock ablegen",
+			"zoom": "Zoomen",
+			"close": "Fenster schließen",
+			"front": "Alle nach vorne bringen"
+		},
 		"contextMenu": {
 			"cut": "Ausschneiden",
 			"copy": "Kopieren",

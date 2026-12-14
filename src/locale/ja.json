@@ -154,6 +154,27 @@
 			"tsFilter": "動画セグメント",
 			"allFiles": "すべてのファイル"
 		},
+		"menu": {
+			"about": "{name}について",
+			"settings": "設定…",
+			"services": "サービス",
+			"hide": "{name}を非表示",
+			"hideOthers": "ほかを非表示",
+			"showAll": "すべてを表示",
+			"quit": "{name}を終了",
+			"edit": "編集",
+			"undo": "取り消す",
+			"redo": "やり直す",
+			"view": "表示",
+			"reload": "再読み込み",
+			"toggleDevTools": "デベロッパツールを切り替える",
+			"toggleFullScreen": "フルスクリーンを切り替える",
+			"window": "ウインドウ",
+			"minimize": "しまう",
+			"zoom": "拡大/縮小",
+			"close": "ウインドウを閉じる",
+			"front": "すべてを手前に移動"
+		},
 		"contextMenu": {
 			"cut": "カット",
 			"copy": "コピー",

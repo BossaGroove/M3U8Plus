@@ -154,6 +154,27 @@
 			"tsFilter": "视频片段",
 			"allFiles": "所有文件"
 		},
+		"menu": {
+			"about": "关于 {name}",
+			"settings": "设置…",
+			"services": "服务",
+			"hide": "隐藏 {name}",
+			"hideOthers": "隐藏其他",
+			"showAll": "全部显示",
+			"quit": "退出 {name}",
+			"edit": "编辑",
+			"undo": "撤销",
+			"redo": "重做",
+			"view": "显示",
+			"reload": "重新载入",
+			"toggleDevTools": "切换开发者工具",
+			"toggleFullScreen": "切换全屏幕",
+			"window": "窗口",
+			"minimize": "最小化",
+			"zoom": "缩放",
+			"close": "关闭窗口",
+			"front": "前置全部窗口"
+		},
 		"contextMenu": {
 			"cut": "剪切",
 			"copy": "复制",

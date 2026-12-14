@@ -33,6 +33,11 @@ const config = reactive<ConfigDirReply>({
 const version = ref('')
 const activeTab = ref<TabName>('download')
 
+// App menu → Settings… (Cmd+,) switches to the Settings tab.
+api.on('show-settings', () => {
+	activeTab.value = 'setting'
+})
+
 export function useConfig() {
 	async function load(): Promise<void> {
 		const [cfg, ver] = await Promise.all([api.invoke('config:get'), api.invoke('app:get-version')])

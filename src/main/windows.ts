@@ -122,6 +122,14 @@ export function showMainWindow(): void {
 	mainWindow?.show()
 }
 
+/** App menu → Settings… (Cmd+,): brings the main window forward on its Settings tab. */
+export function showSettings(): void {
+	if (!mainWindow) createMainWindow()
+	mainWindow?.show()
+	mainWindow?.focus()
+	sendToRenderer('show-settings')
+}
+
 /** Brings the existing window forward when a second copy of the app is launched. */
 export function focusMainWindow(): void {
 	// No window (it was closed): open a new one (this used to quit the running app: D24).

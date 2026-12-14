@@ -154,6 +154,27 @@
 			"tsFilter": "Video segments",
 			"allFiles": "All files"
 		},
+		"menu": {
+			"about": "About {name}",
+			"settings": "Settings…",
+			"services": "Services",
+			"hide": "Hide {name}",
+			"hideOthers": "Hide Others",
+			"showAll": "Show All",
+			"quit": "Quit {name}",
+			"edit": "Edit",
+			"undo": "Undo",
+			"redo": "Redo",
+			"view": "View",
+			"reload": "Reload",
+			"toggleDevTools": "Toggle Developer Tools",
+			"toggleFullScreen": "Toggle Full Screen",
+			"window": "Window",
+			"minimize": "Minimize",
+			"zoom": "Zoom",
+			"close": "Close Window",
+			"front": "Bring All to Front"
+		},
 		"contextMenu": {
 			"cut": "Cut",
 			"copy": "Copy",

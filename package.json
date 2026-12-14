@@ -12,7 +12,7 @@
 	"license": "MIT",
 	"repository": "github:BossaGroove/M3U8Plus",
 	"scripts": {
-		"dev": "electron-vite dev",
+		"dev": "node scripts/dev-bundle.mjs && electron-vite dev",
 		"start": "electron-vite preview",
 		"typecheck:node": "tsc --noEmit -p tsconfig.node.json --composite false",
 		"typecheck:web": "vue-tsc --noEmit -p tsconfig.web.json --composite false",
