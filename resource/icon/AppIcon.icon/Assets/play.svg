@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+	<!-- M3U8 Plus app icon artwork (original): one play triangle with rounded corners (radius 58), on a 1024 canvas.
+	     Vertices (300,218), (809,512), (300,806); warm yellow to orange-red, top to bottom.
+	     The background (navy gradient) is the fill in ../icon.json. -->
+	<defs>
+		<linearGradient id="play" gradientUnits="userSpaceOnUse" x1="0" y1="218" x2="0" y2="806">
+			<stop offset="0" stop-color="#FFD45E"/>
+			<stop offset="0.5" stop-color="#FFAA3B"/>
+			<stop offset="1" stop-color="#FF7A3D"/>
+		</linearGradient>
+	</defs>
+	<path fill="url(#play)" d="M300.00,705.52 L300.00,318.48 A58.00,58.00 0 0 1 387.01,268.26 L722.05,461.78 A58.00,58.00 0 0 1 722.05,562.22 L387.01,755.74 A58.00,58.00 0 0 1 300.00,705.52 Z"/>
+</svg>

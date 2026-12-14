@@ -1,5 +1,4 @@
 import os from 'node:os'
-import path from 'node:path'
 import { app } from 'electron'
 import contextMenu from 'electron-context-menu'
 import type { LanguageSetting, Locale } from '../shared/i18n'
@@ -77,9 +76,6 @@ function start(): void {
 		logger.info(`language: ${settings.get('language')} -> ${locale} (system: ${app.getPreferredSystemLanguages().join(', ')})`)
 		installContextMenu()
 		installAppMenu()
-		// Development runs inside Electron's own bundle; scripts/dev-bundle.mjs gives it the app's name
-		// and icon, and this makes the Dock show the icon even while macOS still caches the old one.
-		if (!app.isPackaged && process.platform === 'darwin') app.dock?.setIcon(path.join(app.getAppPath(), 'resource', 'icon', 'logo-512.png'))
 		handleMediaScheme()
 		createMainWindow()
 		loadTasks()

@@ -105,8 +105,9 @@ yarn build
 | `src/shared/` | Types and the IPC contract shared by the main process and the UI |
 | `src/locale/` | Translations: `en.json` (base language), `zh-HK.json`, `zh-CN.json`, `ja.json`, `de.json` |
 | `src/renderer/src/fonts.css` | App font: bundled Noto Sans, CJK variant chosen by the UI language |
-| `resource/icon/` | App icons |
+| `resource/icon/` | App icon: `AppIcon.icon` (Icon Composer source, compiled for macOS) and the files generated from it |
 | `scripts/fetch-ffmpeg.mjs` | Downloads and verifies FFmpeg per platform |
+| `scripts/build-icons.mjs` | Regenerates the icon files from `resource/icon/AppIcon.icon` (`yarn icons`, needs Xcode 26+) |
 | `scripts/dev-bundle.mjs` | Gives the development Electron bundle the app's name and icon (run by `yarn dev`) |
 | `scripts/check-locales.mjs` | Checks that every locale has the same messages and placeholders (part of `yarn typecheck`) |
 | `electron.vite.config.ts` | electron-vite build configuration |

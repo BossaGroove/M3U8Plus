@@ -21,6 +21,7 @@
 		"build": "yarn typecheck && electron-vite build",
 		"postinstall": "electron-builder install-app-deps && node scripts/fetch-ffmpeg.mjs",
 		"fetch-ffmpeg": "node scripts/fetch-ffmpeg.mjs",
+		"icons": "electron scripts/build-icons.mjs",
 		"pack-mac": "yarn build && electron-builder --mac --publish never",
 		"pack-win": "node scripts/fetch-ffmpeg.mjs win32-x64 && yarn build && electron-builder --win --publish never",
 		"release-mac": "yarn build && electron-builder --mac --publish always"
@@ -63,8 +64,7 @@
 		},
 		"files": [
 			"out/**/*",
-			"resource/icon/**/*",
-			"!resource/icon/logo.psd"
+			"resource/icon/logo.png"
 		],
 		"asar": true,
 		"extraResources": [
@@ -153,7 +153,7 @@
 					"to": "ffmpeg.README"
 				}
 			],
-			"icon": "resource/icon/logo.icns"
+			"icon": "resource/icon/AppIcon.icon"
 		},
 		"nsis": {
 			"perMachine": true,

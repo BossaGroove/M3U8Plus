@@ -38,6 +38,7 @@ yarn dev          # dev build with hot reload for the UI
 yarn typecheck    # tsc (main/preload/shared) + vue-tsc (renderer)
 yarn build        # typecheck + electron-vite build -> out/
 yarn pack-mac     # arm64 + x64 DMGs in dist/ (never publishes)
+yarn icons        # regenerate icon files from resource/icon/AppIcon.icon (Xcode 26+)
 ```
 
 Electron downloads its binary on first use; after any `yarn add` / `yarn
