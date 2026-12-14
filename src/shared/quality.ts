@@ -29,6 +29,20 @@ interface Rated<T> {
 	bandwidth: number
 }
 
+/**
+ * The variant with this resolution (the closest bandwidth among them), or undefined: an edited download keeps
+ * the quality it was started with, so its segments still match.
+ */
+export function matchVariant<T extends { attributes: Record<string, unknown> }>(variants: readonly T[], quality: { width?: number; height?: number; bandwidth?: number }): T | undefined {
+	if (!quality.width || !quality.height) return undefined
+	const same = variants.filter((variant) => {
+		const resolution = (variant.attributes.RESOLUTION ?? variant.attributes.resolution) as Resolution | undefined
+		return resolution?.width === quality.width && resolution?.height === quality.height
+	})
+	const gap = (variant: T): number => Math.abs(Number(variant.attributes.BANDWIDTH ?? variant.attributes.bandwidth ?? 0) - (quality.bandwidth ?? 0))
+	return same.reduce<T | undefined>((best, variant) => (best === undefined || gap(variant) < gap(best) ? variant : best), undefined)
+}
+
 /** The variant to download for `quality`, or undefined if there are none. */
 export function pickVariant<T extends { attributes: Record<string, unknown> }>(variants: readonly T[], quality: Quality): T | undefined {
 	const rated: Rated<T>[] = variants.map((variant) => {

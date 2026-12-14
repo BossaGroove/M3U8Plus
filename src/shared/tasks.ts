@@ -22,6 +22,9 @@ export const canStart = (task: VideoTask): boolean => !task.isLiving && PAUSED_S
 /** Stop applies: an on-demand task waiting or downloading (it pauses), or a live recording (it ends). */
 export const canStop = (task: VideoTask): boolean => (task.isLiving ? ACTIVE_LIVE_STATUSES : ACTIVE_VOD_STATUSES).includes(task.status.key)
 
+/** Edit applies: an on-demand task that is stopped (not started, paused or failed), so nothing writes to it. */
+export const canEdit = (task: VideoTask): boolean => !task.isLiving && (PAUSED_STATUSES.includes(task.status.key) || FAILED_VOD_STATUSES.includes(task.status.key))
+
 /** Retry applies: an on-demand task that failed (it carries on from the segments it has). */
 export const canRetry = (task: VideoTask): boolean => !task.isLiving && FAILED_VOD_STATUSES.includes(task.status.key)
 

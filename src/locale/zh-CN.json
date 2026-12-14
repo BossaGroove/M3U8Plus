@@ -126,7 +126,11 @@
 		"encryptionUnsupported": "此视频流使用 {method} 加密，暂不支持",
 		"certificateInvalid": "服务器的证书无效（{code}），请参阅“设置 → 允许无效证书”",
 		"vodAdded": "点播资源解析成功，有 {count} 个片段，时长：{duration}，已加入任务列表",
-		"batchAddedNotStarted": "批量添加成功，已加入任务列表"
+		"batchAddedNotStarted": "批量添加成功，已加入任务列表",
+		"editSaved": "已更新下载：点击“开始”或“重试”会沿用已下载的片段继续",
+		"editMismatch": "新来源不是同一个视频：{now} 个片段，时长 {nowDuration}；这个下载有 {was} 个片段，时长 {wasDuration}",
+		"editRunning": "请先停止下载再编辑",
+		"editGone": "这个下载已不存在"
 	},
 	"batch": {
 		"sources": "批量视频源",
@@ -323,6 +327,10 @@
 		"yes": "是",
 		"no": "否",
 		"unknown": "—",
-		"close": "关闭"
+		"close": "关闭",
+		"edit": "编辑"
+	},
+	"editTask": {
+		"title": "编辑下载"
 	}
 }

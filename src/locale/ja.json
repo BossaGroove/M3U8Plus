@@ -126,7 +126,11 @@
 		"encryptionUnsupported": "このストリームは {method} で暗号化されており、対応していません",
 		"certificateInvalid": "サーバーの証明書が無効です（{code}）。「設定 → 無効な証明書を許可」を参照してください",
 		"vodAdded": "VOD ストリームを解析しました：{count} セグメント、長さ {duration}。一覧に追加しました",
-		"batchAddedNotStarted": "一括タスクを一覧に追加しました"
+		"batchAddedNotStarted": "一括タスクを一覧に追加しました",
+		"editSaved": "ダウンロードを更新しました：「開始」または「再試行」で、ダウンロード済みのセグメントから続けます",
+		"editMismatch": "新しいソースは同じ動画ではありません：{now} セグメント、長さ {nowDuration}。このダウンロードは {was} セグメント、長さ {wasDuration} です",
+		"editRunning": "編集する前にダウンロードを停止してください",
+		"editGone": "このダウンロードはもうありません"
 	},
 	"batch": {
 		"sources": "ソース一覧",
@@ -323,6 +327,10 @@
 		"yes": "はい",
 		"no": "いいえ",
 		"unknown": "—",
-		"close": "閉じる"
+		"close": "閉じる",
+		"edit": "編集"
+	},
+	"editTask": {
+		"title": "ダウンロードを編集"
 	}
 }

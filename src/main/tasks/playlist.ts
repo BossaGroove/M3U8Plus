@@ -2,7 +2,7 @@ import fs from 'node:fs'
 import { Parser, type Manifest } from 'm3u8-parser'
 import type { CookieJar } from 'tough-cookie'
 import { isFileUrl, pathFromFileUrl, resolveFileUri } from '../../shared/fileUrl'
-import { pickVariant, type Quality } from '../../shared/quality'
+import { matchVariant, pickVariant, type Quality } from '../../shared/quality'
 import type { PlaylistVariant, TaskStatus, VideoTask } from '../../shared/types'
 import { errorCode, errorStatus, fetchText } from '../http'
 import { logger } from '../logger'
@@ -75,6 +75,8 @@ export interface LoadOptions {
 	 * then this variant is loaded whatever the quality setting says now, so all segments match.
 	 */
 	variantUrl?: string
+	/** Prefer the variant with this resolution (an edited download keeps its quality); else `quality` picks. */
+	match?: VideoTask['quality']
 }
 
 export interface LoadedPlaylist {
@@ -145,7 +147,7 @@ export async function loadPlaylist(src: string, headers: Record<string, string>,
 		const manifest = parsePlaylist(fs.readFileSync(pathFromFileUrl(src), 'utf8'))
 		if (manifest.segments.length || !manifest.playlists?.length) return { url: src, manifest }
 		const variants = manifest.playlists.map((playlist) => ({ uri: resolveVariant(playlist.uri, src), attributes: playlist.attributes as Record<string, unknown> }))
-		return { url: src, manifest, variants, preferred: pickVariant(variants, options.quality)?.uri }
+		return { url: src, manifest, variants, preferred: ((options.match && matchVariant(variants, options.match)) ?? pickVariant(variants, options.quality))?.uri }
 	}
 
 	if (options.variantUrl && options.variantUrl !== src) {
@@ -160,7 +162,8 @@ export async function loadPlaylist(src: string, headers: Record<string, string>,
 	let masterUrl: string | undefined
 	let chosen: PlaylistVariant | undefined
 	for (let hops = 0; !manifest.segments.length && manifest.playlists?.length && hops < MAX_VARIANT_HOPS; hops++) {
-		const variant = pickVariant(manifest.playlists as PlaylistVariant[], options.quality)
+		const variants = manifest.playlists as PlaylistVariant[]
+		const variant = (options.match && matchVariant(variants, options.match)) ?? pickVariant(variants, options.quality)
 		if (!variant) break
 		chosen = variant
 		masterUrl ??= src

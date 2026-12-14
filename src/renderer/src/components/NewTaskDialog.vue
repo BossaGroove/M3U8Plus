@@ -5,7 +5,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { isCustomKey, normalizeCustomKey } from '../../../shared/customKey'
 import { fileUrlFromPath, isFileUrl } from '../../../shared/fileUrl'
 import { fileNameProblem, normalizeFileName } from '../../../shared/fileName'
-import type { PlaylistVariant, Problem, TaskAddReply } from '../../../shared/types'
+import type { PlaylistVariant, Problem, TaskAddReply, VideoTask } from '../../../shared/types'
 import { api } from '../api'
 import { useTasks } from '../composables/useTasks'
 import { useT } from '../i18n'
@@ -14,10 +14,29 @@ import { describeProblem } from '../problems'
 import SettingLabel from './SettingLabel.vue'
 
 const visible = defineModel<boolean>({ required: true })
-/** Put in Source when the dialog opens (a URL pasted on the Downloads tab); empty otherwise. */
-const props = defineProps<{ source?: string }>()
+/**
+ * `source`: put in Source when the dialog opens (a URL pasted on the Downloads tab). `task`: the dialog edits this
+ * stopped download instead of adding one (Edit in the details panel): its source, file name, headers and custom
+ * key, prefilled; the segments it has are kept.
+ */
+const props = defineProps<{ source?: string; task?: VideoTask | null }>()
 const t = useT()
 const { sharedForm } = useTasks()
+/** The download being edited (set when the dialog opens), or null when adding one. */
+const editing = ref<VideoTask | null>(null)
+/** Headers while editing: the task's own. Adding uses the ones shared with the Batch tab. */
+const editHeaders = ref('')
+const headersText = computed({
+	get: () => (editing.value ? editHeaders.value : sharedForm.value.headers),
+	set: (value: string) => {
+		if (editing.value) editHeaders.value = value
+		else sharedForm.value.headers = value
+	}
+})
+/** Editing leaves New Download's own Custom Key and URL Prefix as they were. */
+let kept: { key: string; prefix: string } | null = null
+/** Why the edited source can't be used (another video, a refusal): shown in the footer; the dialog stays open. */
+const refusal = ref('')
 
 const m3u8Url = ref('')
 const fileName = ref('')
@@ -45,10 +64,32 @@ function onUrlChange(): void {
 
 watch(visible, (open) => {
 	if (!open) return
-	fileName.value = ''
 	nameProblem.value = null
 	keyInvalid.value = false
-	m3u8Url.value = props.source ?? ''
+	refusal.value = ''
+	editing.value = props.task ?? null
+	const task = editing.value
+	if (task) {
+		kept ??= { key: myKeyIV.value, prefix: urlPrefix.value }
+		m3u8Url.value = task.masterUrl ?? task.url
+		fileName.value = task.taskName
+		// Origin / Referer the app added from the old link's host are left out: the new link gets its own.
+		const origin = (task.masterUrl ?? task.url).match(/^https?:\/\/[^/]*/)?.[0]
+		editHeaders.value = Object.entries(task.headers ?? {})
+			.filter(([name, value]) => !(/^(origin|referer)$/i.test(name) && value === origin))
+			.map(([name, value]) => `${name}: ${value}`)
+			.join('\n')
+		myKeyIV.value = task.myKeyIV
+		urlPrefix.value = task.url_prefix ?? ''
+	} else {
+		if (kept) {
+			myKeyIV.value = kept.key
+			urlPrefix.value = kept.prefix
+			kept = null
+		}
+		fileName.value = ''
+		m3u8Url.value = props.source ?? ''
+	}
 	onUrlChange()
 })
 
@@ -126,16 +167,20 @@ async function submit(): Promise<void> {
 
 	messageKey.value = 'checking'
 	failed.value = false
+	refusal.value = ''
 	checking.value = true
 	try {
-		const reply = await api.invoke('tasks:add', {
-			url,
-			headers: sharedForm.value.headers,
-			myKeyIV: customKey,
-			fileName: name,
-			taskIsDelTs: sharedForm.value.taskIsDelTs,
-			url_prefix: urlPrefix.value
-		})
+		const task = editing.value
+		const reply = task
+			? await api.invoke('tasks:edit', { id: task.id, url, headers: editHeaders.value, myKeyIV: customKey, fileName: name, url_prefix: urlPrefix.value })
+			: await api.invoke('tasks:add', {
+					url,
+					headers: sharedForm.value.headers,
+					myKeyIV: customKey,
+					fileName: name,
+					taskIsDelTs: sharedForm.value.taskIsDelTs,
+					url_prefix: urlPrefix.value
+				})
 		if (reply.problem) {
 			nameProblem.value = reply.problem
 			messageKey.value = 'enterSource'
@@ -145,6 +190,12 @@ async function submit(): Promise<void> {
 			playlists.value = reply.playlists
 			playlistUri.value = reply.preferred ?? reply.playlists[0].uri
 			messageKey.value = 'chooseQuality'
+			return
+		}
+		// Editing: a source that can't be used is said here, and the dialog stays open to fix it.
+		if (task && reply.code !== 0 && reply.messageKey) {
+			refusal.value = t(`addTask.${reply.messageKey}`, reply.params ?? {})
+			messageKey.value = 'enterSource'
 			return
 		}
 		visible.value = false
@@ -159,7 +210,14 @@ async function submit(): Promise<void> {
 </script>
 
 <template>
-	<el-dialog v-model="visible" :title="t('newTask.title')" width="60%" :close-on-click-modal="false" :close-on-press-escape="false">
+	<el-dialog
+		v-model="visible"
+		:title="editing ? t('editTask.title') : t('newTask.title')"
+		width="60%"
+		:class="{ 'edit-task-dialog': editing }"
+		:close-on-click-modal="false"
+		:close-on-press-escape="false"
+	>
 		<el-form label-width="auto" class="new-task-form">
 			<el-form-item :label="t('newTask.source')">
 				<div class="drop-zone" @drop.prevent="onDrop" @dragover.prevent @dragenter.prevent>
@@ -189,7 +247,7 @@ async function submit(): Promise<void> {
 				<el-input v-model="urlPrefix" :placeholder="t('newTask.urlPrefixPlaceholder')" />
 			</el-form-item>
 			<el-form-item :label="t('newTask.headers')">
-				<el-input v-model="sharedForm.headers" type="textarea" :rows="4" :placeholder="t('newTask.headersPlaceholder')" />
+				<el-input v-model="headersText" type="textarea" :rows="4" :placeholder="t('newTask.headersPlaceholder')" class="headers-input" />
 			</el-form-item>
 			<el-form-item :error="keyInvalid ? t('newTask.customKeyInvalid') : ''" class="custom-key">
 				<template #label>
@@ -205,13 +263,13 @@ async function submit(): Promise<void> {
 				</template>
 				<el-input v-model="myKeyIV" :placeholder="t('newTask.keyPlaceholder')" @input="keyInvalid = false" />
 			</el-form-item>
-			<el-form-item :label="t('newTask.afterMerge')">
+			<el-form-item v-if="!editing" :label="t('newTask.afterMerge')">
 				<el-checkbox v-model="sharedForm.taskIsDelTs">{{ t('newTask.deleteSegments') }}</el-checkbox>
 			</el-form-item>
 		</el-form>
 		<template #footer>
 			<div class="dialog-footer">
-				<el-alert :title="failed ? t('addTask.parseFailed') : t(`newTask.${messageKey}`)" type="error" :closable="false" class="dialog-message" />
+				<el-alert :title="refusal || (failed ? t('addTask.parseFailed') : t(`newTask.${messageKey}`))" type="error" :closable="false" class="dialog-message" />
 				<el-button type="primary" class="dialog-ok" :loading="checking" @click="submit">{{ t('newTask.ok') }}</el-button>
 			</div>
 		</template>

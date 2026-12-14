@@ -13,6 +13,7 @@ import { Close, FolderOpened } from '@element-plus/icons-vue'
 import { computed, onBeforeUnmount, onMounted, watch } from 'vue'
 import type { TaskDetails, VideoTask } from '../../../shared/types'
 import { api } from '../api'
+import { canEdit } from '../../../shared/tasks'
 import { useTasks } from '../composables/useTasks'
 import { useT } from '../i18n'
 import { clock, sizeText, speedOf, statusText, timeLeftOf, timeText } from '../progress'
@@ -23,6 +24,8 @@ import { clock, sizeText, speedOf, statusText, timeLeftOf, timeText } from '../p
  * while the task runs (segment map, bytes, time active, connections) are asked for once a second.
  */
 const props = defineProps<{ task: VideoTask }>()
+/** `edit`: Edit was clicked (the task list opens the dialog). */
+const emit = defineEmits<{ edit: [] }>()
 const t = useT()
 // × closes the panel by clearing the selection (the panel shows while something is selected).
 const { clearSelection } = useTasks()
@@ -198,6 +201,7 @@ function resizeByKey(event: KeyboardEvent): void {
 				</button>
 			</div>
 			<span class="details-name" :title="task.taskName">{{ task.taskName }}</span>
+			<el-button size="small" class="details-edit" :disabled="!canEdit(task)" @click="emit('edit')">{{ t('details.edit') }}</el-button>
 			<el-button size="small" type="primary" class="details-play" :disabled="!playable" @click="play">{{ t('taskList.play') }}</el-button>
 			<el-button size="small" class="details-open-folder" @click="openFolder">{{ t('taskList.openFolder') }}</el-button>
 			<el-button class="details-close" text circle size="small" :icon="Close" :aria-label="t('details.close')" :title="t('details.close')" @click="clearSelection" />

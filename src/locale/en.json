@@ -126,7 +126,11 @@
 		"encryptionUnsupported": "This stream uses {method} encryption, which isn't supported",
 		"certificateInvalid": "The server's certificate isn't valid ({code}); see Settings → Allow Invalid Certificates",
 		"vodAdded": "VOD stream parsed: {count} segments, duration {duration}. Added to the list.",
-		"batchAddedNotStarted": "Batch added to the list."
+		"batchAddedNotStarted": "Batch added to the list.",
+		"editSaved": "Download updated: Start or Retry carries on with the segments it has",
+		"editMismatch": "The new source isn't the same video: {now} segments, {nowDuration}; this download has {was} segments, {wasDuration}",
+		"editRunning": "Stop the download before editing it",
+		"editGone": "This download no longer exists"
 	},
 	"batch": {
 		"sources": "Sources",
@@ -323,6 +327,10 @@
 		"yes": "Yes",
 		"no": "No",
 		"unknown": "—",
-		"close": "Close"
+		"close": "Close",
+		"edit": "Edit"
+	},
+	"editTask": {
+		"title": "Edit Download"
 	}
 }

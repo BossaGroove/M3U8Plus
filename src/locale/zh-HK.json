@@ -126,7 +126,11 @@
 		"encryptionUnsupported": "此串流使用 {method} 加密，暫不支援",
 		"certificateInvalid": "伺服器的憑證無效（{code}），請參閱「設定 → 允許無效憑證」",
 		"vodAdded": "點播串流解析成功：共 {count} 個片段，時長 {duration}，已加入清單",
-		"batchAddedNotStarted": "批量加入成功，已加入清單"
+		"batchAddedNotStarted": "批量加入成功，已加入清單",
+		"editSaved": "已更新下載：按「開始」或「重試」會沿用已下載的片段繼續",
+		"editMismatch": "新來源不是同一段影片：{now} 個片段，時長 {nowDuration}；這個下載有 {was} 個片段，時長 {wasDuration}",
+		"editRunning": "請先停止下載再編輯",
+		"editGone": "這個下載已不存在"
 	},
 	"batch": {
 		"sources": "批量影片來源",
@@ -323,6 +327,10 @@
 		"yes": "是",
 		"no": "否",
 		"unknown": "—",
-		"close": "關閉"
+		"close": "關閉",
+		"edit": "編輯"
+	},
+	"editTask": {
+		"title": "編輯下載"
 	}
 }

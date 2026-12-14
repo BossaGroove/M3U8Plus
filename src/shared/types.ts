@@ -194,7 +194,7 @@ export interface PlaylistVariant {
 }
 
 /** Keys under addTask in the locale files. */
-export type AddTaskMessageKey = 'vodReady' | 'vodQueued' | 'vodAdded' | 'liveReady' | 'parseFailed' | 'batchAdded' | 'playlistRefused' | 'playlistUnreachable' | 'drmProtected' | 'encryptionUnsupported' | 'certificateInvalid'
+export type AddTaskMessageKey = 'vodReady' | 'vodQueued' | 'vodAdded' | 'editSaved' | 'editMismatch' | 'editRunning' | 'editGone' | 'liveReady' | 'parseFailed' | 'batchAdded' | 'playlistRefused' | 'playlistUnreachable' | 'drmProtected' | 'encryptionUnsupported' | 'certificateInvalid'
 
 export interface TaskAddReply {
 	/** -1 failed, 0 started, 1 master playlist: pick one of `playlists`. */
@@ -207,6 +207,18 @@ export interface TaskAddReply {
 	preferred?: string
 	/** Code -1: the file name can't be used. */
 	problem?: Problem
+}
+
+/** Edit a stopped download: a new source for the same video (an expired link), file name, headers, custom key. */
+export interface TaskEditRequest {
+	id: number
+	url: string
+	/** Raw "Name: value" lines. */
+	headers: string
+	myKeyIV: string
+	/** Empty keeps the current name. */
+	fileName: string
+	url_prefix: string
 }
 
 export interface TaskAddBatchReply {

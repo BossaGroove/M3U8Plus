@@ -32,13 +32,22 @@ const someSelected = computed(() => selected.value.length > 0 && !allSelected.va
 const dialogVisible = ref(false)
 /** What New Download's Source starts with: a URL pasted on this tab, else empty. */
 const newTaskSource = ref('')
+/** The stopped download the dialog edits (Edit in the details panel), or null when it adds one. */
+const editTask = ref<VideoTask | null>(null)
 /** The tasks whose Delete is being confirmed (some are unfinished downloads); empty when no dialog is open. */
 const pendingDelete = ref<VideoTask[]>([])
 const list = ref<HTMLElement | null>(null)
 
 function openNewTask(source = ''): void {
 	if (!requireSaveDir()) return
+	editTask.value = null
 	newTaskSource.value = source
+	dialogVisible.value = true
+}
+
+function openEdit(task: VideoTask): void {
+	editTask.value = task
+	newTaskSource.value = ''
 	dialogVisible.value = true
 }
 
@@ -221,8 +230,8 @@ onBeforeUnmount(stopWatchingAdds)
 				<el-alert v-if="!tasks.length" class="empty-hint" :title="t('taskList.empty')" type="success" effect="light" :closable="false" center show-icon />
 			</ul>
 		</div>
-		<TaskDetails v-if="focusedTask" :task="focusedTask" />
-		<NewTaskDialog v-model="dialogVisible" :source="newTaskSource" />
+		<TaskDetails v-if="focusedTask" :task="focusedTask" @edit="openEdit(focusedTask)" />
+		<NewTaskDialog v-model="dialogVisible" :source="newTaskSource" :task="editTask" />
 		<DeleteTaskDialog :tasks="pendingDelete" @confirm="confirmDelete" @cancel="pendingDelete = []" />
 	</div>
 </template>

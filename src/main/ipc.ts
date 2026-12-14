@@ -3,14 +3,14 @@ import path from 'node:path'
 import { dialog, ipcMain, shell, type IpcMainInvokeEvent, type OpenDialogOptions, type OpenDialogReturnValue } from 'electron'
 import { CookieJar } from 'tough-cookie'
 import type { InvokeArgs, InvokeChannel, InvokeResult } from '../shared/ipc'
-import { isConcurrentDownloads, isConnectionsPerDownload, isSegmentRetries, isSegmentTimeout, isTheme, type VideoTask, type ConfigDirReply, type DownloadInput, type MergeTsRequest, type Problem, type SourceEntry, type TaskAddBatchRequest, type TaskAddReply, type TaskAddRequest } from '../shared/types'
+import { isConcurrentDownloads, isConnectionsPerDownload, isSegmentRetries, isSegmentTimeout, isTheme, type VideoTask, type ConfigDirReply, type DownloadInput, type MergeTsRequest, type Problem, type SourceEntry, type TaskAddBatchRequest, type TaskAddReply, type TaskAddRequest, type TaskEditRequest } from '../shared/types'
 import { checkEntries } from '../shared/batch'
 import { fileUrlFromPath } from '../shared/fileUrl'
 import { isCustomKey, normalizeCustomKey } from '../shared/customKey'
 import { fileNameProblem, normalizeFileName } from '../shared/fileName'
 import { isLanguageSetting, type LanguageSetting, type Locale } from '../shared/i18n'
 import { isQuality } from '../shared/quality'
-import { canRetry, canStart, canStop, isFinished } from '../shared/tasks'
+import { canEdit, canRetry, canStart, canStop, isFinished } from '../shared/tasks'
 import { resolveFfmpegPath } from './ffmpeg'
 import { isCertificateCode, setAllowInvalidCertificates, setProxy, setRequestTimeout } from './http'
 import { currentLocale, systemLocale, t } from './i18n'
@@ -24,12 +24,12 @@ import { startDownloadLive } from './tasks/live'
 import { mergeTsFiles } from './tasks/merge'
 import { EncryptionError, loadPlaylist, PlaylistError, variantQuality } from './tasks/playlist'
 import { pumpQueue } from './tasks/queue'
-import { getTasks, removeTask, removeTasks, running } from './tasks/state'
-import { nameClash } from './tasks/taskDir'
+import { getTasks, removeTask, removeTasks, running, saveTasks } from './tasks/state'
+import { nameClash, taskDir, videoName } from './tasks/taskDir'
 import { taskDetails } from './tasks/details'
 import { applyConnectionsPerDownload, cancelDownload, deleteTaskFiles, isDownloadActive, pauseDownload, queueDownload, resumeDownload } from './tasks/vod'
 import { formatTime } from './util'
-import { applyTheme, createPlayerWindow, getMainWindow } from './windows'
+import { applyTheme, createPlayerWindow, getMainWindow, sendToRenderer } from './windows'
 
 type Handler<C extends InvokeChannel> = (
 	event: IpcMainInvokeEvent,
@@ -124,6 +124,17 @@ async function showDirInExplorer(dir: string): Promise<string> {
 	return target
 }
 
+/** Why a playlist couldn't be used, as a reply for the New Download / Edit dialog (other errors are thrown). */
+function playlistRefusal(error: unknown): TaskAddReply {
+	if (error instanceof EncryptionError && (error.status.key === 'drmProtected' || error.status.key === 'encryptionUnsupported')) {
+		return { code: -1, messageKey: error.status.key, params: error.status.params }
+	}
+	if (!(error instanceof PlaylistError)) throw error
+	if (isCertificateCode(error.code)) return { code: -1, messageKey: 'certificateInvalid', params: { code: error.code ?? '' } }
+	if (error.status) return { code: -1, messageKey: 'playlistRefused', params: { status: error.status } }
+	return { code: -1, messageKey: error.code ? 'playlistUnreachable' : 'parseFailed', params: { code: error.code ?? '' } }
+}
+
 /** Stops a task and removes it; `deleteFiles` also deletes an on-demand task's files. */
 async function deleteTask(task: VideoTask, deleteFiles: boolean): Promise<void> {
 	// Stop first, so nothing writes into the folder once the record is gone.
@@ -203,13 +214,7 @@ export function registerIpcHandlers(onLanguageChange: (language: LanguageSetting
 		try {
 			loaded = await loadPlaylist(request.url.trim(), headers, { quality: getDefaultQuality(), jar })
 		} catch (error) {
-			if (error instanceof EncryptionError && (error.status.key === 'drmProtected' || error.status.key === 'encryptionUnsupported')) {
-				return { code: -1, messageKey: error.status.key, params: error.status.params }
-			}
-			if (!(error instanceof PlaylistError)) throw error
-			if (isCertificateCode(error.code)) return { code: -1, messageKey: 'certificateInvalid', params: { code: error.code ?? '' } }
-			if (error.status) return { code: -1, messageKey: 'playlistRefused', params: { status: error.status } }
-			return { code: -1, messageKey: error.code ? 'playlistUnreachable' : 'parseFailed', params: { code: error.code ?? '' } }
+			return playlistRefusal(error)
 		}
 		const { url, manifest, masterUrl } = loaded
 		const input: DownloadInput = {
@@ -306,6 +311,80 @@ export function registerIpcHandlers(onLanguageChange: (language: LanguageSetting
 		const chosen = getTasks().filter((task) => ids.includes(task.id))
 		const acted = chosen.filter((task) => (action === 'stop' ? stopTask(task) : startTask(task, action)))
 		return acted.map((task) => task.id)
+	})
+
+	// Edit a stopped download: usually a new link for the same video (the old one expired), so the segments it
+	// has are kept and Start / Retry fetches the rest from there. The new source must be the same video (same
+	// segment count and length; a master playlist gives the variant of the same resolution), or nothing changes.
+	handle('tasks:edit', async (_event, request): Promise<TaskAddReply> => {
+		assertObject<TaskEditRequest>(request, 'request')
+		assertString(request.url, 'url')
+		assertString(request.headers, 'headers')
+		assertString(request.fileName, 'fileName')
+		assertString(request.myKeyIV, 'myKeyIV')
+		assertString(request.url_prefix, 'url_prefix')
+		const task = findTask(request.id)
+		if (!task) return { code: -1, messageKey: 'editGone' }
+		if (!canEdit(task) || isDownloadActive(task.id)) return { code: -1, messageKey: 'editRunning' }
+		const myKeyIV = normalizeCustomKey(request.myKeyIV)
+		if (!isCustomKey(myKeyIV)) throw new TypeError('the custom key must be 32 or 64 hex digits')
+		const fileName = normalizeFileName(request.fileName) || task.taskName
+		const newDir = fileName === task.taskName ? task.dir : taskDir(fileName)
+		if (newDir !== task.dir) {
+			const problem = fileNameRefusal(fileName)
+			if (problem) return { code: -1, problem }
+			// Only the case changes: the folder is the same one on a case-insensitive disk.
+			const clash = newDir.toLowerCase() === task.dir.toLowerCase() ? null : nameClash(fileName)
+			if (clash) return { code: -1, problem: clash }
+		}
+		const url = request.url.trim()
+		const headers = parseHeaders(request.headers)
+		logger.info(`edit ${task.id}: ${url} | headers: ${headerNames(headers)} | custom key: ${myKeyIV ? 'yes' : 'no'}`)
+		addDefaultOriginReferer(url, headers)
+
+		let loaded: Awaited<ReturnType<typeof loadPlaylist>>
+		try {
+			loaded = await loadPlaylist(url, headers, { quality: getDefaultQuality(), jar: new CookieJar(), ...(task.quality ? { match: task.quality } : {}) })
+		} catch (error) {
+			return playlistRefusal(error)
+		}
+		if (!loaded.manifest.segments.length && loaded.variants?.length) return { code: 1, playlists: loaded.variants, preferred: loaded.preferred }
+		const { manifest } = loaded
+		const count = manifest.segments.length
+		const duration = Math.round(manifest.segments.reduce((sum, segment) => sum + (Number.isFinite(segment.duration) ? segment.duration : 0), 0))
+		const countDiffers = task.segment_total > 0 && count !== task.segment_total
+		const lengthDiffers = task.duration !== undefined && task.duration > 0 && Math.abs(duration - task.duration) > 2
+		if (!manifest.endList || count === 0 || countDiffers || lengthDiffers) {
+			return {
+				code: -1,
+				messageKey: 'editMismatch',
+				params: { now: count, nowDuration: formatTime(duration), was: task.segment_total || '?', wasDuration: task.duration ? formatTime(task.duration) : '?' }
+			}
+		}
+		// Still stopped? The checks above took a moment.
+		if (!canEdit(task) || isDownloadActive(task.id)) return { code: -1, messageKey: 'editRunning' }
+
+		if (newDir !== task.dir) {
+			const oldVideo = `${videoName(task.dir)}.mp4`
+			if (fs.existsSync(task.dir)) fs.renameSync(task.dir, newDir)
+			// A merge cut short leaves a partial video named after the folder: it follows the new name.
+			const partial = path.join(newDir, oldVideo)
+			if (fs.existsSync(partial)) fs.renameSync(partial, path.join(newDir, `${videoName(newDir)}.mp4`))
+			task.dir = newDir
+			task.taskName = fileName
+		}
+		task.url = loaded.url
+		if (loaded.masterUrl) task.masterUrl = loaded.masterUrl
+		else delete task.masterUrl
+		if (loaded.variant) task.quality = variantQuality(loaded.variant)
+		task.headers = headers
+		task.myKeyIV = myKeyIV
+		task.url_prefix = request.url_prefix
+		task.segment_total = count
+		task.duration = duration
+		saveTasks()
+		sendToRenderer('task-notify-update', task)
+		return { code: 0, messageKey: 'editSaved' }
 	})
 
 	handle('tasks:details', (_event, id) => {

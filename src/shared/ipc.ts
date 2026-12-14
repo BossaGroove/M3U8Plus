@@ -1,6 +1,6 @@
 import type { Quality } from './quality'
 import type { LanguageSetting, Locale } from './i18n'
-import type { BulkAction, ConfigDirReply, LanguageReply, MergeTsRequest, MergeTsStatus, RecoveredFile, TaskAddBatchReply, TaskAddBatchRequest, TaskAddReply, TaskAddRequest, TaskDetails, Theme, VideoTask } from './types'
+import type { BulkAction, ConfigDirReply, LanguageReply, MergeTsRequest, MergeTsStatus, RecoveredFile, TaskAddBatchReply, TaskAddBatchRequest, TaskAddReply, TaskAddRequest, TaskDetails, TaskEditRequest, Theme, VideoTask } from './types'
 
 /**
  * Request/response calls from the UI to the main process (ipcRenderer.invoke ->
@@ -27,6 +27,8 @@ export interface InvokeChannels {
 	'tasks:delete-many': [[ids: number[], deleteFiles: boolean], number[]]
 	/** The selection's Start / Stop / Retry, applied to the tasks it suits; returns the ids acted on. */
 	'tasks:act': [[ids: number[], action: BulkAction], number[]]
+	/** Edits a stopped download (same video: segment count and length must match); code 1 = pick a quality. */
+	'tasks:edit': [[request: TaskEditRequest], TaskAddReply]
 	/** The details panel's changing values for one task, or null if it's gone. */
 	'tasks:details': [[id: number], TaskDetails | null]
 	'config:get': [[], ConfigDirReply]
@@ -95,6 +97,7 @@ export const INVOKE_CHANNELS: readonly InvokeChannel[] = [
 	'tasks:delete-many',
 	'tasks:act',
 	'tasks:details',
+	'tasks:edit',
 	'config:get',
 	'config:set-proxy',
 	'config:set-allow-invalid-certificates',
