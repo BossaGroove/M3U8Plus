@@ -6,6 +6,7 @@ import type { DownloadInput, VideoTask } from '../../shared/types'
 import { FfmpegProcess, resolveFfmpegPath } from '../ffmpeg'
 import { logger } from '../logger'
 import { getConnectionsPerDownload, getDefaultQuality, getSegmentRetries, settings } from '../settings'
+import { isCertificateCode } from '../http'
 import { formatDateTime, segmentFileName } from '../util'
 import { sendToRenderer } from '../windows'
 import { KeyStore } from './keys'
@@ -265,9 +266,11 @@ async function downloadAndMerge(video: VideoTask, download: ActiveDownload): Pro
 		video.status =
 			error instanceof EncryptionError
 				? error.status
-				: error instanceof PlaylistError && error.status
-					? { key: 'linkRefused', params: { status: error.status } }
-					: { key: 'linkInvalid' }
+				: error instanceof PlaylistError && isCertificateCode(error.code)
+					? { key: 'certificateInvalid', params: { code: error.code ?? '' } }
+					: error instanceof PlaylistError && error.status
+						? { key: 'linkRefused', params: { status: error.status } }
+						: { key: 'linkInvalid' }
 		sendToRenderer('task-notify-end', video)
 		saveTasks()
 		throw error
@@ -321,19 +324,20 @@ async function downloadAndMerge(video: VideoTask, download: ActiveDownload): Pro
 		sendToRenderer('task-notify-end', video)
 		saveTasks()
 	}
-	// A key that can't be an AES-128 key: no segment can be decrypted, so stop at once instead of retrying.
-	const failKey = (): void => {
+	// A key that can't be an AES-128 key, or a refused certificate: retrying can't help, so stop at once.
+	const stopWith = (status: VideoTask['status']): void => {
 		if (!video.success) return
 		video.success = false
 		download.controller.abort()
 		queue.clear()
-		video.status = { key: 'keyInvalid' }
+		video.status = status
 		sendToRenderer('task-notify-end', video)
 		saveTasks()
 	}
 	const runJob = async (job: SegmentJob, idx: number, uri: string): Promise<void> => {
 		const result = await job.run()
-		if (result === 'keyInvalid') return failKey()
+		if (result === 'keyInvalid') return stopWith({ key: 'keyInvalid' })
+		if (result === 'certificateInvalid') return stopWith({ key: 'certificateInvalid', params: { code: job.certificateCode } })
 		if (result === 'done') {
 			countDownloaded++
 			video.segment_downloaded = countDownloaded

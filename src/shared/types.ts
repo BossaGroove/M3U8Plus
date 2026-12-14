@@ -26,6 +26,8 @@ export type TaskStatusKey =
 	| 'drmProtected'
 	/** An encryption method other than AES-128 (params.method, e.g. SAMPLE-AES). */
 	| 'encryptionUnsupported'
+	/** An HTTPS certificate was refused (params.code, e.g. DEPTH_ZERO_SELF_SIGNED_CERT). */
+	| 'certificateInvalid'
 	| 'mergeFailed'
 	| 'liveRecording'
 	| 'liveFailed'
@@ -159,7 +161,7 @@ export interface PlaylistVariant {
 }
 
 /** Keys under addTask in the locale files. */
-export type AddTaskMessageKey = 'vodReady' | 'vodQueued' | 'liveReady' | 'parseFailed' | 'batchAdded' | 'playlistRefused' | 'playlistUnreachable' | 'drmProtected' | 'encryptionUnsupported'
+export type AddTaskMessageKey = 'vodReady' | 'vodQueued' | 'liveReady' | 'parseFailed' | 'batchAdded' | 'playlistRefused' | 'playlistUnreachable' | 'drmProtected' | 'encryptionUnsupported' | 'certificateInvalid'
 
 export interface TaskAddReply {
 	/** -1 failed, 0 started, 1 master playlist: pick one of `playlists`. */
@@ -196,6 +198,8 @@ export interface ConfigDirReply {
 	theme: Theme
 	/** Which variant of a master playlist to download. */
 	defaultQuality: Quality
+	/** Download from HTTPS servers whose certificate is invalid (off: they are refused). */
+	allowInvalidCertificates: boolean
 	/** How many on-demand downloads run at the same time. */
 	maxConcurrentDownloads: number
 	/** How many segments each on-demand download fetches at the same time. */

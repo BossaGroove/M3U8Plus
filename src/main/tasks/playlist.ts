@@ -102,7 +102,7 @@ function resolveVariant(uri: string, masterUrl: string): string {
  * Parses a playlist after refusing encryption the app can't handle. A short IV (IV=0x1: HLS allows fewer than 32
  * hex digits) is padded first; m3u8-parser threw on it, failing the whole playlist.
  */
-function parse(body: string): Manifest {
+export function parsePlaylist(body: string): Manifest {
 	const problem = encryptionProblem(body)
 	if (problem) throw problem
 	const parser = new Parser()
@@ -137,7 +137,7 @@ async function fetchPlaylist(url: string, headers: Record<string, string>, jar?:
  */
 export async function loadPlaylist(src: string, headers: Record<string, string>, options: LoadOptions): Promise<LoadedPlaylist> {
 	if (isFileUrl(src)) {
-		const manifest = parse(fs.readFileSync(fileUrlToPath(src), 'utf8'))
+		const manifest = parsePlaylist(fs.readFileSync(fileUrlToPath(src), 'utf8'))
 		if (manifest.segments.length || !manifest.playlists?.length) return { url: src, manifest }
 		const variants = manifest.playlists.map((playlist) => ({ uri: resolveVariant(playlist.uri, src), attributes: playlist.attributes as Record<string, unknown> }))
 		return { url: src, manifest, variants, preferred: pickVariant(variants, options.quality)?.uri }
@@ -147,11 +147,11 @@ export async function loadPlaylist(src: string, headers: Record<string, string>,
 		// The master again, for the cookies it sets; the variant itself is fixed.
 		await fetchPlaylist(src, headers, options.jar).catch(() => undefined)
 		const { body, url } = await fetchPlaylist(options.variantUrl, headers, options.jar)
-		return { url, manifest: parse(body), masterUrl: src }
+		return { url, manifest: parsePlaylist(body), masterUrl: src }
 	}
 
 	let { body, url } = await fetchPlaylist(src, headers, options.jar)
-	let manifest = parse(body)
+	let manifest = parsePlaylist(body)
 	let masterUrl: string | undefined
 	for (let hops = 0; !manifest.segments.length && manifest.playlists?.length && hops < MAX_VARIANT_HOPS; hops++) {
 		const variant = pickVariant(manifest.playlists as PlaylistVariant[], options.quality)
@@ -160,7 +160,7 @@ export async function loadPlaylist(src: string, headers: Record<string, string>,
 		const next = resolveVariant(variant.uri, url)
 		logger.info(`variant ${variant.uri} (quality ${options.quality}) -> ${next}`)
 		;({ body, url } = await fetchPlaylist(next, headers, options.jar))
-		manifest = parse(body)
+		manifest = parsePlaylist(body)
 	}
 	return { url, manifest, ...(masterUrl ? { masterUrl } : {}) }
 }

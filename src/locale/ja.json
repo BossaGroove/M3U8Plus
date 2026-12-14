@@ -49,6 +49,7 @@
 			"keyInvalid": "キーが有効な AES-128 キーではありません",
 			"drmProtected": "DRM で保護されています（{system}）",
 			"encryptionUnsupported": "対応していない暗号化（{method}）",
+			"certificateInvalid": "無効な証明書（{code}）",
 			"mergeFailed": "結合に失敗しました。手動で結合してください",
 			"liveRecording": "録画中 {time}",
 			"liveFailed": "終了しました（何もダウンロードされませんでした）",
@@ -109,7 +110,8 @@
 		"playlistRefused": "サーバーがプレイリストを拒否しました（HTTP {status}）",
 		"playlistUnreachable": "サーバーに接続できません（{code}）",
 		"drmProtected": "このストリームは DRM（{system}）で保護されているため、ダウンロードできません",
-		"encryptionUnsupported": "このストリームは {method} で暗号化されており、対応していません"
+		"encryptionUnsupported": "このストリームは {method} で暗号化されており、対応していません",
+		"certificateInvalid": "サーバーの証明書が無効です（{code}）。「設定 → 無効な証明書を許可」を参照してください"
 	},
 	"batch": {
 		"sources": "ソース一覧",
@@ -195,6 +197,8 @@
 		"segmentRetriesHint": "失敗したセグメントを再試行する回数です。超えるとダウンロードは失敗として停止します。",
 		"proxy": "HTTP プロキシ",
 		"proxyPlaceholder": "HTTP プロキシを入力（例：http://127.0.0.1:7890）",
+		"allowInvalidCertificates": "無効な証明書を許可",
+		"allowInvalidCertificatesHint": "証明書が無効な（期限切れ、自己署名、ホスト名不一致）HTTPS サーバーからもダウンロードします。ネットワーク上の第三者にダウンロード内容を読まれたり改ざんされたりするおそれがあるため、信頼できるサーバーにだけ使ってください。",
 		"logs": "ログ",
 		"openLogs": "ログフォルダを開く",
 		"language": "言語",

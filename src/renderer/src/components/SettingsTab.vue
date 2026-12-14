@@ -9,7 +9,7 @@ import { useT } from '../i18n'
 import SettingLabel from './SettingLabel.vue'
 
 const t = useT()
-const { config, chooseSaveDir, saveProxy, saveLanguage, saveTheme, saveQuality, saveMaxDownloads, saveConnections, saveSegmentTimeout, saveSegmentRetries } = useConfig()
+const { config, chooseSaveDir, saveProxy, saveAllowInvalidCertificates, saveLanguage, saveTheme, saveQuality, saveMaxDownloads, saveConnections, saveSegmentTimeout, saveSegmentRetries } = useConfig()
 </script>
 
 <template>
@@ -105,6 +105,12 @@ const { config, chooseSaveDir, saveProxy, saveLanguage, saveTheme, saveQuality, 
 			<SettingLabel :label="t('settings.proxy')" />
 			<div class="row-body">
 				<el-input v-model="config.config_proxy" class="row-field" :placeholder="t('settings.proxyPlaceholder')" @change="saveProxy" />
+			</div>
+		</div>
+		<div class="form-row">
+			<SettingLabel :label="t('settings.allowInvalidCertificates')" :hint="t('settings.allowInvalidCertificatesHint')" />
+			<div class="row-body">
+				<el-switch v-model="config.allowInvalidCertificates" class="allow-invalid-certs" @change="saveAllowInvalidCertificates" />
 			</div>
 		</div>
 		<div class="form-row">

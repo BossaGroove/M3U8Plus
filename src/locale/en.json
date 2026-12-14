@@ -49,6 +49,7 @@
 			"keyInvalid": "The key isn't a valid AES-128 key",
 			"drmProtected": "Protected by DRM ({system})",
 			"encryptionUnsupported": "Unsupported encryption ({method})",
+			"certificateInvalid": "Invalid certificate ({code})",
 			"mergeFailed": "Merge failed, please try merging manually",
 			"liveRecording": "Recording {time}",
 			"liveFailed": "Finished, nothing was downloaded",
@@ -109,7 +110,8 @@
 		"playlistRefused": "The server refused the playlist (HTTP {status})",
 		"playlistUnreachable": "Couldn't reach the server ({code})",
 		"drmProtected": "This stream is protected by DRM ({system}) and can't be downloaded",
-		"encryptionUnsupported": "This stream uses {method} encryption, which isn't supported"
+		"encryptionUnsupported": "This stream uses {method} encryption, which isn't supported",
+		"certificateInvalid": "The server's certificate isn't valid ({code}); see Settings → Allow Invalid Certificates"
 	},
 	"batch": {
 		"sources": "Sources",
@@ -195,6 +197,8 @@
 		"segmentRetriesHint": "How many times a failing segment is retried before the download stops as failed.",
 		"proxy": "HTTP Proxy",
 		"proxyPlaceholder": "Enter an HTTP proxy (e.g. http://127.0.0.1:7890)",
+		"allowInvalidCertificates": "Allow Invalid Certificates",
+		"allowInvalidCertificatesHint": "Download from HTTPS servers whose certificate is invalid (expired, self-signed, wrong host). Others on the network could then read or change what you download: only for servers you trust.",
 		"logs": "Logs",
 		"openLogs": "Open Log Folder",
 		"language": "Language",

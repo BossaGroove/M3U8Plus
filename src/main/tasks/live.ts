@@ -1,15 +1,17 @@
 import fs from 'node:fs'
 import path from 'node:path'
-import { Parser } from 'm3u8-parser'
 import type { CookieJar } from 'tough-cookie'
 import type { DownloadInput, VideoTask } from '../../shared/types'
 import { FfmpegProcess, resolveFfmpegPath } from '../ffmpeg'
-import { downloadToFile, fetchText } from '../http'
+import { errorCode, fetchText, isCertificateError } from '../http'
 import { logger } from '../logger'
-import { errorMessage, formatDateTime, originOf, parentUriOf, segmentFileName, sleep } from '../util'
+import { errorMessage, formatDateTime, segmentFileName, sleep } from '../util'
 import { sendToRenderer } from '../windows'
 import { addTask, running, saveTasks } from './state'
+import { KeyStore } from './keys'
+import { EncryptionError, parsePlaylist } from './playlist'
 import { RateMeter } from './progress'
+import { SegmentJob } from './segment'
 import { taskDir, videoName } from './taskDir'
 
 /**
@@ -46,62 +48,78 @@ export async function startDownloadLive(input: DownloadInput, jar?: CookieJar): 
 	addTask(video)
 	sendToRenderer('task-notify-create', video)
 
-	let parentUri = parentUriOf(url)
+	// Where the playlist finally came from (after redirects): segment and key URIs resolve against it.
+	let playlistUrl = url
+	// Segments are fetched (and decrypted) like an on-demand download's: same job, a key store for this recording.
+	const keys = new KeyStore(headers, jar)
+	const controller = new AbortController()
+	// Why the recording stopped early, if nothing could be recorded: a refused encryption or a key that can't work.
+	let stopStatus: VideoTask['status'] | undefined
 	const ffmpegPath = resolveFfmpegPath()
 	const seen = new Set<string>()
 	let ffmpeg: FfmpegProcess | null = null
 	let outputStarted = false
 	running.set(id, true)
 
-	// TODO(bug D11): live recording ignores encryption (EXT-X-KEY) and the user's key.
 	while (running.get(id)) {
 		try {
 			let body: string | undefined
 			try {
 				const fetched = await fetchText(url, headers, jar)
 				body = fetched.body
-				// Segment URIs resolve against where the playlist finally came from (after redirects).
-				parentUri = parentUriOf(fetched.url)
+				playlistUrl = fetched.url
 			} catch (error) {
 				logger.error(error)
+				if (isCertificateError(error)) stopStatus = { key: 'certificateInvalid', params: { code: errorCode(error) ?? '' } }
 			}
 			if (!body) break
 
-			const parser = new Parser()
-			parser.push(body)
-			parser.end()
-			const segments = parser.manifest.segments
+			let manifest
+			try {
+				manifest = parsePlaylist(body)
+			} catch (error) {
+				if (!(error instanceof EncryptionError)) throw error
+				stopStatus = error.status
+				break
+			}
+			const segments = manifest.segments
 			logger.info(`live playlist: ${segments.length} segments`)
 			if (!segments.length) break
 
 			// Time the next playlist reload from when this round of downloads started.
 			const roundStart = Date.now()
 			let roundDuration = 0
-			for (const segment of segments) {
+			for (const [position, segment] of segments.entries()) {
 				if (seen.has(segment.uri)) continue
 				if (!running.get(id)) break
 				roundDuration += segment.duration * 1000
 
-				let uriTs: string
-				if (/^http/.test(segment.uri)) uriTs = segment.uri
-				else if (segment.uri.startsWith('/')) uriTs = (originOf(url) ?? parentUri) + segment.uri
-				else uriTs = parentUri + segment.uri
-
-				const fileName = segmentFileName(countDownloaded)
-				const filePath = path.join(dir, fileName)
-				const dlPath = path.join(dir, fileName + '.dl')
-
+				const filePath = path.join(dir, segmentFileName(countDownloaded))
+				// Downloaded and, for an encrypted stream, decrypted (playlist key or the custom key; the IV from the
+				// playlist or the media sequence number) into NNNNNN.ts, as for an on-demand download (was D11).
+				const job = new SegmentJob({
+					idx: countDownloaded,
+					sequence: (manifest.mediaSequence ?? 0) + position,
+					dir,
+					url: playlistUrl,
+					headers,
+					myKeyIV,
+					segment,
+					signal: controller.signal,
+					jar,
+					keys,
+					onBytes: (bytes) => meter.add(bytes)
+				})
 				for (let attempt = 0; attempt < 3; attempt++) {
 					if (!running.get(id)) break
-					await downloadToFile(uriTs, dlPath, headers, undefined, jar, (bytes) => meter.add(bytes)).catch((error: unknown) => {
-						logger.error(error)
-						fs.rmSync(dlPath, { force: true })
-					})
-					if (fs.existsSync(dlPath)) {
-						if (fs.statSync(dlPath).size > 0) fs.renameSync(dlPath, filePath)
-						else fs.unlinkSync(dlPath)
+					const result = await job.run()
+					if (result === 'keyInvalid' || result === 'certificateInvalid') {
+						stopStatus = result === 'keyInvalid' ? { key: 'keyInvalid' } : { key: 'certificateInvalid', params: { code: job.certificateCode } }
+						running.set(id, false)
+						break
 					}
-					if (!fs.existsSync(filePath)) continue
+					if (result === 'fatal') break
+					if (result !== 'done' || !fs.existsSync(filePath)) continue
 
 					seen.add(segment.uri)
 					if (!outputStarted) {
@@ -158,11 +176,13 @@ export async function startDownloadLive(input: DownloadInput, jar?: CookieJar): 
 		}
 	}
 
+	controller.abort()
 	ffmpeg?.end()
 
 	if (countDownloaded <= 0) {
 		video.videopath = ''
-		video.status = { key: 'liveFailed' }
+		video.status = stopStatus ?? { key: 'liveFailed' }
 		sendToRenderer('task-notify-end', video)
+		saveTasks()
 	}
 }

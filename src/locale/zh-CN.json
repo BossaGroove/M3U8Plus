@@ -49,6 +49,7 @@
 			"keyInvalid": "密钥不是有效的 AES-128 密钥",
 			"drmProtected": "受 DRM 保护（{system}）",
 			"encryptionUnsupported": "不支持的加密方式（{method}）",
+			"certificateInvalid": "证书无效（{code}）",
 			"mergeFailed": "合并出错，请尝试手动合并",
 			"liveRecording": "录制中 {time}",
 			"liveFailed": "已完成，下载失败",
@@ -109,7 +110,8 @@
 		"playlistRefused": "服务器拒绝了播放列表（HTTP {status}）",
 		"playlistUnreachable": "无法连接服务器（{code}）",
 		"drmProtected": "此视频流受 DRM（{system}）保护，无法下载",
-		"encryptionUnsupported": "此视频流使用 {method} 加密，暂不支持"
+		"encryptionUnsupported": "此视频流使用 {method} 加密，暂不支持",
+		"certificateInvalid": "服务器的证书无效（{code}），请参阅“设置 → 允许无效证书”"
 	},
 	"batch": {
 		"sources": "批量视频源",
@@ -195,6 +197,8 @@
 		"segmentRetriesHint": "失败的片段最多重试的次数，之后下载以失败结束。",
 		"proxy": "HTTP代理",
 		"proxyPlaceholder": "请输入HTTP代理（如：http://127.0.0.1:7890）",
+		"allowInvalidCertificates": "允许无效证书",
+		"allowInvalidCertificatesHint": "从证书无效（已过期、自签名、主机不匹配）的 HTTPS 服务器下载。网络上的其他人可能因此读取或篡改下载内容，仅用于信任的服务器。",
 		"logs": "日志",
 		"openLogs": "查看日志目录",
 		"language": "语言",

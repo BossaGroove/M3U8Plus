@@ -25,6 +25,8 @@ export interface Settings {
 	theme: Theme
 	/** Which variant of a master playlist to download (see shared/quality.ts). */
 	defaultQuality: Quality
+	/** Download from HTTPS servers with an invalid certificate (off: certificates are checked, D17). */
+	allowInvalidCertificates: boolean
 	/** How many on-demand downloads run at the same time; the rest wait in the queue. */
 	maxConcurrentDownloads: number
 	/** How many segments each on-demand download fetches at the same time. */
@@ -46,6 +48,7 @@ export const settings = new Store<Settings>({
 		language: 'system',
 		theme: 'light',
 		defaultQuality: 'highest',
+		allowInvalidCertificates: false,
 		maxConcurrentDownloads: CONCURRENT_DOWNLOADS.default,
 		connectionsPerDownload: CONNECTIONS_PER_DOWNLOAD.default,
 		segmentTimeout: SEGMENT_TIMEOUT.default,

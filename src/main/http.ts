@@ -18,6 +18,26 @@ export function setRequestTimeout(seconds: number): void {
 
 let agents: Agents | undefined
 
+/**
+ * HTTPS certificates are checked (upstream turned the check off for every request, so downloads could be read or
+ * changed in transit: D17). Settings → Allow Invalid Certificates turns it off, for hosts with broken certificates.
+ */
+let allowInvalidCertificates = false
+
+export function setAllowInvalidCertificates(allow: boolean): void {
+	allowInvalidCertificates = allow
+}
+
+/** Whether a failed request was refused because of the server's certificate. */
+export function isCertificateError(error: unknown): boolean {
+	return isCertificateCode(errorCode(error))
+}
+
+/** Whether a network error code is a certificate problem (self-signed, expired, wrong host, unknown issuer…). */
+export function isCertificateCode(code: string | undefined): boolean {
+	return code != null && /CERT|SELF_SIGNED|UNABLE_TO_VERIFY|UNABLE_TO_GET_ISSUER|HOSTNAME_MISMATCH|INVALID_CA/.test(code)
+}
+
 /** Routes all downloads through an HTTP proxy, or directly when `proxy` is empty. */
 export function setProxy(proxy: string | undefined): void {
 	if (!proxy) {
@@ -55,8 +75,7 @@ function requestOptions(headers: Record<string, string>, jar?: CookieJar): Optio
 		timeout: { connect: timeoutMs, response: timeoutMs, socket: timeoutMs },
 		...(agents ? { agent: agents } : {}),
 		...(jar ? { cookieJar: jar } : {}),
-		// TODO(security D17): certificate checks are off, as in the original app.
-		https: { rejectUnauthorized: false }
+		https: { rejectUnauthorized: !allowInvalidCertificates }
 	}
 }
 

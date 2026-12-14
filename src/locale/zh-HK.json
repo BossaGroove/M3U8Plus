@@ -49,6 +49,7 @@
 			"keyInvalid": "金鑰不是有效的 AES-128 金鑰",
 			"drmProtected": "受 DRM 保護（{system}）",
 			"encryptionUnsupported": "不支援的加密方式（{method}）",
+			"certificateInvalid": "憑證無效（{code}）",
 			"mergeFailed": "合併出錯，請嘗試手動合併",
 			"liveRecording": "錄製中 {time}",
 			"liveFailed": "已結束，沒有下載任何內容",
@@ -109,7 +110,8 @@
 		"playlistRefused": "伺服器拒絕了播放清單（HTTP {status}）",
 		"playlistUnreachable": "無法連線到伺服器（{code}）",
 		"drmProtected": "此串流受 DRM（{system}）保護，無法下載",
-		"encryptionUnsupported": "此串流使用 {method} 加密，暫不支援"
+		"encryptionUnsupported": "此串流使用 {method} 加密，暫不支援",
+		"certificateInvalid": "伺服器的憑證無效（{code}），請參閱「設定 → 允許無效憑證」"
 	},
 	"batch": {
 		"sources": "批量影片來源",
@@ -195,6 +197,8 @@
 		"segmentRetriesHint": "失敗的片段最多重試的次數，之後下載會以失敗結束。",
 		"proxy": "HTTP 代理",
 		"proxyPlaceholder": "請輸入 HTTP 代理（例如：http://127.0.0.1:7890）",
+		"allowInvalidCertificates": "允許無效憑證",
+		"allowInvalidCertificatesHint": "從憑證無效（已過期、自簽、主機不符）的 HTTPS 伺服器下載。網絡上的其他人可能因此讀取或更改下載內容，只應用於信任的伺服器。",
 		"logs": "記錄",
 		"openLogs": "開啟記錄資料夾",
 		"language": "語言",

@@ -11,7 +11,7 @@ import { isLanguageSetting, type LanguageSetting, type Locale } from '../shared/
 import { isQuality } from '../shared/quality'
 import { ACTIVE_LIVE_STATUSES, ACTIVE_VOD_STATUSES, FAILED_VOD_STATUSES, PAUSED_STATUSES, isFinished } from '../shared/tasks'
 import { resolveFfmpegPath } from './ffmpeg'
-import { setProxy, setRequestTimeout } from './http'
+import { isCertificateCode, setAllowInvalidCertificates, setProxy, setRequestTimeout } from './http'
 import { currentLocale, systemLocale, t } from './i18n'
 import { logDir, logger } from './logger'
 import { getConnectionsPerDownload, getDefaultQuality, getMaxConcurrentDownloads, getSegmentRetries, getSegmentTimeout, getTheme, settings } from './settings'
@@ -126,6 +126,7 @@ function currentConfig(): ConfigDirReply {
 		systemLocale: systemLocale(),
 		theme: getTheme(),
 		defaultQuality: getDefaultQuality(),
+		allowInvalidCertificates: settings.get('allowInvalidCertificates') === true,
 		maxConcurrentDownloads: getMaxConcurrentDownloads(),
 		connectionsPerDownload: getConnectionsPerDownload(),
 		segmentTimeout: getSegmentTimeout(),
@@ -165,6 +166,7 @@ export function registerIpcHandlers(onLanguageChange: (language: LanguageSetting
 				return { code: -1, messageKey: error.status.key, params: error.status.params }
 			}
 			if (!(error instanceof PlaylistError)) throw error
+			if (isCertificateCode(error.code)) return { code: -1, messageKey: 'certificateInvalid', params: { code: error.code ?? '' } }
 			if (error.status) return { code: -1, messageKey: 'playlistRefused', params: { status: error.status } }
 			return { code: -1, messageKey: error.code ? 'playlistUnreachable' : 'parseFailed', params: { code: error.code ?? '' } }
 		}
@@ -262,6 +264,13 @@ export function registerIpcHandlers(onLanguageChange: (language: LanguageSetting
 		assertString(proxy, 'proxy')
 		settings.set('config_proxy', proxy)
 		setProxy(proxy)
+	})
+
+	handle('config:set-allow-invalid-certificates', (_event, allow) => {
+		assertBoolean(allow, 'allow')
+		settings.set('allowInvalidCertificates', allow)
+		setAllowInvalidCertificates(allow)
+		return allow
 	})
 
 	handle('config:set-quality', (_event, quality) => {

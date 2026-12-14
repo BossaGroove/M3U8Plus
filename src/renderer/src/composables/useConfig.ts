@@ -28,6 +28,7 @@ const config = reactive<ConfigDirReply>({
 	systemLocale: BASE_LOCALE,
 	theme: 'light',
 	defaultQuality: 'highest',
+	allowInvalidCertificates: false,
 	maxConcurrentDownloads: CONCURRENT_DOWNLOADS.default,
 	connectionsPerDownload: CONNECTIONS_PER_DOWNLOAD.default,
 	segmentTimeout: SEGMENT_TIMEOUT.default,
@@ -60,6 +61,10 @@ export function useConfig() {
 
 	async function saveProxy(): Promise<void> {
 		await api.invoke('config:set-proxy', config.config_proxy ?? '')
+	}
+
+	async function saveAllowInvalidCertificates(): Promise<void> {
+		config.allowInvalidCertificates = await api.invoke('config:set-allow-invalid-certificates', config.allowInvalidCertificates === true)
 	}
 
 	/** Saves the language choice; the main process applies it to every window. */
@@ -107,5 +112,5 @@ export function useConfig() {
 		else config.segmentRetries = (await api.invoke('config:get')).segmentRetries
 	}
 
-	return { config, activeTab, load, requireSaveDir, chooseSaveDir, saveProxy, saveLanguage, saveTheme, saveQuality, saveMaxDownloads, saveConnections, saveSegmentTimeout, saveSegmentRetries }
+	return { config, activeTab, load, requireSaveDir, chooseSaveDir, saveProxy, saveAllowInvalidCertificates, saveLanguage, saveTheme, saveQuality, saveMaxDownloads, saveConnections, saveSegmentTimeout, saveSegmentRetries }
 }

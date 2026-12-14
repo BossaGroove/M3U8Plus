@@ -2,7 +2,7 @@ import os from 'node:os'
 import { app } from 'electron'
 import contextMenu from 'electron-context-menu'
 import type { LanguageSetting, Locale } from '../shared/i18n'
-import { setProxy, setRequestTimeout } from './http'
+import { setAllowInvalidCertificates, setProxy, setRequestTimeout } from './http'
 import { applyLanguage, t } from './i18n'
 import { registerIpcHandlers } from './ipc'
 import { logger } from './logger'
@@ -84,6 +84,7 @@ function start(): void {
 		createMainWindow()
 		loadTasks()
 		setProxy(settings.get('config_proxy'))
+		setAllowInvalidCertificates(settings.get('allowInvalidCertificates') === true)
 		setRequestTimeout(getSegmentTimeout())
 		// After the proxy is set: waiting tasks carry on; interrupted ones become Paused.
 		restoreTasks(getTasks())

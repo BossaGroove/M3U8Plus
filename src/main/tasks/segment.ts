@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import type { Segment } from 'm3u8-parser'
 import type { CookieJar } from 'tough-cookie'
-import { downloadToFile } from '../http'
+import { downloadToFile, errorCode, isCertificateError } from '../http'
 import { logger } from '../logger'
 import { joinUri, originOf, parentUriOf, segmentFileName } from '../util'
 import { KeyFormatError, type KeyStore } from './keys'
@@ -38,9 +38,10 @@ export interface SegmentJobOptions {
  * done: NNNNNN.ts is complete. retry: this attempt failed, try again later (the
  * caller decides how often, from "Retries per Segment"). fatal: can never
  * succeed (a local file is missing). keyInvalid: the key can't be an AES-128 key,
- * so no segment can be decrypted. aborted: the task was paused or deleted.
+ * so no segment can be decrypted. certificateInvalid: the server's HTTPS certificate
+ * was refused (`certificateCode`). aborted: the task was paused or deleted.
  */
-export type SegmentResult = 'done' | 'retry' | 'fatal' | 'keyInvalid' | 'aborted'
+export type SegmentResult = 'done' | 'retry' | 'fatal' | 'keyInvalid' | 'certificateInvalid' | 'aborted'
 
 /**
  * Downloads (or copies) one segment into the task folder, decrypting it when the
@@ -54,6 +55,8 @@ export type SegmentResult = 'done' | 'retry' | 'fatal' | 'keyInvalid' | 'aborted
 export class SegmentJob {
 	/** Attempts made so far (runs that got past the abort check). */
 	attempts = 0
+	/** Why the certificate was refused, after a certificateInvalid result. */
+	certificateCode = ''
 
 	constructor(private readonly opts: SegmentJobOptions) {}
 
@@ -88,7 +91,7 @@ export class SegmentJob {
 			} catch (error) {
 				if (signal.aborted) return 'aborted'
 				logger.error(error)
-				return 'retry'
+				return this.certificateRefused(error) ?? 'retry'
 			}
 			// An empty download is a failed attempt, never a segment (was D12).
 			if (fs.statSync(dlPath).size <= 0) {
@@ -111,7 +114,7 @@ export class SegmentJob {
 				if (signal.aborted) return 'aborted'
 				logger.error(error)
 				if (error instanceof KeyFormatError) return 'keyInvalid'
-				return error instanceof MissingKeyFile ? 'fatal' : 'retry'
+				return error instanceof MissingKeyFile ? 'fatal' : (this.certificateRefused(error) ?? 'retry')
 			}
 
 			try {
@@ -156,6 +159,13 @@ export class SegmentJob {
 		}
 		if (isFileUrl(url) && urlPrefix) return joinUri(urlPrefix, uri)
 		return ''
+	}
+
+	/** certificateInvalid (noting the code) when `error` is a refused certificate: retrying can't help. */
+	private certificateRefused(error: unknown): 'certificateInvalid' | undefined {
+		if (!isCertificateError(error)) return undefined
+		this.certificateCode = errorCode(error) ?? ''
+		return 'certificateInvalid'
 	}
 
 	/** The segment's key: the user's custom key, or the playlist's (from the KeyStore). */
