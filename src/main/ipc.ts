@@ -1,6 +1,6 @@
 import fs from 'node:fs'
 import path from 'node:path'
-import { app, dialog, ipcMain, shell, type IpcMainInvokeEvent, type OpenDialogOptions, type OpenDialogReturnValue } from 'electron'
+import { dialog, ipcMain, shell, type IpcMainInvokeEvent, type OpenDialogOptions, type OpenDialogReturnValue } from 'electron'
 import { CookieJar } from 'tough-cookie'
 import type { InvokeArgs, InvokeChannel, InvokeResult } from '../shared/ipc'
 import { isConcurrentDownloads, isConnectionsPerDownload, isSegmentRetries, isSegmentTimeout, isTheme, type VideoTask, type ConfigDirReply, type DownloadInput, type MergeTsRequest, type Problem, type SourceEntry, type TaskAddBatchRequest, type TaskAddReply, type TaskAddRequest } from '../shared/types'
@@ -137,8 +137,6 @@ function currentConfig(): ConfigDirReply {
  * app-wide (menus, open windows) and returns the resulting locale.
  */
 export function registerIpcHandlers(onLanguageChange: (language: LanguageSetting) => Locale): void {
-	handle('app:get-version', () => app.getVersion())
-
 	handle('tasks:list', () => getTasks())
 
 	handle('tasks:add', async (_event, request): Promise<TaskAddReply> => {

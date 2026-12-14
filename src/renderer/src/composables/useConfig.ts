@@ -33,7 +33,6 @@ const config = reactive<ConfigDirReply>({
 	segmentTimeout: SEGMENT_TIMEOUT.default,
 	segmentRetries: SEGMENT_RETRIES.default
 })
-const version = ref('')
 const activeTab = ref<TabName>('download')
 
 // App menu → Settings… (Cmd+,) switches to the Settings tab.
@@ -43,9 +42,7 @@ api.on('show-settings', () => {
 
 export function useConfig() {
 	async function load(): Promise<void> {
-		const [cfg, ver] = await Promise.all([api.invoke('config:get'), api.invoke('app:get-version')])
-		Object.assign(config, cfg)
-		version.value = ver
+		Object.assign(config, await api.invoke('config:get'))
 	}
 
 	/** True when a save folder is set; otherwise switches to the settings tab and says why. */
@@ -110,5 +107,5 @@ export function useConfig() {
 		else config.segmentRetries = (await api.invoke('config:get')).segmentRetries
 	}
 
-	return { config, version, activeTab, load, requireSaveDir, chooseSaveDir, saveProxy, saveLanguage, saveTheme, saveQuality, saveMaxDownloads, saveConnections, saveSegmentTimeout, saveSegmentRetries }
+	return { config, activeTab, load, requireSaveDir, chooseSaveDir, saveProxy, saveLanguage, saveTheme, saveQuality, saveMaxDownloads, saveConnections, saveSegmentTimeout, saveSegmentRetries }
 }

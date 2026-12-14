@@ -18,7 +18,6 @@ import type {
  * ipcMain.handle). Each entry is [arguments, result].
  */
 export interface InvokeChannels {
-	'app:get-version': [[], string]
 	'tasks:list': [[], VideoTask[]]
 	'tasks:add': [[request: TaskAddRequest], TaskAddReply]
 	'tasks:add-batch': [[request: TaskAddBatchRequest], TaskAddBatchReply]
@@ -85,7 +84,6 @@ export type EventChannel = keyof EventChannels
 
 /** Runtime allowlists, checked by the preload script. */
 export const INVOKE_CHANNELS: readonly InvokeChannel[] = [
-	'app:get-version',
 	'tasks:list',
 	'tasks:add',
 	'tasks:add-batch',

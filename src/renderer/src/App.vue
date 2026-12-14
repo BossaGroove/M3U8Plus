@@ -9,7 +9,7 @@ import { useTasks } from './composables/useTasks'
 import { elementLocale, useT } from './i18n'
 
 const t = useT()
-const { version, activeTab, load: loadConfig } = useConfig()
+const { activeTab, load: loadConfig } = useConfig()
 const { load: loadTasks } = useTasks()
 
 onMounted(() => {
@@ -23,7 +23,7 @@ onMounted(() => {
 		<div class="app">
 			<!-- The native window controls sit in this bar (see platform.ts). -->
 			<header class="app-header">
-				<div class="title">M3U8 Plus v{{ version }}</div>
+				<div class="title">M3U8 Plus</div>
 			</header>
 			<el-tabs v-model="activeTab" type="border-card" class="main-tabs">
 				<el-tab-pane :label="t('tabs.download')" name="download"><TaskList /></el-tab-pane>
