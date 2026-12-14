@@ -151,6 +151,20 @@ every line first — links, file names the Mac can't store, names already used
 | ⌫ | Download list | Delete the selected downloads |
 | Double-click | Download list | Play a finished video |
 
+## Known limits
+
+- **HLS only.** DASH (`.mpd`) streams and plain video links aren't supported.
+- **AES-128 only.** DRM-protected streams (FairPlay, Widevine, PlayReady) and
+  SAMPLE-AES are refused; M3U8 Plus doesn't get around DRM.
+- **One audio track.** When a stream offers several (languages, commentary),
+  the default one is downloaded. Live streams whose audio comes in a separate
+  playlist are recorded without sound.
+- **No subtitles.** Subtitle tracks aren't downloaded.
+- **No automatic updates.** The app never checks for new versions; see
+  [Releases](https://github.com/BossaGroove/M3U8Plus/releases).
+- **macOS first.** Windows builds can be made but aren't maintained or tested;
+  there's no Linux build.
+
 ## Privacy
 
 M3U8 Plus has no analytics, telemetry, crash reporting or update checks. It
