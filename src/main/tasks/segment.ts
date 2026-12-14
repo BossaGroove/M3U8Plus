@@ -195,8 +195,18 @@ export class SegmentJob {
 		let key = fs.readFileSync(aesPath)
 		// A 32-byte key file holds the key as hex text.
 		if (key.length === 32) key = Buffer.from(fs.readFileSync(aesPath, 'utf8'), 'hex')
-		// TODO(bug D1): Buffer.from(Uint32Array.buffer) uses the CPU's byte order, so each 4-byte word of the IV is reversed.
-		const iv = segment.key?.iv != null ? Buffer.from(segment.key.iv.buffer) : indexIv()
+		const iv = segment.key?.iv != null ? ivFromWords(segment.key.iv) : indexIv()
 		return { key, iv }
 	}
+}
+
+/**
+ * The 16 IV bytes from m3u8-parser's four 32-bit words, most significant first, as written in the
+ * playlist. (`Buffer.from(words.buffer)` would use the CPU's byte order, reversing each word on
+ * every Mac and PC, so the first 16 bytes of each segment decrypted wrongly: bug D1.)
+ */
+function ivFromWords(words: Uint32Array): Buffer {
+	const iv = Buffer.alloc(16)
+	words.forEach((word, i) => iv.writeUInt32BE(word, i * 4))
+	return iv
 }
