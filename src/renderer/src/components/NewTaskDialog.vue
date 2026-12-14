@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { FolderOpened, Link } from '@element-plus/icons-vue'
-import { ElMessage, ElNotification } from 'element-plus'
+import { ElMessage, ElNotification, type InputInstance } from 'element-plus'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { isCustomKey, normalizeCustomKey } from '../../../shared/customKey'
 import { fileUrlFromPath, isFileUrl } from '../../../shared/fileUrl'
@@ -40,6 +40,12 @@ const headersText = computed({
 let kept: { key: string; prefix: string } | null = null
 /** Why the edited source can't be used (another video, a refusal): shown in the footer; the dialog stays open. */
 const refusal = ref('')
+const fileNameInput = ref<InputInstance>()
+
+/** Opened with a pasted URL (⌘V on the Downloads tab): the cursor goes to File Name, ready to paste a name. */
+function onOpened(): void {
+	if (!editing.value && props.source) fileNameInput.value?.focus()
+}
 
 const m3u8Url = ref('')
 const fileName = ref('')
@@ -214,6 +220,7 @@ async function submit(): Promise<void> {
 		:class="{ 'edit-task-dialog': editing }"
 		:close-on-click-modal="false"
 		:close-on-press-escape="false"
+		@opened="onOpened"
 	>
 		<el-form label-width="auto" class="new-task-form">
 			<el-form-item :label="t('newTask.source')">
@@ -230,7 +237,7 @@ async function submit(): Promise<void> {
 				</el-select>
 			</el-form-item>
 			<el-form-item :label="t('newTask.fileName')" :error="nameError" class="file-name">
-				<el-input v-model="fileName" :placeholder="t('newTask.fileNamePlaceholder')" @input="nameProblem = null" @keydown="onEnter" />
+				<el-input ref="fileNameInput" v-model="fileName" :placeholder="t('newTask.fileNamePlaceholder')" @input="nameProblem = null" @keydown="onEnter" />
 			</el-form-item>
 			<el-form-item v-if="isFileUrl(m3u8Url)" class="url-prefix">
 				<template #label>
