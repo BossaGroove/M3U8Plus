@@ -30,6 +30,8 @@ export interface Settings {
 	defaultQuality: Quality
 	/** Download from HTTPS servers with an invalid certificate (off: certificates are checked, D17). */
 	allowInvalidCertificates: boolean
+	/** New downloads start right away; off: they're only added to the list (Not started) until Start. */
+	startImmediately: boolean
 	/** How many on-demand downloads run at the same time; the rest wait in the queue. */
 	maxConcurrentDownloads: number
 	/** How many segments each on-demand download fetches at the same time. */
@@ -48,6 +50,7 @@ const options: Options<Settings> = {
 		theme: 'light',
 		defaultQuality: 'highest',
 		allowInvalidCertificates: false,
+		startImmediately: true,
 		maxConcurrentDownloads: CONCURRENT_DOWNLOADS.default,
 		connectionsPerDownload: CONNECTIONS_PER_DOWNLOAD.default,
 		segmentTimeout: SEGMENT_TIMEOUT.default,
@@ -76,6 +79,9 @@ export function getTheme(): Theme {
 	const value = settings.get('theme')
 	return isTheme(value) ? value : 'light'
 }
+
+/** Whether new downloads start right away (on unless switched off). */
+export const getStartImmediately = (): boolean => settings.get('startImmediately') !== false
 
 /** The saved Default Quality, or "highest" if config.json holds something else. */
 export function getDefaultQuality(): Quality {

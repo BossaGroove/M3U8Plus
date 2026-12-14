@@ -68,7 +68,8 @@
 			"queued": "Queued",
 			"paused": "Paused",
 			"pausedAt": "Paused at {percent}%",
-			"legacyText": "{text}"
+			"legacyText": "{text}",
+			"notStarted": "Not started"
 		},
 		"progress": {
 			"speedKB": "{value} KB/s",
@@ -123,7 +124,9 @@
 		"playlistUnreachable": "Couldn't reach the server ({code})",
 		"drmProtected": "This stream is protected by DRM ({system}) and can't be downloaded",
 		"encryptionUnsupported": "This stream uses {method} encryption, which isn't supported",
-		"certificateInvalid": "The server's certificate isn't valid ({code}); see Settings → Allow Invalid Certificates"
+		"certificateInvalid": "The server's certificate isn't valid ({code}); see Settings → Allow Invalid Certificates",
+		"vodAdded": "VOD stream parsed: {count} segments, duration {duration}. Added to the list.",
+		"batchAddedNotStarted": "Batch added to the list."
 	},
 	"batch": {
 		"sources": "Sources",
@@ -220,7 +223,9 @@
 			"light": "Light",
 			"dark": "Dark"
 		},
-		"saveDirRequired": "Set a save folder before downloading videos"
+		"saveDirRequired": "Set a save folder before downloading videos",
+		"startImmediately": "Start Downloads Immediately",
+		"startImmediatelyHint": "Off: New Download and Download All only add the tasks to the list (Not started); select them and click Start. Live streams always start recording."
 	},
 	"player": {
 		"title": "Player",

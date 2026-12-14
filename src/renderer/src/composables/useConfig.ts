@@ -29,6 +29,7 @@ const config = reactive<ConfigDirReply>({
 	theme: 'light',
 	defaultQuality: 'highest',
 	allowInvalidCertificates: false,
+	startImmediately: true,
 	maxConcurrentDownloads: CONCURRENT_DOWNLOADS.default,
 	connectionsPerDownload: CONNECTIONS_PER_DOWNLOAD.default,
 	segmentTimeout: SEGMENT_TIMEOUT.default,
@@ -61,6 +62,10 @@ export function useConfig() {
 
 	async function saveProxy(): Promise<void> {
 		await api.invoke('config:set-proxy', config.config_proxy ?? '')
+	}
+
+	async function saveStartImmediately(): Promise<void> {
+		config.startImmediately = await api.invoke('config:set-start-immediately', config.startImmediately === true)
 	}
 
 	async function saveAllowInvalidCertificates(): Promise<void> {
@@ -112,5 +117,5 @@ export function useConfig() {
 		else config.segmentRetries = (await api.invoke('config:get')).segmentRetries
 	}
 
-	return { config, activeTab, load, requireSaveDir, chooseSaveDir, saveProxy, saveAllowInvalidCertificates, saveLanguage, saveTheme, saveQuality, saveMaxDownloads, saveConnections, saveSegmentTimeout, saveSegmentRetries }
+	return { config, activeTab, load, requireSaveDir, chooseSaveDir, saveProxy, saveStartImmediately, saveAllowInvalidCertificates, saveLanguage, saveTheme, saveQuality, saveMaxDownloads, saveConnections, saveSegmentTimeout, saveSegmentRetries }
 }

@@ -10,7 +10,7 @@ import type { TaskStatusKey, VideoTask } from './types'
 export const ACTIVE_VOD_STATUSES: readonly TaskStatusKey[] = ['queued', 'initializing', 'downloading', 'mergeStarting', 'merging']
 
 /** On-demand statuses Resume / Retry applies to: the finished segments are kept and only the rest is fetched. */
-export const PAUSED_STATUSES: readonly TaskStatusKey[] = ['paused', 'pausedAt']
+export const PAUSED_STATUSES: readonly TaskStatusKey[] = ['notStarted', 'paused', 'pausedAt']
 export const FAILED_VOD_STATUSES: readonly TaskStatusKey[] = ['segmentFailed', 'segmentFailedAt', 'linkInvalid', 'linkRefused', 'keyInvalid', 'certificateInvalid', 'mergeFailed']
 
 /** Live statuses while a recording runs: Stop applies (live recordings can't be paused or resumed). */

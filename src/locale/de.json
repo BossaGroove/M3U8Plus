@@ -68,7 +68,8 @@
 			"queued": "In der Warteschlange",
 			"paused": "Pausiert",
 			"pausedAt": "Pausiert bei {percent} %",
-			"legacyText": "{text}"
+			"legacyText": "{text}",
+			"notStarted": "Nicht gestartet"
 		},
 		"progress": {
 			"speedKB": "{value} KB/s",
@@ -123,7 +124,9 @@
 		"playlistUnreachable": "Server nicht erreichbar ({code})",
 		"drmProtected": "Dieser Stream ist durch DRM ({system}) geschützt und kann nicht heruntergeladen werden",
 		"encryptionUnsupported": "Dieser Stream ist mit {method} verschlüsselt, was nicht unterstützt wird",
-		"certificateInvalid": "Das Zertifikat des Servers ist ungültig ({code}); siehe Einstellungen → Ungültige Zertifikate zulassen"
+		"certificateInvalid": "Das Zertifikat des Servers ist ungültig ({code}); siehe Einstellungen → Ungültige Zertifikate zulassen",
+		"vodAdded": "VOD-Stream erkannt: {count} Segmente, Dauer {duration}. Zur Liste hinzugefügt",
+		"batchAddedNotStarted": "Stapel zur Liste hinzugefügt"
 	},
 	"batch": {
 		"sources": "Quellen",
@@ -220,7 +223,9 @@
 			"light": "Hell",
 			"dark": "Dunkel"
 		},
-		"saveDirRequired": "Bitte vor dem Download einen Speicherort festlegen"
+		"saveDirRequired": "Bitte vor dem Download einen Speicherort festlegen",
+		"startImmediately": "Downloads sofort starten",
+		"startImmediatelyHint": "Aus: Neuer Download und „Alle herunterladen“ fügen die Aufgaben nur der Liste hinzu (Nicht gestartet); auswählen und „Starten“ klicken. Live-Streams werden immer sofort aufgenommen."
 	},
 	"player": {
 		"title": "Player",

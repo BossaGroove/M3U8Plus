@@ -9,7 +9,7 @@ import { useT } from '../i18n'
 import SettingLabel from './SettingLabel.vue'
 
 const t = useT()
-const { config, chooseSaveDir, saveProxy, saveAllowInvalidCertificates, saveLanguage, saveTheme, saveQuality, saveMaxDownloads, saveConnections, saveSegmentTimeout, saveSegmentRetries } = useConfig()
+const { config, chooseSaveDir, saveProxy, saveStartImmediately, saveAllowInvalidCertificates, saveLanguage, saveTheme, saveQuality, saveMaxDownloads, saveConnections, saveSegmentTimeout, saveSegmentRetries } = useConfig()
 </script>
 
 <template>
@@ -44,6 +44,12 @@ const { config, chooseSaveDir, saveProxy, saveAllowInvalidCertificates, saveLang
 				<el-select v-model="config.defaultQuality" class="quality-select" @change="saveQuality">
 					<el-option v-for="quality in QUALITIES" :key="quality" :value="quality" :label="t(`settings.qualities.${quality}`)" />
 				</el-select>
+			</div>
+		</div>
+		<div class="form-row">
+			<SettingLabel :label="t('settings.startImmediately')" :hint="t('settings.startImmediatelyHint')" />
+			<div class="row-body">
+				<el-checkbox v-model="config.startImmediately" class="start-immediately" :aria-label="t('settings.startImmediately')" @change="saveStartImmediately" />
 			</div>
 		</div>
 		<div class="form-row">

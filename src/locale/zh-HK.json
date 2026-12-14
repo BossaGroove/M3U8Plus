@@ -68,7 +68,8 @@
 			"queued": "排隊中",
 			"paused": "已暫停",
 			"pausedAt": "已暫停於 {percent}%",
-			"legacyText": "{text}"
+			"legacyText": "{text}",
+			"notStarted": "未開始"
 		},
 		"progress": {
 			"speedKB": "{value} KB/s",
@@ -123,7 +124,9 @@
 		"playlistUnreachable": "無法連線到伺服器（{code}）",
 		"drmProtected": "此串流受 DRM（{system}）保護，無法下載",
 		"encryptionUnsupported": "此串流使用 {method} 加密，暫不支援",
-		"certificateInvalid": "伺服器的憑證無效（{code}），請參閱「設定 → 允許無效憑證」"
+		"certificateInvalid": "伺服器的憑證無效（{code}），請參閱「設定 → 允許無效憑證」",
+		"vodAdded": "點播串流解析成功：共 {count} 個片段，時長 {duration}，已加入清單",
+		"batchAddedNotStarted": "批量加入成功，已加入清單"
 	},
 	"batch": {
 		"sources": "批量影片來源",
@@ -220,7 +223,9 @@
 			"light": "淺色",
 			"dark": "深色"
 		},
-		"saveDirRequired": "請先設定儲存位置，再開始下載影片"
+		"saveDirRequired": "請先設定儲存位置，再開始下載影片",
+		"startImmediately": "立即開始下載",
+		"startImmediatelyHint": "關閉時：新建下載和全部下載只會把任務加入清單（未開始），選取後按「開始」才下載。直播一律立即錄製。"
 	},
 	"player": {
 		"title": "播放器",

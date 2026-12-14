@@ -17,7 +17,7 @@ import { currentLocale, systemLocale, t } from './i18n'
 import { logDir, logger } from './logger'
 import { takeRecoveredFiles } from './recovery'
 import { headerNames } from './redact'
-import { getConnectionsPerDownload, getDefaultQuality, getMaxConcurrentDownloads, getSegmentRetries, getSegmentTimeout, getTheme, settings } from './settings'
+import { getConnectionsPerDownload, getDefaultQuality, getMaxConcurrentDownloads, getSegmentRetries, getSegmentTimeout, getStartImmediately, getTheme, settings } from './settings'
 import { addDefaultOriginReferer, parseHeaders } from './tasks/headers'
 import { startDownloadLive } from './tasks/live'
 import { mergeTsFiles } from './tasks/merge'
@@ -159,6 +159,7 @@ function currentConfig(): ConfigDirReply {
 		theme: getTheme(),
 		defaultQuality: getDefaultQuality(),
 		allowInvalidCertificates: settings.get('allowInvalidCertificates') === true,
+		startImmediately: getStartImmediately(),
 		maxConcurrentDownloads: getMaxConcurrentDownloads(),
 		connectionsPerDownload: getConnectionsPerDownload(),
 		segmentTimeout: getSegmentTimeout(),
@@ -219,8 +220,9 @@ export function registerIpcHandlers(onLanguageChange: (language: LanguageSetting
 		if (count > 0) {
 			if (manifest.endList) {
 				const duration = manifest.segments.reduce((sum, segment) => sum + segment.duration, 0)
-				const startedNow = queueDownload(input)
-				return { code: 0, messageKey: startedNow ? 'vodReady' : 'vodQueued', params: { count, duration: formatTime(duration) } }
+				const start = getStartImmediately()
+				const startedNow = queueDownload(input, start)
+				return { code: 0, messageKey: !start ? 'vodAdded' : startedNow ? 'vodReady' : 'vodQueued', params: { count, duration: formatTime(duration) } }
 			}
 			run(startDownloadLive(input, jar))
 			return { code: 0, messageKey: 'liveReady' }
@@ -245,13 +247,14 @@ export function registerIpcHandlers(onLanguageChange: (language: LanguageSetting
 		if (problems.length || entries.length === 0) return { code: -1, problems: problems.sort((a, b) => (a.line ?? 0) - (b.line ?? 0)) }
 
 		const headers = parseHeaders(request.headers)
+		const start = getStartImmediately()
 		entries.forEach((entry) => {
 			// Each entry gets its own copy, so Origin / Referer come from its own URL (bug D14).
 			const own = { ...headers }
 			addDefaultOriginReferer(entry.url, own)
-			queueDownload({ url: entry.url, headers: own, myKeyIV: '', fileName: entry.fileName, taskIsDelTs: request.taskIsDelTs === true, url_prefix: '' })
+			queueDownload({ url: entry.url, headers: own, myKeyIV: '', fileName: entry.fileName, taskIsDelTs: request.taskIsDelTs === true, url_prefix: '' }, start)
 		})
-		return { code: 0, messageKey: 'batchAdded', params: { count: entries.length } }
+		return { code: 0, messageKey: start ? 'batchAdded' : 'batchAddedNotStarted', params: { count: entries.length } }
 	})
 
 	handle('tasks:delete', async (_event, id, deleteFiles) => {
@@ -314,6 +317,12 @@ export function registerIpcHandlers(onLanguageChange: (language: LanguageSetting
 		assertString(proxy, 'proxy')
 		settings.set('config_proxy', proxy)
 		setProxy(proxy)
+	})
+
+	handle('config:set-start-immediately', (_event, start) => {
+		assertBoolean(start, 'start')
+		settings.set('startImmediately', start)
+		return start
 	})
 
 	handle('config:set-allow-invalid-certificates', (_event, allow) => {

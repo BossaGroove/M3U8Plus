@@ -61,9 +61,10 @@ export function applyConnectionsPerDownload(): void {
 
 /**
  * Adds an on-demand (VOD) download at the end of the task list and the download queue
- * (see queue.ts). Returns true if it started right away, false if it waits.
+ * (see queue.ts). Returns true if it started right away, false if it waits. With `start` false (Settings → Start
+ * Downloads Immediately off) it's only added to the list, as Not started, until the user starts it.
  */
-export function queueDownload(input: DownloadInput): boolean {
+export function queueDownload(input: DownloadInput, start = true): boolean {
 	const id = nextTaskId()
 	const taskName = input.fileName || `${id}`
 	const dir = taskDir(taskName)
@@ -90,9 +91,10 @@ export function queueDownload(input: DownloadInput): boolean {
 		...(input.masterUrl ? { masterUrl: input.masterUrl } : {}),
 		...(input.quality ? { quality: input.quality } : {})
 	}
+	if (!start) video.status = { key: 'notStarted' }
 	addTask(video)
 	sendToRenderer('task-notify-create', video)
-	return requeue(video)
+	return start ? requeue(video) : false
 }
 
 /**
@@ -197,7 +199,8 @@ function markPaused(video: VideoTask, announce = true, percent?: number): void {
  */
 export function restoreTasks(tasks: VideoTask[]): void {
 	let changed = false
-	for (const task of [...tasks].reverse()) {
+	// Oldest first, as the list is: waiting tasks go back in the queue in the order they were added.
+	for (const task of tasks) {
 		const key: string = task.status.key
 		if (task.isLiving) {
 			if (key === 'initializing' || key === 'liveRecording') {

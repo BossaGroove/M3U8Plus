@@ -68,7 +68,8 @@
 			"queued": "排队中",
 			"paused": "已暂停",
 			"pausedAt": "已暂停于 {percent}%",
-			"legacyText": "{text}"
+			"legacyText": "{text}",
+			"notStarted": "未开始"
 		},
 		"progress": {
 			"speedKB": "{value} KB/s",
@@ -123,7 +124,9 @@
 		"playlistUnreachable": "无法连接服务器（{code}）",
 		"drmProtected": "此视频流受 DRM（{system}）保护，无法下载",
 		"encryptionUnsupported": "此视频流使用 {method} 加密，暂不支持",
-		"certificateInvalid": "服务器的证书无效（{code}），请参阅“设置 → 允许无效证书”"
+		"certificateInvalid": "服务器的证书无效（{code}），请参阅“设置 → 允许无效证书”",
+		"vodAdded": "点播资源解析成功，有 {count} 个片段，时长：{duration}，已加入任务列表",
+		"batchAddedNotStarted": "批量添加成功，已加入任务列表"
 	},
 	"batch": {
 		"sources": "批量视频源",
@@ -220,7 +223,9 @@
 			"light": "浅色",
 			"dark": "深色"
 		},
-		"saveDirRequired": "请先设置存储路径，再开始下载视频"
+		"saveDirRequired": "请先设置存储路径，再开始下载视频",
+		"startImmediately": "立即开始下载",
+		"startImmediatelyHint": "关闭时：新建下载和全部下载只会把任务加入列表（未开始），选择后点击“开始”才下载。直播总是立即录制。"
 	},
 	"player": {
 		"title": "播放器",

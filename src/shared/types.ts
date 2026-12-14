@@ -10,6 +10,7 @@ import type { LanguageSetting, Locale } from './i18n'
 
 /** Keys under task.status in the locale files. */
 export type TaskStatusKey =
+	| 'notStarted'
 	| 'initializing'
 	| 'downloading'
 	| 'mergeStarting'
@@ -193,7 +194,7 @@ export interface PlaylistVariant {
 }
 
 /** Keys under addTask in the locale files. */
-export type AddTaskMessageKey = 'vodReady' | 'vodQueued' | 'liveReady' | 'parseFailed' | 'batchAdded' | 'playlistRefused' | 'playlistUnreachable' | 'drmProtected' | 'encryptionUnsupported' | 'certificateInvalid'
+export type AddTaskMessageKey = 'vodReady' | 'vodQueued' | 'vodAdded' | 'liveReady' | 'parseFailed' | 'batchAdded' | 'playlistRefused' | 'playlistUnreachable' | 'drmProtected' | 'encryptionUnsupported' | 'certificateInvalid'
 
 export interface TaskAddReply {
 	/** -1 failed, 0 started, 1 master playlist: pick one of `playlists`. */
@@ -211,7 +212,7 @@ export interface TaskAddReply {
 export interface TaskAddBatchReply {
 	/** 0 all added, -1 nothing added (see `problems`). */
 	code: number
-	messageKey?: 'batchAdded'
+	messageKey?: 'batchAdded' | 'batchAddedNotStarted'
 	params?: MessageParams
 	problems?: Problem[]
 }
@@ -232,6 +233,8 @@ export interface ConfigDirReply {
 	defaultQuality: Quality
 	/** Download from HTTPS servers whose certificate is invalid (off: they are refused). */
 	allowInvalidCertificates: boolean
+	/** New downloads (one or a batch) start right away; off: they're only added to the list, as Not started. */
+	startImmediately: boolean
 	/** How many on-demand downloads run at the same time. */
 	maxConcurrentDownloads: number
 	/** How many segments each on-demand download fetches at the same time. */

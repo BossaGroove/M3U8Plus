@@ -32,7 +32,7 @@ export function rowProgress(task: VideoTask): { percent: number; state: BarState
 	if (key === 'done' || key === 'doneNoFfmpeg' || key === 'merging' || key === 'mergeStarting') return { percent: 100, state: key === 'merging' || key === 'mergeStarting' ? 'active' : 'done' }
 	const fromSegments = task.segment_total ? Math.floor((task.segment_downloaded * 100) / task.segment_total) : 0
 	const percent = Math.max(0, Math.min(100, key === 'downloading' || key === 'pausedAt' ? (percentOf(task) ?? fromSegments) : fromSegments))
-	const state: BarState = key === 'pausedAt' || key === 'paused' || key === 'queued' ? 'paused' : key === 'downloading' || key === 'initializing' ? 'active' : 'failed'
+	const state: BarState = key === 'pausedAt' || key === 'paused' || key === 'queued' || key === 'notStarted' ? 'paused' : key === 'downloading' || key === 'initializing' ? 'active' : 'failed'
 	return { percent, state }
 }
 

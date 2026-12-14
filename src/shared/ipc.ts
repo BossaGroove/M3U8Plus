@@ -32,6 +32,7 @@ export interface InvokeChannels {
 	'config:get': [[], ConfigDirReply]
 	'config:set-proxy': [[proxy: string], void]
 	'config:set-allow-invalid-certificates': [[allow: boolean], boolean]
+	'config:set-start-immediately': [[start: boolean], boolean]
 	/** Saves the language choice, applies it everywhere (also broadcast as locale-changed). */
 	'config:set-language': [[language: LanguageSetting], LanguageReply]
 	/** Saves the number of simultaneous downloads (CONCURRENT_DOWNLOADS range) and starts waiting tasks if slots opened. */
@@ -96,6 +97,7 @@ export const INVOKE_CHANNELS: readonly InvokeChannel[] = [
 	'config:get',
 	'config:set-proxy',
 	'config:set-allow-invalid-certificates',
+	'config:set-start-immediately',
 	'config:set-language',
 	'config:set-quality',
 	'config:set-theme',
