@@ -28,7 +28,7 @@ function showProblems(title: string, list: Problem[]): void {
 	problemsVisible.value = true
 }
 
-/** Checks every line first; if any has a problem, nothing is added. */
+/** Checks every line first; if any has a problem, nothing is added. Once added, the Sources box is cleared. */
 async function submit(): Promise<void> {
 	if (!requireSaveDir()) return
 	const parsed = parseSources(sources.value)
@@ -46,6 +46,8 @@ async function submit(): Promise<void> {
 		taskIsDelTs: sharedForm.value.taskIsDelTs
 	})
 	if (reply.problems?.length) return showProblems(t('batch.problemsTitle'), reply.problems)
+	// Added: the sources are done with. On problems they stay, to be fixed.
+	if (reply.code === 0) sources.value = ''
 	if (!reply.messageKey) return
 	ElNotification({
 		title: t('common.notice'),
