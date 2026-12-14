@@ -46,6 +46,9 @@
 			"segmentFailedAt": "失败：第 {segment} 个片段尝试 {attempts} 次后仍无法下载",
 			"linkInvalid": "下载失败，请检查链接有效性",
 			"linkRefused": "服务器拒绝访问（HTTP {status}）",
+			"keyInvalid": "密钥不是有效的 AES-128 密钥",
+			"drmProtected": "受 DRM 保护（{system}）",
+			"encryptionUnsupported": "不支持的加密方式（{method}）",
 			"mergeFailed": "合并出错，请尝试手动合并",
 			"liveRecording": "直播中... [{count}]",
 			"liveFailed": "已完成，下载失败",
@@ -79,6 +82,7 @@
 		"keyHelpExample": "示例：",
 		"keyHelpOr": "或者：",
 		"keyPlaceholder": "[可空] KEY和IV值(HEX格式)",
+		"customKeyInvalid": "请输入 32 个十六进制字符（密钥），或 64 个（密钥和 IV）",
 		"afterMerge": "合并完成",
 		"deleteSegments": "删除TS片段",
 		"ok": "确 定",
@@ -94,7 +98,9 @@
 		"parseFailed": "解析资源失败！",
 		"batchAdded": "批量添加成功，正在下载...",
 		"playlistRefused": "服务器拒绝了播放列表（HTTP {status}）",
-		"playlistUnreachable": "无法连接服务器（{code}）"
+		"playlistUnreachable": "无法连接服务器（{code}）",
+		"drmProtected": "此视频流受 DRM（{system}）保护，无法下载",
+		"encryptionUnsupported": "此视频流使用 {method} 加密，暂不支持"
 	},
 	"batch": {
 		"sources": "批量视频源",

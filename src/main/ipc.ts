@@ -5,6 +5,7 @@ import { CookieJar } from 'tough-cookie'
 import type { InvokeArgs, InvokeChannel, InvokeResult } from '../shared/ipc'
 import { isConcurrentDownloads, isConnectionsPerDownload, isSegmentRetries, isSegmentTimeout, isTheme, type VideoTask, type ConfigDirReply, type DownloadInput, type MergeTsRequest, type Problem, type SourceEntry, type TaskAddBatchRequest, type TaskAddReply, type TaskAddRequest } from '../shared/types'
 import { checkEntries } from '../shared/batch'
+import { isCustomKey, normalizeCustomKey } from '../shared/customKey'
 import { fileNameProblem, normalizeFileName } from '../shared/fileName'
 import { isLanguageSetting, type LanguageSetting, type Locale } from '../shared/i18n'
 import { isQuality } from '../shared/quality'
@@ -17,7 +18,7 @@ import { getConnectionsPerDownload, getDefaultQuality, getMaxConcurrentDownloads
 import { addDefaultOriginReferer, parseHeaders } from './tasks/headers'
 import { startDownloadLive } from './tasks/live'
 import { mergeTsFiles } from './tasks/merge'
-import { loadPlaylist, PlaylistError } from './tasks/playlist'
+import { EncryptionError, loadPlaylist, PlaylistError } from './tasks/playlist'
 import { pumpQueue } from './tasks/queue'
 import { getTasks, removeTask, removeTasks, running } from './tasks/state'
 import { nameClash } from './tasks/taskDir'
@@ -143,6 +144,9 @@ export function registerIpcHandlers(onLanguageChange: (language: LanguageSetting
 		assertObject<TaskAddRequest>(request, 'request')
 		assertString(request.url, 'url')
 		assertString(request.fileName, 'fileName')
+		assertString(request.myKeyIV, 'myKeyIV')
+		const myKeyIV = normalizeCustomKey(request.myKeyIV)
+		if (!isCustomKey(myKeyIV)) throw new TypeError('the custom key must be 32 or 64 hex digits')
 		// TODO(bug D21): this logs header values (cookies, tokens).
 		logger.info(JSON.stringify(request))
 		const fileName = normalizeFileName(request.fileName)
@@ -157,6 +161,9 @@ export function registerIpcHandlers(onLanguageChange: (language: LanguageSetting
 		try {
 			loaded = await loadPlaylist(request.url.trim(), headers, { quality: getDefaultQuality(), jar })
 		} catch (error) {
+			if (error instanceof EncryptionError && (error.status.key === 'drmProtected' || error.status.key === 'encryptionUnsupported')) {
+				return { code: -1, messageKey: error.status.key, params: error.status.params }
+			}
 			if (!(error instanceof PlaylistError)) throw error
 			if (error.status) return { code: -1, messageKey: 'playlistRefused', params: { status: error.status } }
 			return { code: -1, messageKey: error.code ? 'playlistUnreachable' : 'parseFailed', params: { code: error.code ?? '' } }
@@ -166,7 +173,7 @@ export function registerIpcHandlers(onLanguageChange: (language: LanguageSetting
 			url,
 			...(masterUrl ? { masterUrl } : {}),
 			headers,
-			myKeyIV: request.myKeyIV,
+			myKeyIV,
 			fileName,
 			taskIsDelTs: request.taskIsDelTs,
 			url_prefix: request.url_prefix

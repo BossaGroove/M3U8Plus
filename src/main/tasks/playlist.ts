@@ -3,7 +3,7 @@ import path from 'node:path'
 import { Parser, type Manifest } from 'm3u8-parser'
 import type { CookieJar } from 'tough-cookie'
 import { pickVariant, type Quality } from '../../shared/quality'
-import type { PlaylistVariant } from '../../shared/types'
+import type { PlaylistVariant, TaskStatus } from '../../shared/types'
 import { errorCode, errorStatus, fetchText } from '../http'
 import { logger } from '../logger'
 
@@ -25,6 +25,47 @@ export class PlaylistError extends Error {
 	) {
 		super(`playlist failed (${status ? `HTTP ${status}` : (code ?? 'no response')}): ${url}`)
 	}
+}
+
+/** DRM key systems by KEYFORMAT. */
+const DRM_SYSTEMS: [RegExp, string][] = [
+	[/^com\.apple\.streamingkeydelivery$/i, 'FairPlay'],
+	[/^urn:uuid:edef8ba9-79d6-4ace-a3c8-27dcd51d21ed$/i, 'Widevine'],
+	[/^(com\.microsoft\.playready|urn:uuid:9a04f079-9840-4286-ab92-e65be0885f95)$/i, 'PlayReady']
+]
+
+/**
+ * A playlist encrypted in a way the app can't (or won't) decrypt: DRM (FairPlay, Widevine, PlayReady) or a
+ * method other than AES-128 (SAMPLE-AES, …). `status` is what a task shows.
+ */
+export class EncryptionError extends Error {
+	constructor(readonly status: TaskStatus) {
+		super(`unsupported encryption: ${JSON.stringify(status)}`)
+	}
+}
+
+/** An attribute of a tag's attribute list (quoted or not). */
+function attribute(list: string, name: string): string | undefined {
+	const match = list.match(new RegExp(`(?:^|,)${name}=(?:"([^"]*)"|([^,]*))`, 'i'))
+	return match ? (match[1] ?? match[2]) : undefined
+}
+
+/**
+ * Why the playlist's encryption can't be handled, from its raw key tags (m3u8-parser drops DRM keys from the
+ * segments, so the parsed playlist looked unencrypted and the still-encrypted data was saved: D3).
+ */
+export function encryptionProblem(body: string): EncryptionError | null {
+	for (const line of body.split(/\r?\n/)) {
+		const tag = line.match(/^#EXT-X-(?:SESSION-)?KEY:(.*)$/)
+		if (!tag) continue
+		const method = attribute(tag[1], 'METHOD')?.toUpperCase()
+		if (!method || method === 'NONE') continue
+		const keyFormat = attribute(tag[1], 'KEYFORMAT')
+		const drm = keyFormat && keyFormat.toLowerCase() !== 'identity' ? (DRM_SYSTEMS.find(([pattern]) => pattern.test(keyFormat))?.[1] ?? keyFormat) : /^skd:/i.test(attribute(tag[1], 'URI') ?? '') ? 'FairPlay' : undefined
+		if (drm) return new EncryptionError({ key: 'drmProtected', params: { system: drm } })
+		if (method !== 'AES-128') return new EncryptionError({ key: 'encryptionUnsupported', params: { method } })
+	}
+	return null
 }
 
 export interface LoadOptions {
@@ -57,9 +98,15 @@ function resolveVariant(uri: string, masterUrl: string): string {
 	return new URL(uri, masterUrl).toString()
 }
 
+/**
+ * Parses a playlist after refusing encryption the app can't handle. A short IV (IV=0x1: HLS allows fewer than 32
+ * hex digits) is padded first; m3u8-parser threw on it, failing the whole playlist.
+ */
 function parse(body: string): Manifest {
+	const problem = encryptionProblem(body)
+	if (problem) throw problem
 	const parser = new Parser()
-	parser.push(body)
+	parser.push(body.replace(/(IV=0x)([0-9a-f]{1,31})(?=[,\s]|$)/gim, (_match, prefix: string, hex: string) => prefix + hex.padStart(32, '0')))
 	parser.end()
 	return parser.manifest
 }

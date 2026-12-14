@@ -6,6 +6,7 @@ import type { CookieJar } from 'tough-cookie'
 import { downloadToFile } from '../http'
 import { logger } from '../logger'
 import { joinUri, originOf, parentUriOf, segmentFileName } from '../util'
+import { KeyFormatError, type KeyStore } from './keys'
 import { fileUrlToPath, isFileUrl } from './playlist'
 
 export interface SegmentJobOptions {
@@ -25,16 +26,19 @@ export interface SegmentJobOptions {
 	segment: Segment
 	/** Aborted when the task is paused or deleted: requests stop at once. */
 	signal: AbortSignal
-	/** The download's cookies (set by its playlists), sent with segment and key requests. */
+	/** The download's cookies (set by its playlists), sent with segment requests. */
 	jar?: CookieJar
+	/** The download's keys, fetched once per key URI. */
+	keys: KeyStore
 }
 
 /**
  * done: NNNNNN.ts is complete. retry: this attempt failed, try again later (the
  * caller decides how often, from "Retries per Segment"). fatal: can never
- * succeed (a local file is missing). aborted: the task was paused or deleted.
+ * succeed (a local file is missing). keyInvalid: the key can't be an AES-128 key,
+ * so no segment can be decrypted. aborted: the task was paused or deleted.
  */
-export type SegmentResult = 'done' | 'retry' | 'fatal' | 'aborted'
+export type SegmentResult = 'done' | 'retry' | 'fatal' | 'keyInvalid' | 'aborted'
 
 /**
  * Downloads (or copies) one segment into the task folder, decrypting it when the
@@ -52,7 +56,7 @@ export class SegmentJob {
 	constructor(private readonly opts: SegmentJobOptions) {}
 
 	async run(): Promise<SegmentResult> {
-		const { idx, dir, url, headers, myKeyIV, segment, signal } = this.opts
+		const { idx, dir, url, headers, segment, signal } = this.opts
 		if (signal.aborted) return 'aborted'
 		this.attempts++
 		const fileName = segmentFileName(idx)
@@ -95,23 +99,23 @@ export class SegmentJob {
 				return 'done'
 			}
 
-			// TODO(bug D3): one key file per task (no key rotation). TODO(bug D32): every job fetches it while missing.
-			const aesPath = path.join(dir, 'aes.key')
-			if (!myKeyIV && !fs.existsSync(aesPath)) {
-				const fetched = await this.fetchKey(parentUri, aesPath)
-				if (signal.aborted) return 'aborted'
-				if (!fetched) return 'fatal'
-			}
-			if (!myKeyIV && !fs.existsSync(aesPath)) {
-				// The key download failed: this attempt failed.
+			// Each segment's own key (a playlist can switch keys), fetched once per key URI by the download's KeyStore.
+			// Only AES-128 gets here: loadPlaylist refuses other methods and DRM before anything downloads.
+			let key: Buffer
+			try {
+				key = await this.key(parentUri)
+			} catch (error) {
 				fs.rmSync(dlPath, { force: true })
-				return 'retry'
+				if (signal.aborted) return 'aborted'
+				logger.error(error)
+				if (error instanceof KeyFormatError) return 'keyInvalid'
+				return error instanceof MissingKeyFile ? 'fatal' : 'retry'
 			}
 
 			try {
-				const { key, iv } = this.keyAndIv(aesPath)
+				const iv = this.iv()
 				logger.debug(`key:${key.toString('hex')} | iv:${iv.toString('hex')}`)
-				const decipher = crypto.createDecipheriv(`${segment.key.method}-cbc`.toLowerCase(), key, iv)
+				const decipher = crypto.createDecipheriv('aes-128-cbc', key, iv)
 				const plain = Buffer.concat([decipher.update(fs.readFileSync(dlPath)), decipher.final()])
 				const temp = `${filePath}.dec`
 				fs.writeFileSync(temp, plain)
@@ -152,10 +156,18 @@ export class SegmentJob {
 		return ''
 	}
 
-	/** Downloads or copies the key file to `aesPath`. Returns false when a local key file is missing. */
-	private async fetchKey(parentUri: string, aesPath: string): Promise<boolean> {
-		const { url, urlPrefix, headers, segment } = this.opts
+	/** The segment's key: the user's custom key, or the playlist's (from the KeyStore). */
+	private async key(parentUri: string): Promise<Buffer> {
+		const { myKeyIV, keys, signal } = this.opts
+		if (myKeyIV) return Buffer.from(myKeyIV.substring(0, 32), 'hex')
+		return keys.get(this.resolveKeyUri(parentUri), signal)
+	}
+
+	/** Absolute http(s), file:/// or data: URI of the segment's key; throws MissingKeyFile when a local key is missing. */
+	private resolveKeyUri(parentUri: string): string {
+		const { url, urlPrefix, segment } = this.opts
 		let keyUri = segment.key?.uri ?? ''
+		if (/^data:/i.test(keyUri)) return keyUri
 
 		if (/^http/.test(url) && !/^http/.test(keyUri) && !keyUri.startsWith('/')) {
 			keyUri = parentUri + keyUri
@@ -169,40 +181,32 @@ export class SegmentJob {
 				// Try the bare file name, without folders or a query string.
 				const name = keyUri.match(/([^\\/?]+)(\?|$)/i)?.[1]
 				if (name) local = path.join(fileDir, name)
-				if (!fs.existsSync(local)) return false
+				if (!fs.existsSync(local)) throw new MissingKeyFile(local)
 			}
 			keyUri = 'file:///' + local
 		} else if (isFileUrl(url) && urlPrefix && !/^http/.test(keyUri)) {
 			keyUri = joinUri(urlPrefix, keyUri)
 		}
-
-		if (/^http/.test(keyUri)) {
-			await downloadToFile(keyUri, aesPath, headers, this.opts.signal, this.opts.jar).catch((error: unknown) => {
-				if (!this.opts.signal.aborted) logger.error(error)
-			})
-		} else if (isFileUrl(keyUri)) {
-			const local = keyUri.replace('file:///', '')
-			if (!fs.existsSync(local)) return false
-			fs.copyFileSync(local, aesPath)
-		}
-		return true
+		if (isFileUrl(keyUri) && !fs.existsSync(fileUrlToPath(keyUri))) throw new MissingKeyFile(fileUrlToPath(keyUri))
+		return keyUri
 	}
 
-	private keyAndIv(aesPath: string): { key: Buffer; iv: Buffer } {
+	/**
+	 * The segment's IV: the user's (after their key), the playlist's, or else the media sequence number as a
+	 * 128-bit big-endian integer, as HLS says (the position in the playlist used to be used instead: D2).
+	 */
+	private iv(): Buffer {
 		const { sequence, myKeyIV, segment } = this.opts
-		// Without an IV, HLS uses the segment's media sequence number as a 128-bit big-endian integer. (The
-		// position in the playlist used to be used instead: wrong whenever the sequence doesn't start at 0, D2.)
-		const sequenceIv = (): Buffer => Buffer.from(sequence.toString(16).padStart(32, '0'), 'hex')
-		if (myKeyIV) {
-			const key = Buffer.from(myKeyIV.substring(0, 32), 'hex')
-			const iv = myKeyIV.length >= 64 ? Buffer.from(myKeyIV.substring(myKeyIV.length - 32), 'hex') : sequenceIv()
-			return { key, iv }
-		}
-		let key = fs.readFileSync(aesPath)
-		// A 32-byte key file holds the key as hex text.
-		if (key.length === 32) key = Buffer.from(fs.readFileSync(aesPath, 'utf8'), 'hex')
-		const iv = segment.key?.iv != null ? ivFromWords(segment.key.iv) : sequenceIv()
-		return { key, iv }
+		if (myKeyIV && myKeyIV.length >= 64) return Buffer.from(myKeyIV.substring(myKeyIV.length - 32), 'hex')
+		if (!myKeyIV && segment.key?.iv != null) return ivFromWords(segment.key.iv)
+		return Buffer.from(sequence.toString(16).padStart(32, '0'), 'hex')
+	}
+}
+
+/** A local playlist's key file isn't there: no attempt can succeed. */
+class MissingKeyFile extends Error {
+	constructor(file: string) {
+		super(`key file not found: ${file}`)
 	}
 }
 

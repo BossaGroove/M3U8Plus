@@ -20,6 +20,12 @@ export type TaskStatusKey =
 	| 'linkInvalid'
 	/** The server refused the playlist: params.status is the HTTP status. */
 	| 'linkRefused'
+	/** The key isn't an AES-128 key (wrong size): no segment can be decrypted. */
+	| 'keyInvalid'
+	/** DRM (params.system: FairPlay, Widevine, PlayReady…): can't be downloaded. */
+	| 'drmProtected'
+	/** An encryption method other than AES-128 (params.method, e.g. SAMPLE-AES). */
+	| 'encryptionUnsupported'
 	| 'mergeFailed'
 	| 'liveRecording'
 	| 'liveFailed'
@@ -153,7 +159,7 @@ export interface PlaylistVariant {
 }
 
 /** Keys under addTask in the locale files. */
-export type AddTaskMessageKey = 'vodReady' | 'vodQueued' | 'liveReady' | 'parseFailed' | 'batchAdded' | 'playlistRefused' | 'playlistUnreachable'
+export type AddTaskMessageKey = 'vodReady' | 'vodQueued' | 'liveReady' | 'parseFailed' | 'batchAdded' | 'playlistRefused' | 'playlistUnreachable' | 'drmProtected' | 'encryptionUnsupported'
 
 export interface TaskAddReply {
 	/** -1 failed, 0 started, 1 master playlist: pick one of `playlists`. */

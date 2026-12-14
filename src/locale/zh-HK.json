@@ -46,6 +46,9 @@
 			"segmentFailedAt": "失敗：第 {segment} 個片段嘗試 {attempts} 次後仍無法下載",
 			"linkInvalid": "下載失敗，請檢查連結是否有效",
 			"linkRefused": "伺服器拒絕存取（HTTP {status}）",
+			"keyInvalid": "金鑰不是有效的 AES-128 金鑰",
+			"drmProtected": "受 DRM 保護（{system}）",
+			"encryptionUnsupported": "不支援的加密方式（{method}）",
 			"mergeFailed": "合併出錯，請嘗試手動合併",
 			"liveRecording": "直播錄製中... [{count}]",
 			"liveFailed": "已結束，沒有下載任何內容",
@@ -79,6 +82,7 @@
 		"keyHelpExample": "示例：",
 		"keyHelpOr": "或者：",
 		"keyPlaceholder": "[選填] KEY 和 IV（HEX 格式）",
+		"customKeyInvalid": "請輸入 32 個十六進位字元（金鑰），或 64 個（金鑰和 IV）",
 		"afterMerge": "合併完成後",
 		"deleteSegments": "刪除 TS 片段",
 		"ok": "確定",
@@ -94,7 +98,9 @@
 		"parseFailed": "解析來源失敗！",
 		"batchAdded": "批量加入成功，正在下載...",
 		"playlistRefused": "伺服器拒絕了播放清單（HTTP {status}）",
-		"playlistUnreachable": "無法連線到伺服器（{code}）"
+		"playlistUnreachable": "無法連線到伺服器（{code}）",
+		"drmProtected": "此串流受 DRM（{system}）保護，無法下載",
+		"encryptionUnsupported": "此串流使用 {method} 加密，暫不支援"
 	},
 	"batch": {
 		"sources": "批量影片來源",

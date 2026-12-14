@@ -67,6 +67,13 @@ export async function fetchText(url: string, headers: Record<string, string>, ja
 	return { body: response.body, url: response.url }
 }
 
+/** A small binary resource (a key file), whole. */
+export async function fetchBuffer(url: string, headers: Record<string, string>, jar?: CookieJar, signal?: AbortSignal): Promise<Buffer> {
+	const response = (await got(url, { ...requestOptions(headers, jar), responseType: 'buffer', ...(signal ? { signal } : {}) })) as Response<Uint8Array>
+	// got 16 hands back a Uint8Array, whose toString() ignores the encoding: make it a real Buffer.
+	return Buffer.from(response.body)
+}
+
 /** HTTP status of a failed request (e.g. 403), or undefined when it never got a response. */
 export function errorStatus(error: unknown): number | undefined {
 	return error instanceof HTTPError ? error.response.statusCode : undefined

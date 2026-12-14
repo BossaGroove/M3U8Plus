@@ -8,7 +8,8 @@ import { logger } from '../logger'
 import { getConnectionsPerDownload, getDefaultQuality, getSegmentRetries, settings } from '../settings'
 import { formatDateTime, segmentFileName } from '../util'
 import { sendToRenderer } from '../windows'
-import { loadPlaylist, PlaylistError } from './playlist'
+import { KeyStore } from './keys'
+import { EncryptionError, loadPlaylist, PlaylistError } from './playlist'
 import { dequeue, enqueue, isQueued } from './queue'
 import { SegmentJob } from './segment'
 import { addTask, saveTasks } from './state'
@@ -248,13 +249,20 @@ async function downloadAndMerge(video: VideoTask, download: ActiveDownload): Pro
 
 	// One cookie jar per run: cookies the playlists set go back with every request of this download.
 	const jar = new CookieJar()
+	// One key store per run: each key URI is fetched once and kept in memory (no key file in the folder).
+	const keys = new KeyStore(headers, jar)
 	let loaded: Awaited<ReturnType<typeof loadPlaylist>>
 	try {
 		// A variant chosen in an earlier run (or when the task was added) is kept, so all segments match.
 		loaded = await loadPlaylist(video.masterUrl ?? video.url, headers, { quality: getDefaultQuality(), jar, ...(video.masterUrl ? { variantUrl: video.url } : {}) })
 	} catch (error) {
 		if (download.stopping) return paused()
-		video.status = error instanceof PlaylistError && error.status ? { key: 'linkRefused', params: { status: error.status } } : { key: 'linkInvalid' }
+		video.status =
+			error instanceof EncryptionError
+				? error.status
+				: error instanceof PlaylistError && error.status
+					? { key: 'linkRefused', params: { status: error.status } }
+					: { key: 'linkInvalid' }
 		sendToRenderer('task-notify-end', video)
 		saveTasks()
 		throw error
@@ -294,8 +302,19 @@ async function downloadAndMerge(video: VideoTask, download: ActiveDownload): Pro
 		sendToRenderer('task-notify-end', video)
 		saveTasks()
 	}
+	// A key that can't be an AES-128 key: no segment can be decrypted, so stop at once instead of retrying.
+	const failKey = (): void => {
+		if (!video.success) return
+		video.success = false
+		download.controller.abort()
+		queue.clear()
+		video.status = { key: 'keyInvalid' }
+		sendToRenderer('task-notify-end', video)
+		saveTasks()
+	}
 	const runJob = async (job: SegmentJob, idx: number, uri: string): Promise<void> => {
 		const result = await job.run()
+		if (result === 'keyInvalid') return failKey()
 		if (result === 'done') {
 			countDownloaded++
 			video.segment_downloaded = countDownloaded
@@ -318,7 +337,7 @@ async function downloadAndMerge(video: VideoTask, download: ActiveDownload): Pro
 		fail(idx, job.attempts, uri)
 	}
 	segments.forEach((segment, idx) => {
-		const job = new SegmentJob({ idx, sequence: (manifest.mediaSequence ?? 0) + idx, dir, url, urlPrefix, headers, myKeyIV, segment, signal, jar })
+		const job = new SegmentJob({ idx, sequence: (manifest.mediaSequence ?? 0) + idx, dir, url, urlPrefix, headers, myKeyIV, segment, signal, jar, keys })
 		void queue.add(() => runJob(job, idx, segment.uri))
 	})
 	for (;;) {
@@ -401,11 +420,9 @@ async function downloadAndMerge(video: VideoTask, download: ActiveDownload): Pro
 	}
 	video.status = { key: 'done' }
 	sendToRenderer('task-notify-end', video)
-	if (video.taskIsDelTs) {
-		fs.rmSync(path.join(dir, 'index.txt'), { force: true })
-		for (const file of fileSegments) fs.rmSync(file, { force: true })
-		// TODO(bug D7): fails when aes.key is still in the folder, and the final status is then not saved.
-		fs.rmdirSync(dir)
-	}
+	// Saved before cleaning up: the cleanup used to throw on a file left in the folder (aes.key), and the
+	// finished status was then never saved (D7). Only files the download created are removed, and the folder
+	// only if it ends up empty.
 	saveTasks()
+	if (video.taskIsDelTs) deleteTaskFiles(video)
 }

@@ -46,6 +46,9 @@
 			"segmentFailedAt": "失敗：セグメント {segment} を {attempts} 回試しましたがダウンロードできませんでした",
 			"linkInvalid": "ダウンロードに失敗しました。リンクを確認してください",
 			"linkRefused": "サーバーに拒否されました（HTTP {status}）",
+			"keyInvalid": "キーが有効な AES-128 キーではありません",
+			"drmProtected": "DRM で保護されています（{system}）",
+			"encryptionUnsupported": "対応していない暗号化（{method}）",
 			"mergeFailed": "結合に失敗しました。手動で結合してください",
 			"liveRecording": "ライブ録画中... [{count}]",
 			"liveFailed": "終了しました（何もダウンロードされませんでした）",
@@ -79,6 +82,7 @@
 		"keyHelpExample": "例：",
 		"keyHelpOr": "または：",
 		"keyPlaceholder": "[任意] KEY と IV（16 進数）",
+		"customKeyInvalid": "16 進数 32 桁（キー）、または 64 桁（キーと IV）を入力してください",
 		"afterMerge": "結合後",
 		"deleteSegments": "TS セグメントを削除",
 		"ok": "OK",
@@ -94,7 +98,9 @@
 		"parseFailed": "ソースの解析に失敗しました。",
 		"batchAdded": "一括追加しました。ダウンロード中...",
 		"playlistRefused": "サーバーがプレイリストを拒否しました（HTTP {status}）",
-		"playlistUnreachable": "サーバーに接続できません（{code}）"
+		"playlistUnreachable": "サーバーに接続できません（{code}）",
+		"drmProtected": "このストリームは DRM（{system}）で保護されているため、ダウンロードできません",
+		"encryptionUnsupported": "このストリームは {method} で暗号化されており、対応していません"
 	},
 	"batch": {
 		"sources": "ソース一覧",

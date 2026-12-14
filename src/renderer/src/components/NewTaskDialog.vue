@@ -2,6 +2,7 @@
 import { FolderOpened, Link } from '@element-plus/icons-vue'
 import { ElMessage, ElNotification } from 'element-plus'
 import { computed, ref, watch } from 'vue'
+import { isCustomKey, normalizeCustomKey } from '../../../shared/customKey'
 import { fileNameProblem, normalizeFileName } from '../../../shared/fileName'
 import type { PlaylistVariant, Problem, TaskAddReply } from '../../../shared/types'
 import { api } from '../api'
@@ -19,6 +20,8 @@ const fileName = ref('')
 /** Why the file name can't be used (shown under the field), from the rules here or the main process. */
 const nameProblem = ref<Problem | null>(null)
 const nameError = computed(() => (nameProblem.value ? describeProblem(t, nameProblem.value) : ''))
+/** Shown under Custom Key when it isn't 32 or 64 hex digits. */
+const keyInvalid = ref(false)
 const urlPrefix = ref('')
 const myKeyIV = ref('')
 const playlists = ref<PlaylistVariant[]>([])
@@ -40,6 +43,7 @@ watch(visible, (open) => {
 	if (!open) return
 	fileName.value = ''
 	nameProblem.value = null
+	keyInvalid.value = false
 	m3u8Url.value = ''
 	onUrlChange()
 })
@@ -86,7 +90,9 @@ async function submit(): Promise<void> {
 	}
 	const name = normalizeFileName(fileName.value)
 	nameProblem.value = name ? fileNameProblem(name, isWindows) : null
-	if (nameProblem.value) return
+	const customKey = normalizeCustomKey(myKeyIV.value)
+	keyInvalid.value = !isCustomKey(customKey)
+	if (nameProblem.value || keyInvalid.value) return
 	let url = m3u8Url.value.trim()
 	// The main process sends the variants with absolute URIs (relative ones resolved against the master).
 	if (playlistUri.value) url = playlistUri.value
@@ -98,7 +104,7 @@ async function submit(): Promise<void> {
 		const reply = await api.invoke('tasks:add', {
 			url,
 			headers: sharedForm.value.headers,
-			myKeyIV: myKeyIV.value,
+			myKeyIV: customKey,
 			fileName: name,
 			taskIsDelTs: sharedForm.value.taskIsDelTs,
 			url_prefix: urlPrefix.value
@@ -156,7 +162,7 @@ async function submit(): Promise<void> {
 			<el-form-item :label="t('newTask.headers')">
 				<el-input v-model="sharedForm.headers" type="textarea" :rows="4" :placeholder="t('newTask.headersPlaceholder')" />
 			</el-form-item>
-			<el-form-item :label="t('newTask.key')">
+			<el-form-item :label="t('newTask.key')" :error="keyInvalid ? t('newTask.customKeyInvalid') : ''" class="custom-key">
 				<el-tooltip effect="light" placement="top-start">
 					<template #content>
 						<p class="help-line">{{ t('newTask.keyHelp') }}</p>
@@ -165,7 +171,7 @@ async function submit(): Promise<void> {
 						<p class="help-line">{{ t('newTask.keyHelpOr') }}</p>
 						<p class="help-line mono">ABABABABABBBBBBBABABABABABBBBBBB</p>
 					</template>
-					<el-input v-model="myKeyIV" :placeholder="t('newTask.keyPlaceholder')" />
+					<el-input v-model="myKeyIV" :placeholder="t('newTask.keyPlaceholder')" @input="keyInvalid = false" />
 				</el-tooltip>
 			</el-form-item>
 			<el-form-item :label="t('newTask.afterMerge')">

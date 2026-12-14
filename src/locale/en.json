@@ -46,6 +46,9 @@
 			"segmentFailedAt": "Failed: segment {segment} could not be downloaded after {attempts} attempts",
 			"linkInvalid": "Download failed, please check the link",
 			"linkRefused": "Refused by the server (HTTP {status})",
+			"keyInvalid": "The key isn't a valid AES-128 key",
+			"drmProtected": "Protected by DRM ({system})",
+			"encryptionUnsupported": "Unsupported encryption ({method})",
 			"mergeFailed": "Merge failed, please try merging manually",
 			"liveRecording": "Recording live... [{count}]",
 			"liveFailed": "Finished, nothing was downloaded",
@@ -79,6 +82,7 @@
 		"keyHelpExample": "Example:",
 		"keyHelpOr": "or:",
 		"keyPlaceholder": "[Optional] KEY and IV (hex)",
+		"customKeyInvalid": "Enter 32 hex digits (key), or 64 (key and IV)",
 		"afterMerge": "After Merge",
 		"deleteSegments": "Delete TS segments",
 		"ok": "OK",
@@ -94,7 +98,9 @@
 		"parseFailed": "Failed to parse the source!",
 		"batchAdded": "Batch added. Downloading...",
 		"playlistRefused": "The server refused the playlist (HTTP {status})",
-		"playlistUnreachable": "Couldn't reach the server ({code})"
+		"playlistUnreachable": "Couldn't reach the server ({code})",
+		"drmProtected": "This stream is protected by DRM ({system}) and can't be downloaded",
+		"encryptionUnsupported": "This stream uses {method} encryption, which isn't supported"
 	},
 	"batch": {
 		"sources": "Sources",

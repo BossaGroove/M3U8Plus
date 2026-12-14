@@ -46,6 +46,9 @@
 			"segmentFailedAt": "Fehlgeschlagen: Segment {segment} konnte nach {attempts} Versuchen nicht geladen werden",
 			"linkInvalid": "Download fehlgeschlagen, bitte den Link prüfen",
 			"linkRefused": "Vom Server abgelehnt (HTTP {status})",
+			"keyInvalid": "Der Schlüssel ist kein gültiger AES-128-Schlüssel",
+			"drmProtected": "Durch DRM geschützt ({system})",
+			"encryptionUnsupported": "Nicht unterstützte Verschlüsselung ({method})",
 			"mergeFailed": "Zusammenfügen fehlgeschlagen, bitte manuell zusammenfügen",
 			"liveRecording": "Live-Aufnahme läuft... [{count}]",
 			"liveFailed": "Beendet, nichts heruntergeladen",
@@ -79,6 +82,7 @@
 		"keyHelpExample": "Beispiel:",
 		"keyHelpOr": "oder:",
 		"keyPlaceholder": "[Optional] KEY und IV (hex)",
+		"customKeyInvalid": "32 Hex-Ziffern (Schlüssel) oder 64 (Schlüssel und IV) eingeben",
 		"afterMerge": "Nach dem Zusammenfügen",
 		"deleteSegments": "TS-Segmente löschen",
 		"ok": "OK",
@@ -94,7 +98,9 @@
 		"parseFailed": "Die Quelle konnte nicht gelesen werden!",
 		"batchAdded": "Stapel hinzugefügt. Download läuft...",
 		"playlistRefused": "Der Server hat die Playlist abgelehnt (HTTP {status})",
-		"playlistUnreachable": "Server nicht erreichbar ({code})"
+		"playlistUnreachable": "Server nicht erreichbar ({code})",
+		"drmProtected": "Dieser Stream ist durch DRM ({system}) geschützt und kann nicht heruntergeladen werden",
+		"encryptionUnsupported": "Dieser Stream ist mit {method} verschlüsselt, was nicht unterstützt wird"
 	},
 	"batch": {
 		"sources": "Quellen",
