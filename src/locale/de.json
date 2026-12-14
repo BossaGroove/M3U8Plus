@@ -37,9 +37,9 @@
 	"task": {
 		"status": {
 			"initializing": "Wird vorbereitet...",
-			"downloading": "Wird heruntergeladen... {done}/{total}",
+			"downloading": "{percent} %",
 			"mergeStarting": "Heruntergeladen, wird zusammengefügt...",
-			"merging": "Wird zusammengefügt [{percent} %]",
+			"merging": "Wird zusammengefügt: {percent} %",
 			"done": "Fertig",
 			"doneNoFfmpeg": "Fertig (ffmpeg nicht gefunden, Segmente nicht zusammengefügt)",
 			"segmentFailed": "Fehlgeschlagen: Ein Segment konnte nach mehreren Versuchen nicht geladen werden",
@@ -50,13 +50,22 @@
 			"drmProtected": "Durch DRM geschützt ({system})",
 			"encryptionUnsupported": "Nicht unterstützte Verschlüsselung ({method})",
 			"mergeFailed": "Zusammenfügen fehlgeschlagen, bitte manuell zusammenfügen",
-			"liveRecording": "Live-Aufnahme läuft... [{count}]",
+			"liveRecording": "Aufnahme {time}",
 			"liveFailed": "Beendet, nichts heruntergeladen",
 			"liveInterrupted": "Aufnahme unterbrochen",
 			"queued": "In der Warteschlange",
 			"paused": "Pausiert",
-			"pausedAt": "Pausiert ({done}/{total})",
+			"pausedAt": "Pausiert bei {percent} %",
 			"legacyText": "{text}"
+		},
+		"progress": {
+			"separator": " · ",
+			"speedKB": "{value} KB/s",
+			"speedMB": "{value} MB/s",
+			"left": "noch {time}",
+			"seconds": "{n} s",
+			"minutes": "{n} Min.",
+			"hoursMinutes": "{h} Std. {m} Min."
 		}
 	},
 	"newTask": {

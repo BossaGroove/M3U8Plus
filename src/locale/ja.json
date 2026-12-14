@@ -37,9 +37,9 @@
 	"task": {
 		"status": {
 			"initializing": "準備中...",
-			"downloading": "ダウンロード中... {done}/{total}",
+			"downloading": "{percent}%",
 			"mergeStarting": "ダウンロード完了、結合中...",
-			"merging": "結合中 [{percent}%]",
+			"merging": "結合中 {percent}%",
 			"done": "完了",
 			"doneNoFfmpeg": "完了（ffmpeg が見つからないため結合していません）",
 			"segmentFailed": "何度か試しましたが、セグメントをダウンロードできませんでした",
@@ -50,13 +50,22 @@
 			"drmProtected": "DRM で保護されています（{system}）",
 			"encryptionUnsupported": "対応していない暗号化（{method}）",
 			"mergeFailed": "結合に失敗しました。手動で結合してください",
-			"liveRecording": "ライブ録画中... [{count}]",
+			"liveRecording": "録画中 {time}",
 			"liveFailed": "終了しました（何もダウンロードされませんでした）",
 			"liveInterrupted": "録画が中断されました",
 			"queued": "待機中",
 			"paused": "一時停止中",
-			"pausedAt": "一時停止中 ({done}/{total})",
+			"pausedAt": "一時停止中（{percent}%）",
 			"legacyText": "{text}"
+		},
+		"progress": {
+			"separator": " · ",
+			"speedKB": "{value} KB/s",
+			"speedMB": "{value} MB/s",
+			"left": "残り {time}",
+			"seconds": "{n} 秒",
+			"minutes": "{n} 分",
+			"hoursMinutes": "{h} 時間 {m} 分"
 		}
 	},
 	"newTask": {

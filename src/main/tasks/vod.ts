@@ -9,6 +9,7 @@ import { getConnectionsPerDownload, getDefaultQuality, getSegmentRetries, settin
 import { formatDateTime, segmentFileName } from '../util'
 import { sendToRenderer } from '../windows'
 import { KeyStore } from './keys'
+import { RateMeter, VideoProgress } from './progress'
 import { EncryptionError, loadPlaylist, PlaylistError } from './playlist'
 import { dequeue, enqueue, isQueued } from './queue'
 import { SegmentJob } from './segment'
@@ -27,6 +28,8 @@ interface ActiveDownload {
 	ffmpeg?: FfmpegProcess
 	/** Settles when the run has ended and the slot is free. */
 	finished: Promise<void>
+	/** Percent done by video time, once the playlist is loaded (a pause keeps it). */
+	percent?: () => number
 }
 
 const active = new Map<number, ActiveDownload>()
@@ -159,10 +162,12 @@ function segmentsOnDisk(video: VideoTask): number {
 }
 
 /** Sets "Paused" (with progress when the playlist was loaded), announces and saves it. */
-function markPaused(video: VideoTask, announce = true): void {
+function markPaused(video: VideoTask, announce = true, percent?: number): void {
 	if (video.segment_total > 0) {
 		video.segment_downloaded = segmentsOnDisk(video)
-		video.status = { key: 'pausedAt', params: { done: video.segment_downloaded, total: video.segment_total } }
+		// By video time when the run knew it; by segment count otherwise (a task found interrupted at launch).
+		const done = percent ?? Math.floor((video.segment_downloaded * 100) / video.segment_total)
+		video.status = { key: 'pausedAt', params: { done: video.segment_downloaded, total: video.segment_total, percent: done } }
 	} else {
 		video.status = { key: 'paused' }
 	}
@@ -237,7 +242,7 @@ async function downloadAndMerge(video: VideoTask, download: ActiveDownload): Pro
 	const { signal } = download.controller
 	const safeName = videoName(dir)
 	const paused = (): void => {
-		if (!download.quiet) markPaused(video)
+		if (!download.quiet) markPaused(video, true, download.percent?.())
 	}
 
 	fs.mkdirSync(dir, { recursive: true })
@@ -275,6 +280,20 @@ async function downloadAndMerge(video: VideoTask, download: ActiveDownload): Pro
 	if (loaded.masterUrl) video.masterUrl = loaded.masterUrl
 	video.url = url
 	video.segment_total = countSeg
+	// Progress by video time, speed over the last seconds, and time left from the bytes per second of video so far.
+	const progress = new VideoProgress(segments.map((segment) => segment.duration))
+	const meter = new RateMeter()
+	download.percent = () => progress.percent(countDownloaded, countSeg)
+	const report = (): void => {
+		if (!video.success || download.stopping) return
+		const speed = meter.rate()
+		const left = progress.secondsLeft(speed)
+		video.status = {
+			key: 'downloading',
+			params: { done: countDownloaded, total: countSeg, percent: progress.percent(countDownloaded, countSeg), ...(speed === undefined ? {} : { speed: Math.round(speed) }), ...(left === undefined ? {} : { left }) }
+		}
+		sendToRenderer('task-notify-update', video)
+	}
 	saveTasks()
 
 	const queue = new PQueue({ concurrency: getConnectionsPerDownload() })
@@ -318,9 +337,8 @@ async function downloadAndMerge(video: VideoTask, download: ActiveDownload): Pro
 		if (result === 'done') {
 			countDownloaded++
 			video.segment_downloaded = countDownloaded
-			if (!video.success || download.stopping) return
-			video.status = { key: 'downloading', params: { done: countDownloaded, total: countSeg } }
-			sendToRenderer('task-notify-update', video)
+			progress.segmentDone(idx, fs.statSync(path.join(dir, segmentFileName(idx))).size)
+			report()
 			return
 		}
 		if (result === 'aborted' || download.stopping || !video.success) return
@@ -337,13 +355,19 @@ async function downloadAndMerge(video: VideoTask, download: ActiveDownload): Pro
 		fail(idx, job.attempts, uri)
 	}
 	segments.forEach((segment, idx) => {
-		const job = new SegmentJob({ idx, sequence: (manifest.mediaSequence ?? 0) + idx, dir, url, urlPrefix, headers, myKeyIV, segment, signal, jar, keys })
+		const job = new SegmentJob({ idx, sequence: (manifest.mediaSequence ?? 0) + idx, dir, url, urlPrefix, headers, myKeyIV, segment, signal, jar, keys, onBytes: (bytes) => meter.add(bytes) })
 		void queue.add(() => runJob(job, idx, segment.uri))
 	})
-	for (;;) {
-		await queue.onIdle()
-		if (retryTimers.size === 0) break
-		await new Promise<void>((resolve) => (wake = resolve))
+	// Speed and time left change between segments too.
+	const ticker = setInterval(report, 1000)
+	try {
+		for (;;) {
+			await queue.onIdle()
+			if (retryTimers.size === 0) break
+			await new Promise<void>((resolve) => (wake = resolve))
+		}
+	} finally {
+		clearInterval(ticker)
 	}
 	download.segments = undefined
 

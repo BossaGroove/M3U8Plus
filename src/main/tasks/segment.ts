@@ -30,6 +30,8 @@ export interface SegmentJobOptions {
 	jar?: CookieJar
 	/** The download's keys, fetched once per key URI. */
 	keys: KeyStore
+	/** Called with each chunk's size as it arrives (download speed). */
+	onBytes?: (bytes: number) => void
 }
 
 /**
@@ -81,7 +83,7 @@ export class SegmentJob {
 					fs.copyFileSync(fileUrlToPath(uriTs), temp)
 					fs.renameSync(temp, dlPath)
 				} else {
-					await downloadToFile(uriTs, dlPath, headers, signal, this.opts.jar)
+					await downloadToFile(uriTs, dlPath, headers, signal, this.opts.jar, this.opts.onBytes)
 				}
 			} catch (error) {
 				if (signal.aborted) return 'aborted'

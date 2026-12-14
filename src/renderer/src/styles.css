@@ -166,6 +166,7 @@ html[data-platform='win32'] .app-header {
 /* A row: icon | URL over name/time/status | buttons. A grid rather than fixed
 	 positions, because label and button widths vary a lot between languages. */
 .task-list .item {
+	position: relative;
 	display: grid;
 	grid-template-columns: 64px minmax(0, 1fr) auto;
 	gap: 10px;
@@ -198,6 +199,35 @@ html[data-platform='win32'] .app-header {
 	color: var(--el-text-color-primary);
 	text-overflow: ellipsis;
 	outline: none;
+}
+
+/* Progress (downloading, merging, paused): a thin bar along the row's bottom edge, over its separator line. */
+.task-list .progress {
+	position: absolute;
+	right: 0;
+	bottom: -1px;
+	left: 0;
+	height: 3px;
+	overflow: hidden;
+	border-radius: 2px;
+	background: var(--el-border-color-lighter);
+}
+
+.task-list .progress > span {
+	display: block;
+	height: 100%;
+	border-radius: 2px;
+	background: var(--el-color-primary);
+	transition: width 0.4s ease;
+}
+
+html.dark .task-list .progress > span {
+	background: var(--brand-text);
+}
+
+.task-list .progress.paused > span,
+html.dark .task-list .progress.paused > span {
+	background: var(--el-text-color-placeholder);
 }
 
 /* "…" only while the URL is at rest. Chromium keeps painting it over an unfocused field's end even after the

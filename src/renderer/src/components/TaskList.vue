@@ -7,6 +7,7 @@ import { api } from '../api'
 import { useConfig } from '../composables/useConfig'
 import { useTasks } from '../composables/useTasks'
 import { useT } from '../i18n'
+import { progressBar, statusText as statusOf } from '../progress'
 import DeleteTaskDialog from './DeleteTaskDialog.vue'
 import NewTaskDialog from './NewTaskDialog.vue'
 
@@ -33,7 +34,7 @@ function openNewTask(): void {
 	if (requireSaveDir()) dialogVisible.value = true
 }
 
-const statusText = (task: VideoTask): string => t(`task.status.${task.status.key}`, task.status.params ?? {})
+const statusText = (task: VideoTask): string => statusOf(t, task)
 /** Back to the start of the URL (where the "…" makes sense) once it's no longer hovered or being edited. */
 function rewind(event: Event): void {
 	const input = event.target as HTMLInputElement
@@ -53,6 +54,17 @@ const play = (task: VideoTask): Promise<void> => api.invoke('player:open', task.
 		</div>
 		<ul class="task-list">
 			<li v-for="task in tasks" :key="`${task.id}-${task.time}`" class="item">
+				<div
+					v-if="progressBar(task)"
+					class="progress"
+					:class="{ paused: progressBar(task)!.paused }"
+					role="progressbar"
+					:aria-valuenow="progressBar(task)!.percent"
+					aria-valuemin="0"
+					aria-valuemax="100"
+				>
+					<span :style="{ width: `${progressBar(task)!.percent}%` }"></span>
+				</div>
 				<div class="m3u8-icon"></div>
 				<div class="info">
 					<input class="link" type="text" :value="task.url" readonly @mouseleave="rewind" @blur="rewind" />

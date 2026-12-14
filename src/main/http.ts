@@ -90,10 +90,25 @@ export function errorCode(error: unknown): string | undefined {
  * matters for aes.key, which several segment jobs may fetch and read at the same time.
  * On failure nothing is left behind and the error is rethrown.
  */
-export async function downloadToFile(url: string, dest: string, headers: Record<string, string>, signal?: AbortSignal, jar?: CookieJar): Promise<void> {
+export async function downloadToFile(
+	url: string,
+	dest: string,
+	headers: Record<string, string>,
+	signal?: AbortSignal,
+	jar?: CookieJar,
+	/** Called with each chunk's size as it arrives (download speed). */
+	onBytes?: (bytes: number) => void
+): Promise<void> {
 	const temp = `${dest}.${process.pid}.${Math.random().toString(36).slice(2)}.part`
 	try {
 		const stream = got.stream(url, { ...requestOptions(headers, jar), ...(signal ? { signal } : {}) })
+		if (onBytes) {
+			let seen = 0
+			stream.on('downloadProgress', ({ transferred }: { transferred: number }) => {
+				if (transferred > seen) onBytes(transferred - seen)
+				seen = transferred
+			})
+		}
 		// got already rejects a body shorter than Content-Length or a dropped connection;
 		// the size check below is a second guard, so a partial file is never renamed into place.
 		let expected: number | undefined

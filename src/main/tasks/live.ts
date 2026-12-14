@@ -9,6 +9,7 @@ import { logger } from '../logger'
 import { errorMessage, formatDateTime, originOf, parentUriOf, segmentFileName, sleep } from '../util'
 import { sendToRenderer } from '../windows'
 import { addTask, running, saveTasks } from './state'
+import { RateMeter } from './progress'
 import { taskDir, videoName } from './taskDir'
 
 /**
@@ -25,6 +26,9 @@ export async function startDownloadLive(input: DownloadInput, jar?: CookieJar): 
 	fs.mkdirSync(dir, { recursive: true })
 
 	let countDownloaded = 0
+	// Shown while recording: the recorded time and the speed over the last 10 s.
+	let recordedSeconds = 0
+	const meter = new RateMeter(10000)
 	const video: VideoTask = {
 		id,
 		url,
@@ -89,7 +93,7 @@ export async function startDownloadLive(input: DownloadInput, jar?: CookieJar): 
 
 				for (let attempt = 0; attempt < 3; attempt++) {
 					if (!running.get(id)) break
-					await downloadToFile(uriTs, dlPath, headers, undefined, jar).catch((error: unknown) => {
+					await downloadToFile(uriTs, dlPath, headers, undefined, jar, (bytes) => meter.add(bytes)).catch((error: unknown) => {
 						logger.error(error)
 						fs.rmSync(dlPath, { force: true })
 					})
@@ -132,8 +136,10 @@ export async function startDownloadLive(input: DownloadInput, jar?: CookieJar): 
 						fs.unlinkSync(filePath)
 					}
 					countDownloaded++
+					recordedSeconds += Number.isFinite(segment.duration) ? segment.duration : 0
 					video.segment_downloaded = countDownloaded
-					video.status = { key: 'liveRecording', params: { count: countDownloaded } }
+					const speed = meter.rate()
+					video.status = { key: 'liveRecording', params: { count: countDownloaded, seconds: Math.round(recordedSeconds), ...(speed === undefined ? {} : { speed: Math.round(speed) }) } }
 					sendToRenderer('task-notify-update', video)
 					break
 				}

@@ -37,9 +37,9 @@
 	"task": {
 		"status": {
 			"initializing": "Initializing...",
-			"downloading": "Downloading... {done}/{total}",
+			"downloading": "{percent}%",
 			"mergeStarting": "Downloaded, merging...",
-			"merging": "Merging [{percent}%]",
+			"merging": "Merging {percent}%",
 			"done": "Done",
 			"doneNoFfmpeg": "Done (ffmpeg not found, segments not merged)",
 			"segmentFailed": "Failed: a segment could not be downloaded after several attempts",
@@ -50,13 +50,22 @@
 			"drmProtected": "Protected by DRM ({system})",
 			"encryptionUnsupported": "Unsupported encryption ({method})",
 			"mergeFailed": "Merge failed, please try merging manually",
-			"liveRecording": "Recording live... [{count}]",
+			"liveRecording": "Recording {time}",
 			"liveFailed": "Finished, nothing was downloaded",
 			"liveInterrupted": "Recording interrupted",
 			"queued": "Queued",
 			"paused": "Paused",
-			"pausedAt": "Paused ({done}/{total})",
+			"pausedAt": "Paused at {percent}%",
 			"legacyText": "{text}"
+		},
+		"progress": {
+			"separator": " · ",
+			"speedKB": "{value} KB/s",
+			"speedMB": "{value} MB/s",
+			"left": "{time} left",
+			"seconds": "{n} s",
+			"minutes": "{n} min",
+			"hoursMinutes": "{h} h {m} min"
 		}
 	},
 	"newTask": {

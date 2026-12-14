@@ -37,9 +37,9 @@
 	"task": {
 		"status": {
 			"initializing": "初始化...",
-			"downloading": "下载中...{done}/{total}",
+			"downloading": "{percent}%",
 			"mergeStarting": "已完成，合并中...",
-			"merging": "合并中[{percent}%]",
+			"merging": "合并中 {percent}%",
 			"done": "已完成",
 			"doneNoFfmpeg": "已完成，未发现本地FFMPEG，不进行合成。",
 			"segmentFailed": "多次尝试，下载片段失败",
@@ -50,13 +50,22 @@
 			"drmProtected": "受 DRM 保护（{system}）",
 			"encryptionUnsupported": "不支持的加密方式（{method}）",
 			"mergeFailed": "合并出错，请尝试手动合并",
-			"liveRecording": "直播中... [{count}]",
+			"liveRecording": "录制中 {time}",
 			"liveFailed": "已完成，下载失败",
 			"liveInterrupted": "录制已中断",
 			"queued": "排队中",
 			"paused": "已暂停",
-			"pausedAt": "已暂停 ({done}/{total})",
+			"pausedAt": "已暂停于 {percent}%",
 			"legacyText": "{text}"
+		},
+		"progress": {
+			"separator": " · ",
+			"speedKB": "{value} KB/s",
+			"speedMB": "{value} MB/s",
+			"left": "剩余 {time}",
+			"seconds": "{n} 秒",
+			"minutes": "{n} 分钟",
+			"hoursMinutes": "{h} 小时 {m} 分钟"
 		}
 	},
 	"newTask": {
