@@ -27,7 +27,7 @@ body,
 	height: 100%;
 }
 
-/* ---- Title bar (frameless window: this is the drag handle) ---- */
+/* ---- Title bar (the window's drag handle; the native window controls sit in it) ---- */
 .app-header {
 	flex: none;
 	height: 44px;
@@ -46,28 +46,13 @@ body,
 	color: var(--header-text);
 }
 
-.system-tool {
-	display: flex;
-	height: 100%;
-	-webkit-app-region: no-drag;
+/* Room for the native window controls: macOS traffic lights (left), Windows caption buttons (right). */
+html[data-platform='darwin'] .app-header .title {
+	margin-left: 84px;
 }
 
-.system-tool .tool-button,
-.system-tool .tool-button + .tool-button {
-	width: 44px;
-	height: 100%;
-	margin: 0;
-	border: 0;
-	border-radius: 0;
-	background: transparent;
-	color: var(--header-text);
-	font-size: 18px;
-}
-
-.system-tool .tool-button:hover,
-.system-tool .tool-button:focus-visible {
-	background: #d71526;
-	color: #fff;
+html[data-platform='win32'] .app-header {
+	padding-right: 140px;
 }
 
 /* ---- Tabs ---- */

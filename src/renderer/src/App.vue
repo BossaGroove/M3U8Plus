@@ -1,7 +1,5 @@
 <script setup lang="ts">
-import { Close } from '@element-plus/icons-vue'
 import { onMounted } from 'vue'
-import { api } from './api'
 import BatchTab from './components/BatchTab.vue'
 import MergeTab from './components/MergeTab.vue'
 import SettingsTab from './components/SettingsTab.vue'
@@ -18,21 +16,14 @@ onMounted(() => {
 	void loadConfig()
 	void loadTasks()
 })
-
-/** The close button hides the window; the app keeps running (on macOS the Dock icon brings it back). */
-function hideWindow(): void {
-	void api.invoke('window:hide')
-}
 </script>
 
 <template>
 	<el-config-provider :locale="elementLocale">
 		<div class="app">
+			<!-- The native window controls sit in this bar (see platform.ts). -->
 			<header class="app-header">
 				<div class="title">M3U8 Plus v{{ version }}</div>
-				<div class="system-tool">
-					<el-button class="tool-button hide-button" :icon="Close" :title="t('header.hide')" @click="hideWindow" />
-				</div>
 			</header>
 			<el-tabs v-model="activeTab" type="border-card" class="main-tabs">
 				<el-tab-pane :label="t('tabs.download')" name="download"><TaskList /></el-tab-pane>

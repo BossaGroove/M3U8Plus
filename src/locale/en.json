@@ -5,9 +5,6 @@
 	"common": {
 		"notice": "Notice"
 	},
-	"header": {
-		"hide": "Hide window"
-	},
 	"tabs": {
 		"download": "Downloads",
 		"batch": "Batch Download",
@@ -147,8 +144,7 @@
 	},
 	"player": {
 		"title": "Player",
-		"playing": "[ {title} ] Playing...",
-		"close": "Close"
+		"playing": "[ {title} ] Playing..."
 	},
 	"native": {
 		"dialog": {

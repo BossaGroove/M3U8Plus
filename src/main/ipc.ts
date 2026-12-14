@@ -18,7 +18,7 @@ import { clearQueue, pumpQueue } from './tasks/queue'
 import { clearTasks, getTasks, removeTask, running } from './tasks/state'
 import { applyConnectionsPerDownload, cancelAllDownloads, cancelDownload, deleteTaskFiles, pauseDownload, queueDownload, resumeDownload } from './tasks/vod'
 import { formatTime } from './util'
-import { createPlayerWindow, getMainWindow, hideMainWindow } from './windows'
+import { createPlayerWindow, getMainWindow } from './windows'
 
 type Handler<C extends InvokeChannel> = (
 	event: IpcMainInvokeEvent,
@@ -110,8 +110,6 @@ function currentConfig(): ConfigDirReply {
  */
 export function registerIpcHandlers(onLanguageChange: (language: LanguageSetting) => Locale): void {
 	handle('app:get-version', () => app.getVersion())
-
-	handle('window:hide', () => hideMainWindow())
 
 	handle('tasks:list', () => getTasks())
 

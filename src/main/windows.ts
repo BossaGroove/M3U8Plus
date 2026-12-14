@@ -1,5 +1,5 @@
 import path from 'node:path'
-import { app, BrowserWindow, shell, type WebContents } from 'electron'
+import { app, BrowserWindow, shell, type BrowserWindowConstructorOptions, type WebContents } from 'electron'
 import type { EventChannel, EventChannels } from '../shared/ipc'
 import { currentLocale } from './i18n'
 import { logger } from './logger'
@@ -23,9 +23,30 @@ const secureWebPreferences = {
 }
 
 /** Loads one of the renderer pages (index.html, player.html) from Vite in dev or from out/renderer. */
+/** Brand colour of the app's title bars (also the background of the Windows caption buttons). */
+const TITLE_BAR_COLOR = '#009afb'
+
+/**
+ * Native window controls inside the app's own title bar (of `height` px): the
+ * macOS traffic lights (close, minimize, zoom) centred in it on the left; on
+ * other systems the caption buttons as an overlay on the right. The page leaves
+ * room for them (it gets `platform` in its query).
+ */
+function windowControls(height: number): BrowserWindowConstructorOptions {
+	if (process.platform === 'darwin') return { titleBarStyle: 'hidden', trafficLightPosition: { x: 16, y: Math.round((height - 14) / 2) } }
+	return { titleBarStyle: 'hidden', titleBarOverlay: { color: TITLE_BAR_COLOR, symbolColor: '#ffffff', height } }
+}
+
+/** Set once the app is quitting, so closing the main window really closes it. */
+let quitting = false
+app.on('before-quit', () => {
+	quitting = true
+})
+
 function loadPage(window: BrowserWindow, page: string, extraQuery?: Record<string, string>): void {
-	// The page reads `lang` at startup, so it renders in the right language from the first paint.
-	const query = { lang: currentLocale(), ...extraQuery }
+	// The page reads `lang` at startup, so it renders in the right language from the first paint;
+	// `platform` tells it which side the native window controls are on.
+	const query = { lang: currentLocale(), platform: process.platform, ...extraQuery }
 	if (devServerUrl) {
 		const url = new URL(page, devServerUrl.endsWith('/') ? devServerUrl : devServerUrl + '/')
 		for (const [key, value] of Object.entries(query)) url.searchParams.set(key, value)
@@ -71,9 +92,7 @@ export function createMainWindow(): void {
 		height: 600,
 		minWidth: 900,
 		minHeight: 480,
-		frame: false,
-		resizable: true,
-		hasShadow: false,
+		...windowControls(44),
 		icon: appFile('resource', 'icon', 'logo.png'),
 		webPreferences: secureWebPreferences
 	})
@@ -81,6 +100,19 @@ export function createMainWindow(): void {
 	lockNavigation(mainWindow.webContents)
 	loadPage(mainWindow, 'index.html')
 
+	// macOS: the red button (or Cmd+W) hides the window instead; the app keeps running
+	// (downloads continue) and clicking the Dock icon brings it back. Cmd+Q quits.
+	mainWindow.on('close', (event) => {
+		if (process.platform !== 'darwin' || quitting || !mainWindow) return
+		event.preventDefault()
+		const window = mainWindow
+		if (window.isFullScreen()) {
+			window.once('leave-full-screen', () => window.hide())
+			window.setFullScreen(false)
+		} else {
+			window.hide()
+		}
+	})
 	mainWindow.on('closed', () => {
 		mainWindow = null
 	})
@@ -90,22 +122,11 @@ export function showMainWindow(): void {
 	mainWindow?.show()
 }
 
-/**
- * The window's own close button: the app keeps running (downloads continue).
- * On macOS the window is hidden and clicking the Dock icon brings it back; there
- * is no Dock elsewhere, so it is minimized to the taskbar instead.
- */
-export function hideMainWindow(): void {
-	if (!mainWindow) return
-	if (process.platform === 'darwin') mainWindow.hide()
-	else mainWindow.minimize()
-}
-
 /** Brings the existing window forward when a second copy of the app is launched. */
 export function focusMainWindow(): void {
-	// TODO(bug D24): quits the running app if its window was closed (e.g. Cmd+W) instead of re-creating it.
+	// No window (it was closed): open a new one (this used to quit the running app: D24).
 	if (!mainWindow) {
-		app.quit()
+		createMainWindow()
 		return
 	}
 	if (mainWindow.isMinimized()) mainWindow.restore()
@@ -121,9 +142,7 @@ export function createPlayerWindow(videoPath: string): void {
 		playerWindow = new BrowserWindow({
 			width: 1024,
 			height: 600,
-			frame: false,
-			resizable: true,
-			hasShadow: false,
+			...windowControls(36),
 			backgroundColor: '#000000',
 			icon: appFile('resource', 'icon', 'logo.png'),
 			parent: mainWindow ?? undefined,

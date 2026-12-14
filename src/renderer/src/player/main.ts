@@ -1,5 +1,6 @@
 import { createApp } from 'vue'
 import '../fonts.css'
+import '../platform'
 import { i18n } from '../i18n'
 import PlayerApp from './PlayerApp.vue'
 

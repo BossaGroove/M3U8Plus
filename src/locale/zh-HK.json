@@ -5,9 +5,6 @@
 	"common": {
 		"notice": "提示"
 	},
-	"header": {
-		"hide": "隱藏視窗"
-	},
 	"tabs": {
 		"download": "M3U8 影片下載",
 		"batch": "M3U8 批量下載",
@@ -147,8 +144,7 @@
 	},
 	"player": {
 		"title": "播放器",
-		"playing": "[ {title} ] 播放中...",
-		"close": "關閉"
+		"playing": "[ {title} ] 播放中..."
 	},
 	"native": {
 		"dialog": {

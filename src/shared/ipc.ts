@@ -16,7 +16,6 @@ import type {
  */
 export interface InvokeChannels {
 	'app:get-version': [[], string]
-	'window:hide': [[], void]
 	'tasks:list': [[], VideoTask[]]
 	'tasks:add': [[request: TaskAddRequest], TaskAddReply]
 	'tasks:add-batch': [[request: TaskAddMultiRequest], TaskAddReply]
@@ -76,7 +75,6 @@ export type EventChannel = keyof EventChannels
 /** Runtime allowlists, checked by the preload script. */
 export const INVOKE_CHANNELS: readonly InvokeChannel[] = [
 	'app:get-version',
-	'window:hide',
 	'tasks:list',
 	'tasks:add',
 	'tasks:add-batch',

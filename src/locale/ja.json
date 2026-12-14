@@ -5,9 +5,6 @@
 	"common": {
 		"notice": "お知らせ"
 	},
-	"header": {
-		"hide": "ウィンドウを隠す"
-	},
 	"tabs": {
 		"download": "M3U8 ダウンロード",
 		"batch": "一括ダウンロード",
@@ -147,8 +144,7 @@
 	},
 	"player": {
 		"title": "プレーヤー",
-		"playing": "[ {title} ] 再生中...",
-		"close": "閉じる"
+		"playing": "[ {title} ] 再生中..."
 	},
 	"native": {
 		"dialog": {

@@ -11,17 +11,12 @@ const title = params.get('title') ?? ''
 watchEffect(() => {
 	document.title = title || t('player.title')
 })
-
-function closeWindow(): void {
-	window.close()
-}
 </script>
 
 <template>
 	<div class="player">
 		<header class="player-header">
 			<span class="title">{{ t('player.playing', { title }) }}</span>
-			<button class="close" :title="t('player.close')" @click="closeWindow">✕</button>
 		</header>
 		<video class="video" :src="src" controls autoplay></video>
 	</div>
@@ -63,21 +58,13 @@ body,
 	text-overflow: ellipsis;
 }
 
-.player-header .close {
-	width: 44px;
-	height: 100%;
-	border: 0;
-	background: transparent;
-	color: inherit;
-	font-size: 16px;
-	cursor: pointer;
-	-webkit-app-region: no-drag;
+/* Room for the native window controls: macOS traffic lights (left), Windows caption buttons (right). */
+html[data-platform='darwin'] .player-header {
+	padding-left: 84px;
 }
 
-.player-header .close:hover,
-.player-header .close:focus-visible {
-	background: #d71526;
-	color: #fff;
+html[data-platform='win32'] .player-header {
+	padding-right: 140px;
 }
 
 .video {
