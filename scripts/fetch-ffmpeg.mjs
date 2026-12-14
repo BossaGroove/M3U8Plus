@@ -9,8 +9,8 @@
 //   ffmpeg.README    how it was built and where its source is
 //
 // Usage: node scripts/fetch-ffmpeg.mjs [target ...]
-//   targets: darwin-arm64 darwin-x64 win32-x64
-//   default: both Mac targets on macOS (needed to package both DMGs),
+//   targets: darwin-arm64 win32-x64
+//   default: darwin-arm64 on macOS (Apple Silicon only: there's no Intel build),
 //            otherwise the current platform/arch.
 
 import { createHash } from 'node:crypto'
@@ -28,12 +28,6 @@ const TARGETS = {
 		binary: 'a90e3db6a3fd35f6074b013f948b1aa45b31c6375489d39e572bea3f18336584',
 		license: 'cb48bf09a11f5fb576cddb0431c8f5ed0a60157a9ec942adffc13907cbe083f2',
 		readme: '05ba4b92c96605434b1aaae3eedf5a2c280c9607bf78ffca9a5b536d9af2dc6a'
-	},
-	'darwin-x64': {
-		gz: '929b375c1182d956c51f7ac25e0b2b0411fb01f6f407aa15c9758efeb4242106',
-		binary: 'ebdddc936f61e14049a2d4b549a412b8a40deeff6540e58a9f2a2da9e6b18894',
-		license: '2e1d16c72fd74e12063776371da757322f8b77589386532f4fd8634bde7de1af',
-		readme: 'e88a0325f8e5b75210355e37341824f074d3cd82def2125be54c914b62848a36'
 	},
 	'win32-x64': {
 		gz: '8883a3dffbd0a16cf4ef95206ea05283f78908dbfb118f73c83f4951dcc06d77',
@@ -89,7 +83,7 @@ async function fetchTarget(target) {
 }
 
 function defaultTargets() {
-	if (process.platform === 'darwin') return ['darwin-arm64', 'darwin-x64']
+	if (process.platform === 'darwin') return ['darwin-arm64']
 	return [`${process.platform}-${process.arch}`]
 }
 

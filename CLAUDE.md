@@ -37,7 +37,7 @@ yarn              # install; postinstall fetches ffmpeg
 yarn dev          # dev build with hot reload for the UI
 yarn typecheck    # tsc (main/preload/shared) + vue-tsc (renderer)
 yarn build        # typecheck + electron-vite build -> out/
-yarn pack-mac     # arm64 + x64 DMGs in dist/ (never publishes)
+yarn pack-mac     # the arm64 DMG in dist/ (never publishes)
 yarn icons        # regenerate icon files from resource/icon/AppIcon.icon (Xcode 26+)
 ```
 
@@ -47,7 +47,8 @@ remove`, `yarn dev` fetches it again (or run
 
 ## Conventions
 
-- Electron 45, macOS 13+. electron-vite: ESM main process, CommonJS preload
+- Electron 45, macOS 13+, Apple Silicon only (no x64 build: Rosetta is being
+  retired). electron-vite: ESM main process, CommonJS preload
   (required for sandboxed preloads), Vue 3 + Element Plus renderer. Strict
   TypeScript with `verbatimModuleSyntax` (use `import type`).
 - **No hard-coded user-facing text.** Every string the user sees (UI,

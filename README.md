@@ -43,16 +43,12 @@ into one MP4 with the bundled FFmpeg.
 
 ## Install
 
-Download the DMG for your Mac from
+Download `M3U8 Plus-mac_arm64-x.y.z.dmg` from
 [Releases](https://github.com/BossaGroove/M3U8Plus/releases/latest), open it,
-and drag **M3U8 Plus** into Applications:
+and drag **M3U8 Plus** into Applications.
 
-| File | For |
-| :-- | :-- |
-| `M3U8 Plus-mac_arm64-x.y.z.dmg` | Apple Silicon (M-series chips) |
-| `M3U8 Plus-mac_x64-x.y.z.dmg` | Intel |
-
-Requires **macOS 13 (Ventura) or later**. FFmpeg comes with the app.
+Requires a Mac with **Apple Silicon** (M-series chip) and **macOS 13
+(Ventura) or later**. FFmpeg comes with the app.
 
 The app isn't signed and notarized by Apple yet, so macOS refuses to open it
 at first (it may even call the app "damaged"). Once it's in Applications, run
@@ -162,8 +158,8 @@ every line first — links, file names the Mac can't store, names already used
 - **No subtitles.** Subtitle tracks aren't downloaded.
 - **No automatic updates.** The app never checks for new versions; see
   [Releases](https://github.com/BossaGroove/M3U8Plus/releases).
-- **macOS first.** Windows builds can be made but aren't maintained or tested;
-  there's no Linux build.
+- **Apple Silicon Macs.** There's no Intel build. Windows builds can be made
+  but aren't maintained or tested; there's no Linux build.
 
 ## Privacy
 
@@ -182,7 +178,7 @@ cd M3U8Plus
 yarn            # dependencies, plus the FFmpeg binaries (SHA-256 checked)
 yarn dev        # run with live reload of the UI
 yarn typecheck  # TypeScript (main, preload, shared) and vue-tsc (UI)
-yarn pack-mac   # the two DMGs in dist/ (Apple Silicon and Intel)
+yarn pack-mac   # the DMG in dist/ (Apple Silicon)
 ```
 
 `yarn` downloads the static FFmpeg builds published by
