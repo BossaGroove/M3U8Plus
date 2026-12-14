@@ -1,157 +1,206 @@
-# M3U8 Plus [Download](#download)
+# M3U8 Plus
 
-M3U8 Plus is a desktop app (built with Electron) for downloading and playing
-HLS video streams.
+A macOS app that downloads HLS (M3U8) video — on-demand videos and live
+streams — and saves it as MP4, without re-encoding.
 
-| Feature | Supported |
-| :-- | --: |
-| HLS video on demand | ✓ |
-| HLS live streams (record while live) | ✓ |
-| Custom HTTP headers | ✓ |
-| AES-128 encrypted streams (standard HLS encryption) | ✓ |
-| Custom decryption KEY and IV | ✓ |
-| Local M3U8 files | ✓ |
-| Batch downloads: a list or a CSV file, with a file name per video | ✓ |
-| Default quality for multi-quality (master) playlists | ✓ |
-| Download queue (choose how many downloads run at once) | ✓ |
-| Adjustable connections per download (segments fetched in parallel) | ✓ |
-| Pause and resume downloads, also after quitting the app | ✓ |
-| Stalled segments retried automatically (adjustable timeout and retries) | ✓ |
-| Light and dark themes | ✓ |
-| Merge TS segments into MP4 | ✓ |
-| HTTP proxy | ✓ |
+Paste a stream's link, pick a file name, and M3U8 Plus does the rest: it picks
+the quality, fetches the segments in parallel, decrypts them, and joins them
+into one MP4 with the bundled FFmpeg.
 
-Available in English, 繁體中文, 简体中文, 日本語 and Deutsch. It follows the system
-language by default; change it in Settings. The interface uses Google's Noto Sans
-in every language (bundled with the app), with the matching Japanese, Simplified
-Chinese or Hong Kong Chinese variant for CJK text.
+- **Handles what real streams use**: AES-128 encryption, multi-quality master
+  playlists, fMP4 / CMAF segments, byte-range playlists, and audio in a
+  separate track
+- **Never starts over**: pause, quit, resume; a failed segment is retried; an
+  expired link can be swapped for a new one and the segments already
+  downloaded are kept
+- **Private**: no analytics, no telemetry, no update checks; the app only
+  talks to the streams you give it
 
-# How it works
+![The download list: finished, stopped, downloading and live downloads, with the selected one's details below](docs/images/downloads.png)
 
----
+<table>
+  <tr>
+    <td width="50%">
+      <img src="docs/images/new-download.png" alt="New Download dialog"><br>
+      <sub><b>New Download</b> — paste a link with ⌘V, name the file, press Enter</sub>
+    </td>
+    <td width="50%">
+      <img src="docs/images/batch.png" alt="Batch Download tab"><br>
+      <sub><b>Batch downloads</b> — a list or a CSV file, a file name per video</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <img src="docs/images/settings.png" alt="Settings"><br>
+      <sub><b>Settings</b> — quality, queue, connections, timeouts, proxy</sub>
+    </td>
+    <td width="50%">
+      <img src="docs/images/dark.png" alt="The download list in the dark theme, a finished download selected"><br>
+      <sub><b>Dark theme</b> — and five languages: English, 繁體中文, 简体中文, 日本語, Deutsch</sub>
+    </td>
+  </tr>
+</table>
 
-<div align="center">
-	<br>
-	<img width="1024" src="resource/flowchart.png" alt="M3U8 Plus">
-	<br>
-</div>
+## Install
 
----
-
-# Finding a stream's M3U8 address
-
-Open the video page in Chrome and press F12 to open DevTools. Switch to the
-Network tab, type "m3u8" into the filter box, then press F5 to reload the page.
-If the video is an HLS stream, its playlist shows up in the list: right-click it
-and choose Copy → Copy link address. Paste that address into M3U8 Plus to
-download the video and save it as an MP4 without re-encoding.
-
-# Download
-
-[Releases on GitHub](https://github.com/BossaGroove/M3U8Plus/releases)
-
-# Building from source
-
-### Requirements
-
-Node.js 22.12 or later ([download](https://nodejs.org/)) and Yarn 1:
-
-```
-npm install -g yarn
-```
-
-### Get the code
-
-```
-git clone https://github.com/BossaGroove/M3U8Plus.git
-cd M3U8Plus
-```
-
-### Install dependencies
-
-```
-yarn
-```
-
-This also downloads the FFmpeg binaries the app uses (static builds published by
-[ffmpeg-static](https://github.com/eugeneware/ffmpeg-static), each checked
-against its SHA-256) into `vendor/ffmpeg/<platform>-<arch>/`. On macOS both the
-Apple Silicon and Intel builds are fetched, for packaging. To fetch them again:
-
-```
-yarn fetch-ffmpeg
-```
-
-### Run in development
-
-```
-yarn dev
-```
-
-Electron is downloaded the first time this runs.
-
-### Type-check and build
-
-```
-yarn typecheck
-yarn build
-```
-
-### Project layout
-
-| Path | Contents |
-| :-- | :-- |
-| `src/main/` | Main process: windows, IPC, downloading, decryption, FFmpeg merging, local video playback |
-| `src/preload/` | Preload script: exposes `window.api` to the sandboxed UI |
-| `src/renderer/` | UI: Vue 3 + Element Plus (main window `index.html`, player `player.html`) |
-| `src/shared/` | Types and the IPC contract shared by the main process and the UI |
-| `src/locale/` | Translations: `en.json` (base language), `zh-HK.json`, `zh-CN.json`, `ja.json`, `de.json` |
-| `src/renderer/src/fonts.css` | App font: bundled Noto Sans, CJK variant chosen by the UI language |
-| `resource/icon/` | App icon: `AppIcon.icon` (Icon Composer source, compiled for macOS) and the files generated from it |
-| `scripts/fetch-ffmpeg.mjs` | Downloads and verifies FFmpeg per platform |
-| `scripts/build-icons.mjs` | Regenerates the icon files from `resource/icon/AppIcon.icon` (`yarn icons`, needs Xcode 26+) |
-| `scripts/dev-bundle.mjs` | Gives the development Electron bundle the app's name and icon (run by `yarn dev`) |
-| `scripts/check-locales.mjs` | Checks that every locale has the same messages and placeholders (part of `yarn typecheck`) |
-| `electron.vite.config.ts` | electron-vite build configuration |
-
-### Translations
-
-All user-facing text lives in `src/locale/`. English (`en.json`) is the base
-language and the fallback for anything missing. To change or add text, edit
-`en.json` first, then the other files with the same keys; `yarn typecheck`
-reports missing keys and mismatched `{placeholders}`. Messages use vue-i18n
-syntax: `|` separates plural forms, so don't use `|` or `@` as plain text.
-
-### Packaging (macOS)
-
-```
-yarn pack-mac
-```
-
-This creates two installers in `dist/`, each with the FFmpeg for its
-architecture:
+Download the DMG for your Mac from
+[Releases](https://github.com/BossaGroove/M3U8Plus/releases/latest), open it,
+and drag **M3U8 Plus** into Applications:
 
 | File | For |
 | :-- | :-- |
-| `M3U8 Plus-mac_arm64-<version>.dmg` | Apple Silicon (M-series chips) |
-| `M3U8 Plus-mac_x64-<version>.dmg` | Intel |
+| `M3U8 Plus-mac_arm64-x.y.z.dmg` | Apple Silicon (M-series chips) |
+| `M3U8 Plus-mac_x64-x.y.z.dmg` | Intel |
 
-The installers aren't signed or notarized yet, so macOS Gatekeeper blocks them
-when downloaded from the internet.
+Requires **macOS 13 (Ventura) or later**. FFmpeg comes with the app.
 
-To publish to GitHub Releases (needs `GH_TOKEN`):
+The app isn't signed and notarized by Apple yet, so macOS refuses to open it
+at first (it may even call the app "damaged"). Once it's in Applications, run
+this in Terminal, then open it as usual:
 
+```bash
+xattr -cr "/Applications/M3U8 Plus.app"
 ```
-yarn release-mac
+
+## Features
+
+- **On-demand videos**: segments are fetched in parallel (Connections per
+  Download, 10 by default) and joined into an MP4 without re-encoding. A queue
+  runs as many downloads at once as you choose; the rest wait their turn.
+- **Live streams**: recorded straight into an MP4 while they air, until you
+  stop them or the stream ends.
+- **Quality**: for a playlist with several qualities, Settings → Default
+  Quality picks one (Always highest, 2160p, 1080p, 720p or 480p). A quality
+  that isn't there falls to the next better one, never a worse one.
+- **Stream formats**: MPEG-TS and fMP4 / CMAF segments, playlists whose
+  segments are byte ranges of one file, and audio in a separate playlist (the
+  default track is downloaded and joined in).
+- **Encryption**: AES-128 with the playlist's keys (several keys in one stream
+  included), or your own key and IV. DRM-protected streams (Widevine,
+  FairPlay, PlayReady) and SAMPLE-AES are refused with a message saying so.
+- **Requests like a browser**: a Chrome user agent, the cookies a site sets
+  kept for the whole download, your own headers (Origin and Referer filled in
+  from the link unless you set them), an HTTP proxy. HTTPS certificates are
+  checked; Settings → Allow Invalid Certificates lets a broken host through.
+- **Reliable**: a segment that stalls is abandoned after Segment Timeout (30 s)
+  and retried (Retries per Segment, 10); a half-downloaded segment is never
+  used. A server that says "too many requests" (HTTP 429) slows the download
+  down instead of failing it: it waits as long as the server asks and uses
+  fewer connections.
+- **Stop, start, retry**: a stopped download goes on from the segments it
+  already has, also after quitting the app (downloads cut off by quitting come
+  back stopped; queued ones stay queued). **Edit** a stopped download to give
+  it a new link when the old one expired: the segments it has are kept, and a
+  link to a different video is refused.
+- **The download list**: progress, status, speed and time left in columns;
+  select several to Start, Stop, Retry or Delete them together; a details
+  panel shows the selected download's segment map, size, quality, encryption
+  and the request it came from.
+- **Batch downloads**: paste a list, or import a CSV file, with a file name
+  per video; every line is checked before anything starts.
+- **Local M3U8 files**, with a URL prefix for files whose segments are online.
+  **Merge Segments** joins TS files you already have (fast, or a slower repair
+  merge that re-encodes). **Play** finished videos in the built-in player.
+- **Start Downloads Immediately** (on by default): turn it off to collect
+  downloads first and start them when you choose.
+- **Light and dark themes**, and English, 繁體中文, 简体中文, 日本語 and
+  Deutsch (the system's language, or one chosen in Settings), with Noto Sans
+  bundled for every language.
+
+## Finding a stream's M3U8 link
+
+Open the video page in Chrome and press ⌥⌘I (F12 on Windows) to open
+DevTools. In the **Network** tab, type `m3u8` into the filter box and reload
+the page. If the video is an HLS stream, its playlist shows up: right-click it
+and choose **Copy → Copy link address**. Then, in M3U8 Plus, press **⌘V** on
+the Downloads tab: New Download opens with the link filled in and the cursor
+in File Name.
+
+If the site needs them, copy its cookies or other headers from the same
+request (**Headers** tab in DevTools) into New Download's Headers box, one
+`Name: value` per line.
+
+## Batch downloads
+
+On the **Batch Download** tab, write one video per line: the link, then a
+comma and the file name (optional). It's standard CSV, so a name that
+contains a comma or a quote goes in double quotes, with quotes doubled:
+
+```csv
+https://example.com/videos/1/index.m3u8,First video
+https://example.com/videos/2/index.m3u8,"Part 2, the ""finale"""
+https://example.com/videos/3/index.m3u8
 ```
 
-Windows packaging (`yarn pack-win`) isn't maintained or tested at the moment.
+**Import CSV…** reads a file with a header row, `url` and an optional
+`filename` column (commas, or semicolons as Excel saves them in many
+countries), and adds its rows to the list. **Download All** checks
+every line first — links, file names the Mac can't store, names already used
+— and adds nothing until they're all right.
 
-### Third-party licenses
+## Keyboard shortcuts
 
-- **FFmpeg** is a separate, GPL-licensed program. Its license text and build
-  notes ship with the app (`Contents/Resources/ffmpeg.LICENSE` and
-  `ffmpeg.README`).
-- **Noto Sans** fonts (Latin, JP, SC, HK; via [Fontsource](https://fontsource.org))
-  are licensed under the SIL Open Font License 1.1. The license texts ship with
+| Keys | Where | Does |
+| :-- | :-- | :-- |
+| ⌘V | Downloads tab | New Download with the copied link |
+| Enter | New Download (Source, File Name) | OK |
+| Esc | New Download | Close |
+| Click, ⌘-click, ⇧-click | Download list | Select one, add or remove one, select a range |
+| ⌘A, Esc | Download list | Select all, select none |
+| ↑ ↓, ⇧↑ ⇧↓ | Download list | Move the selection, extend it |
+| ⌫ | Download list | Delete the selected downloads |
+| Double-click | Download list | Play a finished video |
+
+## Privacy
+
+M3U8 Plus has no analytics, telemetry, crash reporting or update checks. It
+connects only to the stream links you give it (through your proxy, if you set
+one). Its log files (Settings → Open Log Folder) never contain cookies, header
+values, keys, or the tokens in a link's query string.
+
+## Building from source
+
+Requires Node.js 22.12 or later and Yarn 1 (`npm install -g yarn`).
+
+```bash
+git clone https://github.com/BossaGroove/M3U8Plus.git
+cd M3U8Plus
+yarn            # dependencies, plus the FFmpeg binaries (SHA-256 checked)
+yarn dev        # run with live reload of the UI
+yarn typecheck  # TypeScript (main, preload, shared) and vue-tsc (UI)
+yarn pack-mac   # the two DMGs in dist/ (Apple Silicon and Intel)
+```
+
+`yarn` downloads the static FFmpeg builds published by
+[ffmpeg-static](https://github.com/eugeneware/ffmpeg-static), each checked
+against its SHA-256, into `vendor/ffmpeg/<platform>-<arch>/` (`yarn
+fetch-ffmpeg` fetches them again). Electron itself is downloaded the first time
+`yarn dev` runs. Windows packaging (`yarn pack-win`) isn't maintained or
+tested at the moment.
+
+| Path | Contents |
+| :-- | :-- |
+| `src/main/` | Main process: windows, downloading, decryption, merging with FFmpeg, playback |
+| `src/preload/` | The bridge that gives the sandboxed UI its `window.api` |
+| `src/renderer/` | UI: Vue 3 + Element Plus (`index.html` main window, `player.html` player) |
+| `src/shared/` | Types and the IPC contract shared by the main process and the UI |
+| `src/locale/` | Translations: `en.json` (base language), `zh-HK`, `zh-CN`, `ja`, `de` |
+| `resource/icon/` | App icon: `AppIcon.icon` (Icon Composer source) and the files `yarn icons` makes from it |
+| `scripts/` | FFmpeg download, icon build, locale checks, the development app bundle |
+
+**Translations**: all text the app shows is in `src/locale/`. Edit `en.json`
+first, then the same keys in the other files; `yarn typecheck` reports
+missing keys and mismatched `{placeholders}`. Messages use vue-i18n syntax, so
+`|` and `@` can't appear as plain text.
+
+## Third-party licenses
+
+- **FFmpeg** is a separate, GPL-licensed program. Its license and build notes
+  ship with the app (`Contents/Resources/ffmpeg.LICENSE` and `ffmpeg.README`).
+- **Noto Sans** (Latin, JP, SC, HK; via [Fontsource](https://fontsource.org))
+  is licensed under the SIL Open Font License 1.1; the license texts ship with
   the app (`Contents/Resources/licenses/`).
+
+## License
+
+MIT
