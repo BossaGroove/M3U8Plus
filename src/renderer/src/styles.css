@@ -256,6 +256,12 @@ html[data-platform='win32'] .app-header {
 	margin-bottom: 10px;
 }
 
+/* The rows are tighter than Element Plus expects: let an error take its own line instead of overlapping the next row. */
+.new-task-form .el-form-item__error {
+	position: static;
+	padding-top: 4px;
+}
+
 .drop-zone {
 	width: 100%;
 }
@@ -325,7 +331,7 @@ html[data-platform='win32'] .app-header {
 }
 
 /* The help icon after a label: its explanation shows as a tooltip on hover or focus. */
-.settings-tab .row-help {
+.row-help {
 	margin-left: 4px;
 	vertical-align: -2px;
 	color: var(--el-text-color-placeholder);
@@ -333,8 +339,8 @@ html[data-platform='win32'] .app-header {
 	outline: none;
 }
 
-.settings-tab .row-help:hover,
-.settings-tab .row-help:focus-visible {
+.row-help:hover,
+.row-help:focus-visible {
 	color: var(--brand-text);
 }
 
@@ -346,6 +352,56 @@ html[data-platform='win32'] .app-header {
 /* ---- Batch / merge / settings tabs ---- */
 .batch-form {
 	margin-right: 65px;
+}
+
+.batch-form .sources-row .el-form-item__content {
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 8px;
+}
+
+.file-input {
+	display: none;
+}
+
+/* Problems found in batch sources or an imported CSV file: a long list scrolls, the OK button stays in view. */
+.problems-dialog .el-dialog__body {
+	max-height: calc(88vh - 150px);
+	overflow-y: auto;
+}
+
+.problem-list {
+	margin: 0;
+	padding-left: 18px;
+	line-height: 1.7;
+	color: var(--el-text-color-regular);
+	overflow-wrap: anywhere;
+}
+
+.problem-more {
+	list-style: none;
+	color: var(--el-text-color-secondary);
+}
+
+.csv-hint {
+	margin-top: 14px;
+	color: var(--el-text-color-regular);
+	line-height: 1.6;
+}
+
+.csv-hint p {
+	margin: 0 0 6px;
+}
+
+.csv-hint pre {
+	margin: 0;
+	padding: 8px 10px;
+	border-radius: 4px;
+	background: var(--el-fill-color-light);
+	font-family: ui-monospace, Menlo, Consolas, monospace;
+	font-size: 13px;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
 }
 
 .wide-button {

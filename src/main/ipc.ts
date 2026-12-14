@@ -2,7 +2,9 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { app, dialog, ipcMain, shell, type IpcMainInvokeEvent, type OpenDialogOptions, type OpenDialogReturnValue } from 'electron'
 import type { InvokeArgs, InvokeChannel, InvokeResult } from '../shared/ipc'
-import { isConcurrentDownloads, isConnectionsPerDownload, isSegmentRetries, isSegmentTimeout, isTheme, type VideoTask, type ConfigDirReply, type DownloadInput, type MergeTsRequest, type TaskAddMultiRequest, type TaskAddRequest } from '../shared/types'
+import { isConcurrentDownloads, isConnectionsPerDownload, isSegmentRetries, isSegmentTimeout, isTheme, type VideoTask, type ConfigDirReply, type DownloadInput, type MergeTsRequest, type Problem, type SourceEntry, type TaskAddBatchRequest, type TaskAddRequest } from '../shared/types'
+import { checkEntries } from '../shared/batch'
+import { fileNameProblem, normalizeFileName } from '../shared/fileName'
 import { isLanguageSetting, type LanguageSetting, type Locale } from '../shared/i18n'
 import { ACTIVE_LIVE_STATUSES, ACTIVE_VOD_STATUSES, FAILED_VOD_STATUSES, PAUSED_STATUSES, isFinished } from '../shared/tasks'
 import { resolveFfmpegPath } from './ffmpeg'
@@ -16,6 +18,7 @@ import { mergeTsFiles } from './tasks/merge'
 import { loadPlaylist } from './tasks/playlist'
 import { pumpQueue } from './tasks/queue'
 import { getTasks, removeTask, removeTasks, running } from './tasks/state'
+import { nameClash } from './tasks/taskDir'
 import { applyConnectionsPerDownload, cancelDownload, deleteTaskFiles, isDownloadActive, pauseDownload, queueDownload, resumeDownload } from './tasks/vod'
 import { formatTime } from './util'
 import { applyTheme, createPlayerWindow, getMainWindow } from './windows'
@@ -54,6 +57,27 @@ function assertBoolean(value: unknown, name: string): asserts value is boolean {
 
 function assertObject<T extends object>(value: unknown, name: string): asserts value is T {
 	if (typeof value !== 'object' || value === null) throw new TypeError(`${name} must be an object`)
+}
+
+/** Most batch entries one request may carry. */
+const MAX_BATCH_ENTRIES = 10000
+
+function assertEntries(value: unknown): asserts value is SourceEntry[] {
+	if (!Array.isArray(value) || value.length > MAX_BATCH_ENTRIES) throw new TypeError(`entries must be an array of at most ${MAX_BATCH_ENTRIES}`)
+	for (const entry of value as unknown[]) {
+		assertObject<SourceEntry>(entry, 'entry')
+		if (!Number.isInteger(entry.line)) throw new TypeError('entry.line must be an integer')
+		assertString(entry.url, 'entry.url')
+		assertString(entry.fileName, 'entry.fileName')
+	}
+}
+
+const isWindows = process.platform === 'win32'
+
+/** Why a new task can't take this file name (rules, then the save folder), or null. Empty = the task id, always fine. */
+function fileNameRefusal(fileName: string): Problem | null {
+	if (!fileName) return null
+	return fileNameProblem(fileName, isWindows) ?? nameClash(fileName)
 }
 
 function openDialog(options: OpenDialogOptions): Promise<OpenDialogReturnValue> {
@@ -117,17 +141,21 @@ export function registerIpcHandlers(onLanguageChange: (language: LanguageSetting
 	handle('tasks:add', async (_event, request) => {
 		assertObject<TaskAddRequest>(request, 'request')
 		assertString(request.url, 'url')
-		// TODO(bug D30): the URL isn't trimmed. TODO(bug D21): this logs header values (cookies, tokens).
+		assertString(request.fileName, 'fileName')
+		// TODO(bug D21): this logs header values (cookies, tokens).
 		logger.info(JSON.stringify(request))
+		const fileName = normalizeFileName(request.fileName)
+		const problem = fileNameRefusal(fileName)
+		if (problem) return { code: -1, problem }
 		const headers = parseHeaders(request.headers)
-		addDefaultOriginReferer(request.url, headers)
+		addDefaultOriginReferer(request.url.trim(), headers)
 
-		const { url, manifest } = await loadPlaylist(request.url, headers)
+		const { url, manifest } = await loadPlaylist(request.url.trim(), headers)
 		const input: DownloadInput = {
 			url,
 			headers,
 			myKeyIV: request.myKeyIV,
-			taskName: request.taskName,
+			fileName,
 			taskIsDelTs: request.taskIsDelTs,
 			url_prefix: request.url_prefix
 		}
@@ -146,31 +174,28 @@ export function registerIpcHandlers(onLanguageChange: (language: LanguageSetting
 		return { code: -1, messageKey: 'parseFailed' }
 	})
 
+	// All or nothing: the window has checked the entries already; they are checked again here,
+	// and against the save folder, and if any line has a problem no task is added.
 	handle('tasks:add-batch', (_event, request) => {
-		assertObject<TaskAddMultiRequest>(request, 'request')
-		assertString(request.m3u8_urls, 'm3u8_urls')
+		assertObject<TaskAddBatchRequest>(request, 'request')
+		assertEntries(request.entries)
 		logger.info(JSON.stringify(request))
-		// TODO(bug D14): one header object is shared by every URL, so all of them get the first URL's Origin/Referer.
-		const headers = parseHeaders(request.headers)
-		let iidx = 0
-		for (const line of request.m3u8_urls.split(/\r|\n/g)) {
-			if (line === '') continue
-			const input: DownloadInput = { url: '', headers, myKeyIV: '', taskName: '', taskIsDelTs: request.taskIsDelTs, url_prefix: '' }
-			if (/-{4}/.test(line)) {
-				const [url, name] = line.split('----')
-				if (url) {
-					input.url = url
-					if (name) input.taskName = name
-				}
-			} else {
-				input.url = line
-			}
-			if (!input.url) continue
-			addDefaultOriginReferer(input.url, headers)
-			queueDownload(input, iidx)
-			iidx++
+		const { entries, problems } = checkEntries(request.entries, isWindows)
+		for (const entry of entries) {
+			if (!entry.fileName || problems.some((problem) => problem.line === entry.line)) continue
+			const clash = nameClash(entry.fileName)
+			if (clash) problems.push({ line: entry.line, ...clash })
 		}
-		return { code: 0, messageKey: 'batchAdded' }
+		if (problems.length || entries.length === 0) return { code: -1, problems: problems.sort((a, b) => (a.line ?? 0) - (b.line ?? 0)) }
+
+		const headers = parseHeaders(request.headers)
+		entries.forEach((entry, iidx) => {
+			// Each entry gets its own copy, so Origin / Referer come from its own URL (bug D14).
+			const own = { ...headers }
+			addDefaultOriginReferer(entry.url, own)
+			queueDownload({ url: entry.url, headers: own, myKeyIV: '', fileName: entry.fileName, taskIsDelTs: request.taskIsDelTs === true, url_prefix: '' }, iidx)
+		})
+		return { code: 0, messageKey: 'batchAdded', params: { count: entries.length } }
 	})
 
 	handle('tasks:delete', async (_event, id, deleteFiles) => {

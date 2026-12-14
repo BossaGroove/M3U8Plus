@@ -4,7 +4,8 @@ import type {
 	LanguageReply,
 	MergeTsRequest,
 	MergeTsStatus,
-	TaskAddMultiRequest,
+	TaskAddBatchReply,
+	TaskAddBatchRequest,
 	TaskAddReply,
 	TaskAddRequest,
 	Theme,
@@ -19,7 +20,7 @@ export interface InvokeChannels {
 	'app:get-version': [[], string]
 	'tasks:list': [[], VideoTask[]]
 	'tasks:add': [[request: TaskAddRequest], TaskAddReply]
-	'tasks:add-batch': [[request: TaskAddMultiRequest], TaskAddReply]
+	'tasks:add-batch': [[request: TaskAddBatchRequest], TaskAddBatchReply]
 	/**
 	 * Removes a task after stopping its download (or recording). With `deleteFiles`, an on-demand task's
 	 * segments and temporary files are deleted too. Returns the removed task, or null when the id is unknown.

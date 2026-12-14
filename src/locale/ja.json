@@ -3,7 +3,8 @@
 		"name": "日本語"
 	},
 	"common": {
-		"notice": "お知らせ"
+		"notice": "お知らせ",
+		"ok": "OK"
 	},
 	"tabs": {
 		"download": "M3U8 ダウンロード",
@@ -14,7 +15,7 @@
 	"taskList": {
 		"newTask": "新規ダウンロード",
 		"clearFinished": "完了したタスクをクリア（{count}）",
-		"name": "名前：",
+		"name": "ファイル名：",
 		"time": "日時：",
 		"status": "状態：",
 		"openFolder": "フォルダを開く",
@@ -64,8 +65,8 @@
 		"bandwidth": "ビットレート - {value}",
 		"resolution": "解像度 - {width}x{height}",
 		"link": "リンク - {uri}",
-		"taskName": "タスク名",
-		"taskNamePlaceholder": "[任意] 未入力の場合は現在のタイムスタンプ",
+		"fileName": "ファイル名",
+		"fileNamePlaceholder": "[任意] 未入力の場合は現在のタイムスタンプ",
 		"urlPrefix": "URL プレフィックス",
 		"urlPrefixHelp1": "M3U8 ファイルを Web からダウンロードし、TS セグメントがオンラインにあり、ファイル内の URL に http(s) のプレフィックスがない場合に入力します。",
 		"urlPrefixHelp2": "TS セグメントが M3U8 ファイルと同じフォルダにある場合は入力不要です。",
@@ -94,9 +95,40 @@
 	},
 	"batch": {
 		"sources": "ソース一覧",
-		"sourcesPlaceholder": "1 行に 1 つの M3U8 ソース。形式：ソース----タスク名（省略可）。例：\nhttps://host/index1.m3u8----1 本目の動画\nhttps://host/index2.m3u8----2 本目の動画\nhttps://host/index3.m3u8",
+		"sourcesHint": "1 行に 1 本の動画：URL、続けて任意でカンマとファイル名（CSV 形式）。カンマやダブルクォートを含む URL・ファイル名はダブルクォートで囲み、中のダブルクォートは 2 つ重ねて書きます。1 行目が url,filename の場合は見出し行として扱います。",
+		"sourcesPlaceholder": "1 行に 1 本の動画。形式：URL,ファイル名（ファイル名は省略可）。例：\nhttps://host/index1.m3u8,1 本目の動画\nhttps://host/index2.m3u8,2 本目の動画\nhttps://host/index3.m3u8",
+		"importCsv": "CSV を読み込む…",
+		"imported": "{count} 行を追加しました",
 		"start": "すべてダウンロード",
-		"invalidSource": "正しい M3U8 の URL を入力してください"
+		"invalidSource": "正しい M3U8 の URL を入力してください",
+		"problemsTitle": "ダウンロードを追加できません",
+		"importProblemsTitle": "{file} を読み込めません"
+	},
+	"problems": {
+		"line": "{line} 行目：{problem}",
+		"more": "…ほか {count} 件",
+		"csvHint": "カンマやダブルクォートを含む URL・ファイル名はダブルクォートで囲み、中のダブルクォートは 2 つ重ねて書きます。例：",
+		"csvExample": "\"https://host/a,b.m3u8\",\"第 1 話, 完全版\"\nhttps://host/c.m3u8,\"彼の\"\"名言\"\"\"",
+		"unclosedQuote": "ダブルクォートが閉じられていません",
+		"textAfterQuote": "閉じるダブルクォートの後に余分な文字があります",
+		"quoteInField": "ダブルクォートで囲まれていない値にダブルクォートがあります",
+		"tooManyFields": "カンマが多すぎます（URL と任意のファイル名のみ）",
+		"missingUrl": "URL がありません",
+		"invalidUrl": "有効な http(s) の URL ではありません",
+		"nameLooksLikeUrl": "ファイル名「{name}」は URL の一部のようです",
+		"duplicateName": "ファイル名「{name}」は {other} 行目と重複しています",
+		"badChar": "ファイル名に「{char}」は使えません",
+		"controlChar": "ファイル名に改行や制御文字は使えません",
+		"leadingDot": "ファイル名をピリオドで始めることはできません",
+		"trailingDot": "ファイル名をピリオドやスペースで終えることはできません",
+		"reservedName": "「{name}」は Windows の予約名です",
+		"tooLong": "ファイル名が長すぎます",
+		"fileExists": "保存先フォルダに「{name}」が既にあります",
+		"folderExists": "保存先フォルダに「{name}」という名前のフォルダが既にあります",
+		"noUrlColumn": "見出し行に「url」列がありません",
+		"noRows": "見出し行の下にデータがありません",
+		"notUtf8": "UTF-8 のテキストではありません。CSV UTF-8 で保存してください",
+		"fileTooLarge": "ファイルが {max} MB を超えています"
 	},
 	"merge": {
 		"segments": "セグメント",

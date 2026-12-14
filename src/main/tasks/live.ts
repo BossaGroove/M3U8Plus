@@ -5,10 +5,10 @@ import type { DownloadInput, VideoTask } from '../../shared/types'
 import { FfmpegProcess, resolveFfmpegPath } from '../ffmpeg'
 import { downloadToFile, getText } from '../http'
 import { logger } from '../logger'
-import { errorMessage, formatDateTime, originOf, parentUriOf, sanitizeTaskName, segmentFileName, sleep } from '../util'
+import { errorMessage, formatDateTime, originOf, parentUriOf, segmentFileName, sleep } from '../util'
 import { sendToRenderer } from '../windows'
 import { addTask, running, saveTasks } from './state'
-import { taskDir } from './taskDir'
+import { taskDir, videoName } from './taskDir'
 
 /**
  * Records a live playlist: re-reads it roughly once per playlist duration,
@@ -18,8 +18,8 @@ import { taskDir } from './taskDir'
 export async function startDownloadLive(input: DownloadInput): Promise<void> {
 	const id = Date.now()
 	const { headers, myKeyIV, url } = input
-	const taskName = input.taskName || `${id}`
-	const dir = taskDir(sanitizeTaskName(taskName))
+	const taskName = input.fileName || `${id}`
+	const dir = taskDir(taskName)
 	logger.info(dir)
 	fs.mkdirSync(dir, { recursive: true })
 
@@ -98,8 +98,9 @@ export async function startDownloadLive(input: DownloadInput): Promise<void> {
 					seen.add(segment.uri)
 					if (!outputStarted) {
 						// Never overwrite an earlier recording in the same folder.
-						let outPath = path.join(dir, id + '.mp4')
-						for (let n = id; fs.existsSync(outPath); n++) outPath = path.join(dir, n + '.mp4')
+						const name = videoName(dir)
+						let outPath = path.join(dir, `${name}.mp4`)
+						for (let n = 2; fs.existsSync(outPath); n++) outPath = path.join(dir, `${name} (${n}).mp4`)
 
 						if (fs.existsSync(ffmpegPath)) {
 							outputStarted = true

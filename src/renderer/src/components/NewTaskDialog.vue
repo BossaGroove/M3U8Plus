@@ -1,18 +1,24 @@
 <script setup lang="ts">
 import { FolderOpened, Link } from '@element-plus/icons-vue'
 import { ElMessage, ElNotification } from 'element-plus'
-import { ref, watch } from 'vue'
-import type { PlaylistVariant, TaskAddReply } from '../../../shared/types'
+import { computed, ref, watch } from 'vue'
+import { fileNameProblem, normalizeFileName } from '../../../shared/fileName'
+import type { PlaylistVariant, Problem, TaskAddReply } from '../../../shared/types'
 import { api } from '../api'
 import { useTasks } from '../composables/useTasks'
 import { useT } from '../i18n'
+import { isWindows } from '../platform'
+import { describeProblem } from '../problems'
 
 const visible = defineModel<boolean>({ required: true })
 const t = useT()
 const { sharedForm } = useTasks()
 
 const m3u8Url = ref('')
-const taskName = ref('')
+const fileName = ref('')
+/** Why the file name can't be used (shown under the field), from the rules here or the main process. */
+const nameProblem = ref<Problem | null>(null)
+const nameError = computed(() => (nameProblem.value ? describeProblem(t, nameProblem.value) : ''))
 const urlPrefix = ref('')
 const myKeyIV = ref('')
 const playlists = ref<PlaylistVariant[]>([])
@@ -32,7 +38,8 @@ function onUrlChange(): void {
 
 watch(visible, (open) => {
 	if (!open) return
-	taskName.value = ''
+	fileName.value = ''
+	nameProblem.value = null
 	m3u8Url.value = ''
 	onUrlChange()
 })
@@ -73,11 +80,14 @@ function notify(reply: Pick<TaskAddReply, 'code' | 'messageKey' | 'params'>): vo
 }
 
 async function submit(): Promise<void> {
-	if (!m3u8Url.value) {
+	if (!m3u8Url.value.trim()) {
 		ElMessage({ type: 'error', message: t('newTask.invalidSource'), offset: 100, duration: 1000 })
 		return
 	}
-	let url = m3u8Url.value
+	const name = normalizeFileName(fileName.value)
+	nameProblem.value = name ? fileNameProblem(name, isWindows) : null
+	if (nameProblem.value) return
+	let url = m3u8Url.value.trim()
 	if (playlistUri.value) {
 		const uri = playlistUri.value
 		// TODO(bug D10): relative variant URIs without a leading "/" are passed on unresolved.
@@ -92,10 +102,15 @@ async function submit(): Promise<void> {
 			url,
 			headers: sharedForm.value.headers,
 			myKeyIV: myKeyIV.value,
-			taskName: taskName.value,
+			fileName: name,
 			taskIsDelTs: sharedForm.value.taskIsDelTs,
 			url_prefix: urlPrefix.value
 		})
+		if (reply.problem) {
+			nameProblem.value = reply.problem
+			messageKey.value = 'enterSource'
+			return
+		}
 		if (reply.code === 1 && reply.playlists?.length) {
 			playlists.value = reply.playlists
 			playlistUri.value = reply.playlists[0].uri
@@ -129,8 +144,8 @@ async function submit(): Promise<void> {
 					<el-option v-for="playlist in playlists" :key="playlist.uri" :label="playlistLabel(playlist)" :value="playlist.uri" />
 				</el-select>
 			</el-form-item>
-			<el-form-item :label="t('newTask.taskName')">
-				<el-input v-model="taskName" :placeholder="t('newTask.taskNamePlaceholder')" />
+			<el-form-item :label="t('newTask.fileName')" :error="nameError" class="file-name">
+				<el-input v-model="fileName" :placeholder="t('newTask.fileNamePlaceholder')" @input="nameProblem = null" />
 			</el-form-item>
 			<el-form-item v-if="m3u8Url.startsWith('file:///')" :label="t('newTask.urlPrefix')">
 				<el-tooltip effect="light" placement="top-start">

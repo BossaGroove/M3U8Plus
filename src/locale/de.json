@@ -3,7 +3,8 @@
 		"name": "Deutsch"
 	},
 	"common": {
-		"notice": "Hinweis"
+		"notice": "Hinweis",
+		"ok": "OK"
 	},
 	"tabs": {
 		"download": "Downloads",
@@ -14,7 +15,7 @@
 	"taskList": {
 		"newTask": "Neuer Download",
 		"clearFinished": "Fertige Aufgaben entfernen ({count})",
-		"name": "Name:",
+		"name": "Dateiname:",
 		"time": "Zeit:",
 		"status": "Status:",
 		"openFolder": "Ordner öffnen",
@@ -64,8 +65,8 @@
 		"bandwidth": "Bitrate - {value}",
 		"resolution": "Auflösung - {width}x{height}",
 		"link": "Link - {uri}",
-		"taskName": "Aufgabenname",
-		"taskNamePlaceholder": "[Optional] Standard: aktueller Zeitstempel",
+		"fileName": "Dateiname",
+		"fileNamePlaceholder": "[Optional] Standard: aktueller Zeitstempel",
 		"urlPrefix": "URL-Präfix",
 		"urlPrefixHelp1": "Ausfüllen, wenn die M3U8-Datei aus dem Web heruntergeladen wurde, die TS-Segmente online liegen und ihre URLs in der Datei kein http(s)-Präfix haben.",
 		"urlPrefixHelp2": "Leer lassen, wenn die TS-Segmente im selben Ordner wie die M3U8-Datei liegen.",
@@ -94,9 +95,40 @@
 	},
 	"batch": {
 		"sources": "Quellen",
-		"sourcesPlaceholder": "Eine M3U8-Quelle pro Zeile, als Quelle----Aufgabenname (Name optional), z. B.\nhttps://host/index1.m3u8----Erstes Video\nhttps://host/index2.m3u8----Zweites Video\nhttps://host/index3.m3u8",
+		"sourcesHint": "Ein Video pro Zeile: die URL, optional gefolgt von einem Komma und dem Dateinamen (CSV). Eine URL oder ein Dateiname mit Komma oder Anführungszeichen kommt in doppelte Anführungszeichen; ein Anführungszeichen darin wird doppelt geschrieben. Eine erste Zeile url,filename gilt als Kopfzeile.",
+		"sourcesPlaceholder": "Ein Video pro Zeile: URL,Dateiname (Dateiname optional), z. B.\nhttps://host/index1.m3u8,Erstes Video\nhttps://host/index2.m3u8,Zweites Video\nhttps://host/index3.m3u8",
+		"importCsv": "CSV importieren…",
+		"imported": "1 Zeile hinzugefügt | {count} Zeilen hinzugefügt",
 		"start": "Alle herunterladen",
-		"invalidSource": "Bitte eine gültige M3U8-URL eingeben"
+		"invalidSource": "Bitte eine gültige M3U8-URL eingeben",
+		"problemsTitle": "Downloads können nicht hinzugefügt werden",
+		"importProblemsTitle": "{file} kann nicht importiert werden"
+	},
+	"problems": {
+		"line": "Zeile {line}: {problem}",
+		"more": "… und {count} weitere",
+		"csvHint": "Eine URL oder ein Dateiname mit Komma oder Anführungszeichen kommt in doppelte Anführungszeichen; ein Anführungszeichen darin wird doppelt geschrieben, z. B.:",
+		"csvExample": "\"https://host/a,b.m3u8\",\"Teil 1, Endfassung\"\nhttps://host/c.m3u8,\"Das \"\"beste\"\" Video\"",
+		"unclosedQuote": "Ein Anführungszeichen wird nicht geschlossen",
+		"textAfterQuote": "Text nach einem schließenden Anführungszeichen",
+		"quoteInField": "Anführungszeichen in einem Wert, der nicht in Anführungszeichen steht",
+		"tooManyFields": "Zu viele Kommas: erwartet werden eine URL und optional ein Dateiname",
+		"missingUrl": "Die URL fehlt",
+		"invalidUrl": "Keine gültige http(s)-URL",
+		"nameLooksLikeUrl": "Der Dateiname „{name}“ sieht nach einem Teil der URL aus",
+		"duplicateName": "Der Dateiname „{name}“ steht auch in Zeile {other}",
+		"badChar": "„{char}“ ist in Dateinamen nicht erlaubt",
+		"controlChar": "Dateinamen dürfen keine Zeilenumbrüche oder Steuerzeichen enthalten",
+		"leadingDot": "Dateinamen dürfen nicht mit einem Punkt beginnen",
+		"trailingDot": "Dateinamen dürfen nicht mit einem Punkt oder Leerzeichen enden",
+		"reservedName": "„{name}“ ist unter Windows ein reservierter Name",
+		"tooLong": "Der Dateiname ist zu lang",
+		"fileExists": "„{name}“ gibt es im Speicherordner schon",
+		"folderExists": "Im Speicherordner gibt es schon einen Ordner „{name}“",
+		"noUrlColumn": "Die Kopfzeile hat keine Spalte „url“",
+		"noRows": "Unter der Kopfzeile stehen keine Zeilen",
+		"notUtf8": "Die Datei ist kein UTF-8-Text; bitte als „CSV UTF-8“ speichern",
+		"fileTooLarge": "Die Datei ist größer als {max} MB"
 	},
 	"merge": {
 		"segments": "Segmente",

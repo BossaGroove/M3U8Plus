@@ -5,13 +5,13 @@ import type { DownloadInput, VideoTask } from '../../shared/types'
 import { FfmpegProcess, resolveFfmpegPath } from '../ffmpeg'
 import { logger } from '../logger'
 import { getConnectionsPerDownload, getSegmentRetries, settings } from '../settings'
-import { formatDateTime, sanitizeTaskName, segmentFileName } from '../util'
+import { formatDateTime, segmentFileName } from '../util'
 import { sendToRenderer } from '../windows'
 import { loadPlaylist } from './playlist'
 import { dequeue, enqueue, isQueued } from './queue'
 import { SegmentJob } from './segment'
 import { addTask, saveTasks } from './state'
-import { taskDir } from './taskDir'
+import { taskDir, videoName } from './taskDir'
 
 /** An on-demand download that holds a queue slot. */
 interface ActiveDownload {
@@ -49,8 +49,8 @@ export function applyConnectionsPerDownload(): void {
  */
 export function queueDownload(input: DownloadInput, iidx?: number): boolean {
 	const id = iidx != null ? Date.now() + iidx : Date.now()
-	const taskName = input.taskName || `${id}`
-	const dir = taskDir(sanitizeTaskName(taskName))
+	const taskName = input.fileName || `${id}`
+	const dir = taskDir(taskName)
 	logger.info(dir)
 	fs.mkdirSync(dir, { recursive: true })
 
@@ -197,7 +197,7 @@ export function restoreTasks(tasks: VideoTask[]): void {
 /** Removes the files a VOD task created in its folder (segments, temporary files, key, partial MP4), then the folder if empty. */
 export function deleteTaskFiles(video: VideoTask): void {
 	const ours = (name: string): boolean =>
-		/^\d+\.ts$/.test(name) || TEMP_FILE.test(name) || name === 'aes.key' || name === 'index.txt' || name === `${sanitizeTaskName(video.taskName)}.mp4`
+		/^\d+\.ts$/.test(name) || TEMP_FILE.test(name) || name === 'aes.key' || name === 'index.txt' || name === `${videoName(video.dir)}.mp4`
 	try {
 		for (const name of fs.readdirSync(video.dir)) if (ours(name)) fs.rmSync(path.join(video.dir, name), { force: true })
 		if (fs.readdirSync(video.dir).length === 0) fs.rmdirSync(video.dir)
@@ -232,7 +232,7 @@ async function run(video: VideoTask): Promise<void> {
 async function downloadAndMerge(video: VideoTask, download: ActiveDownload): Promise<void> {
 	const { dir, headers, url_prefix: urlPrefix, myKeyIV } = video
 	const { signal } = download.controller
-	const safeName = sanitizeTaskName(video.taskName)
+	const safeName = videoName(dir)
 	const paused = (): void => {
 		if (!download.quiet) markPaused(video)
 	}
@@ -349,7 +349,6 @@ async function downloadAndMerge(video: VideoTask, download: ActiveDownload): Pro
 	sendToRenderer('task-notify-end', video)
 
 	const outPath = path.join(dir, safeName + '.mp4')
-	// TODO(bug D15): an existing file with the same name is overwritten.
 	const finalPath = path.join(settings.get('SaveVideoDir'), safeName + '.mp4')
 	const ffmpegPath = resolveFfmpegPath()
 	if (!fs.existsSync(ffmpegPath)) {

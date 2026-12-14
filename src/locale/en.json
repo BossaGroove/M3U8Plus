@@ -3,7 +3,8 @@
 		"name": "English"
 	},
 	"common": {
-		"notice": "Notice"
+		"notice": "Notice",
+		"ok": "OK"
 	},
 	"tabs": {
 		"download": "Downloads",
@@ -14,7 +15,7 @@
 	"taskList": {
 		"newTask": "New Download",
 		"clearFinished": "Clear Finished Tasks ({count})",
-		"name": "Name:",
+		"name": "File name:",
 		"time": "Time:",
 		"status": "Status:",
 		"openFolder": "Open Folder",
@@ -64,8 +65,8 @@
 		"bandwidth": "Bitrate - {value}",
 		"resolution": "Resolution - {width}x{height}",
 		"link": "Link - {uri}",
-		"taskName": "Task Name",
-		"taskNamePlaceholder": "[Optional] Defaults to the current timestamp",
+		"fileName": "File Name",
+		"fileNamePlaceholder": "[Optional] Defaults to the current timestamp",
 		"urlPrefix": "URL Prefix",
 		"urlPrefixHelp1": "Fill this in if the M3U8 file was downloaded from the web, its TS segments are online, and their URLs in the file have no http(s) prefix.",
 		"urlPrefixHelp2": "Leave it empty if the TS segments are in the same folder as the M3U8 file.",
@@ -94,9 +95,40 @@
 	},
 	"batch": {
 		"sources": "Sources",
-		"sourcesPlaceholder": "One M3U8 source per line, as source----task name (name optional), e.g.\nhttps://host/index1.m3u8----First video\nhttps://host/index2.m3u8----Second video\nhttps://host/index3.m3u8",
+		"sourcesHint": "One video per line: the URL, then optionally a comma and the file name (CSV). Put a URL or file name that contains a comma or a double quote in double quotes, and write a double quote inside it twice. A first line url,filename is read as a header.",
+		"sourcesPlaceholder": "One video per line: URL,file name (file name optional), e.g.\nhttps://host/index1.m3u8,First video\nhttps://host/index2.m3u8,Second video\nhttps://host/index3.m3u8",
+		"importCsv": "Import CSV…",
+		"imported": "1 row added | {count} rows added",
 		"start": "Download All",
-		"invalidSource": "Enter a valid M3U8 URL"
+		"invalidSource": "Enter a valid M3U8 URL",
+		"problemsTitle": "Can't add these downloads",
+		"importProblemsTitle": "Can't import {file}"
+	},
+	"problems": {
+		"line": "Line {line}: {problem}",
+		"more": "…and {count} more",
+		"csvHint": "Put a URL or file name that contains a comma or a double quote in double quotes, and write a double quote inside it twice, e.g.:",
+		"csvExample": "\"https://host/a,b.m3u8\",\"Part 1, final cut\"\nhttps://host/c.m3u8,\"The \"\"best\"\" one\"",
+		"unclosedQuote": "A double quote is opened but never closed",
+		"textAfterQuote": "Unexpected text after a closing double quote",
+		"quoteInField": "A double quote in a value that isn't in double quotes",
+		"tooManyFields": "Too many commas: expected a URL and an optional file name",
+		"missingUrl": "The URL is missing",
+		"invalidUrl": "Not a valid http(s) URL",
+		"nameLooksLikeUrl": "The file name “{name}” looks like the end of the URL",
+		"duplicateName": "The file name “{name}” is also used on line {other}",
+		"badChar": "“{char}” isn't allowed in file names",
+		"controlChar": "File names can't contain line breaks or control characters",
+		"leadingDot": "File names can't start with a dot",
+		"trailingDot": "File names can't end with a dot or a space",
+		"reservedName": "“{name}” is a reserved name on Windows",
+		"tooLong": "The file name is too long",
+		"fileExists": "“{name}” already exists in the save folder",
+		"folderExists": "A folder named “{name}” already exists in the save folder",
+		"noUrlColumn": "The header row has no “url” column",
+		"noRows": "The file has no rows under the header",
+		"notUtf8": "The file isn't UTF-8 text; save it as CSV UTF-8",
+		"fileTooLarge": "The file is larger than {max} MB"
 	},
 	"merge": {
 		"segments": "Segments",

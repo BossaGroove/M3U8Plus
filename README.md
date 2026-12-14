@@ -11,7 +11,7 @@ HLS video streams.
 | AES-128 encrypted streams (standard HLS encryption) | ✓ |
 | Custom decryption KEY and IV | ✓ |
 | Local M3U8 files | ✓ |
-| Batch downloads | ✓ |
+| Batch downloads: a list or a CSV file, with a file name per video | ✓ |
 | Download queue (choose how many downloads run at once) | ✓ |
 | Adjustable connections per download (segments fetched in parallel) | ✓ |
 | Pause and resume downloads, also after quitting the app | ✓ |

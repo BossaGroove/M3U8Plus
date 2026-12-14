@@ -3,7 +3,8 @@
 		"name": "繁體中文"
 	},
 	"common": {
-		"notice": "提示"
+		"notice": "提示",
+		"ok": "確定"
 	},
 	"tabs": {
 		"download": "M3U8 影片下載",
@@ -14,7 +15,7 @@
 	"taskList": {
 		"newTask": "新增下載",
 		"clearFinished": "清除已完成任務（{count}）",
-		"name": "名稱：",
+		"name": "檔案名稱：",
 		"time": "時間：",
 		"status": "狀態：",
 		"openFolder": "開啟資料夾",
@@ -64,8 +65,8 @@
 		"bandwidth": "位元率 - {value}",
 		"resolution": "解像度 - {width}x{height}",
 		"link": "連結 - {uri}",
-		"taskName": "任務名稱",
-		"taskNamePlaceholder": "[選填] 預設為目前的時間戳記",
+		"fileName": "檔案名稱",
+		"fileNamePlaceholder": "[選填] 預設為目前的時間戳記",
 		"urlPrefix": "URL 前綴",
 		"urlPrefixHelp1": "如果 M3U8 檔案是從網上下載的，而 TS 片段在網上、檔案內的 URL 又沒有 http(s) 前綴，就需要填寫。",
 		"urlPrefixHelp2": "如果 TS 片段與 M3U8 檔案在同一個資料夾，則不用填寫。",
@@ -94,9 +95,40 @@
 	},
 	"batch": {
 		"sources": "批量影片來源",
-		"sourcesPlaceholder": "每行一個 M3U8 影片來源，格式：來源----任務名稱（可留空），例如：\nhttps://host/index1.m3u8----第一段影片\nhttps://host/index2.m3u8----第二段影片\nhttps://host/index3.m3u8",
+		"sourcesHint": "每行一段影片：URL，之後可加逗號和檔案名稱（CSV 格式）。URL 或檔案名稱含有逗號或雙引號時，請用雙引號括起，內裏的雙引號要寫兩次。第一行若是 url,filename 會當作標題列。",
+		"sourcesPlaceholder": "每行一段影片，格式：URL,檔案名稱（檔案名稱可留空），例如：\nhttps://host/index1.m3u8,第一段影片\nhttps://host/index2.m3u8,第二段影片\nhttps://host/index3.m3u8",
+		"importCsv": "匯入 CSV…",
+		"imported": "已加入 {count} 行",
 		"start": "全部下載",
-		"invalidSource": "請輸入正確的 M3U8 URL"
+		"invalidSource": "請輸入正確的 M3U8 URL",
+		"problemsTitle": "無法加入這些下載",
+		"importProblemsTitle": "無法匯入 {file}"
+	},
+	"problems": {
+		"line": "第 {line} 行：{problem}",
+		"more": "……還有 {count} 項",
+		"csvHint": "URL 或檔案名稱含有逗號或雙引號時，請用雙引號括起，內裏的雙引號要寫兩次，例如：",
+		"csvExample": "\"https://host/a,b.m3u8\",\"第一集, 完整版\"\nhttps://host/c.m3u8,\"他說\"\"你好\"\"\"",
+		"unclosedQuote": "雙引號沒有關閉",
+		"textAfterQuote": "結束的雙引號後面有多餘文字",
+		"quoteInField": "沒有用雙引號括起的值裏有雙引號",
+		"tooManyFields": "逗號太多：每行應為 URL 和可選的檔案名稱",
+		"missingUrl": "缺少 URL",
+		"invalidUrl": "不是有效的 http(s) URL",
+		"nameLooksLikeUrl": "檔案名稱「{name}」看來是 URL 的一部分",
+		"duplicateName": "檔案名稱「{name}」與第 {other} 行重複",
+		"badChar": "檔案名稱不能包含「{char}」",
+		"controlChar": "檔案名稱不能包含換行或控制字元",
+		"leadingDot": "檔案名稱不能以句點開頭",
+		"trailingDot": "檔案名稱不能以句點或空格結尾",
+		"reservedName": "「{name}」是 Windows 的保留名稱",
+		"tooLong": "檔案名稱太長",
+		"fileExists": "儲存資料夾內已有「{name}」",
+		"folderExists": "儲存資料夾內已有名為「{name}」的資料夾",
+		"noUrlColumn": "標題列沒有「url」欄",
+		"noRows": "標題列下面沒有資料",
+		"notUtf8": "檔案不是 UTF-8 文字，請另存為 CSV UTF-8",
+		"fileTooLarge": "檔案大於 {max} MB"
 	},
 	"merge": {
 		"segments": "影片片段",

@@ -3,7 +3,8 @@
 		"name": "简体中文"
 	},
 	"common": {
-		"notice": "提示"
+		"notice": "提示",
+		"ok": "确定"
 	},
 	"tabs": {
 		"download": "M3U8视频下载",
@@ -14,7 +15,7 @@
 	"taskList": {
 		"newTask": "新建下载",
 		"clearFinished": "清除已完成任务（{count}）",
-		"name": "名称：",
+		"name": "文件名：",
 		"time": "时间：",
 		"status": "状态：",
 		"openFolder": "打开文件夹",
@@ -64,8 +65,8 @@
 		"bandwidth": "码率 - {value}",
 		"resolution": "分辨率 - {width}x{height}",
 		"link": "链接 - {uri}",
-		"taskName": "任务名",
-		"taskNamePlaceholder": "[可空] 默认当前时间戳",
+		"fileName": "文件名",
+		"fileNamePlaceholder": "[可空] 默认当前时间戳",
 		"urlPrefix": "URL前缀",
 		"urlPrefixHelp1": "如果M3U8文件是从网上直接下载下来的，TS流是在网络上的且M3U8文件里没有URL(http)前缀，就需要填写",
 		"urlPrefixHelp2": "如果TS视频流在M3U8文件目录下，则不需要填写这块",
@@ -94,9 +95,40 @@
 	},
 	"batch": {
 		"sources": "批量视频源",
-		"sourcesPlaceholder": "请输入一行一个M3U8视频源，格式：视频源----任务名（可空），例如：\nhttps://host/index1.m3u8----第一个视频\nhttps://host/index2.m3u8----第二个视频\nhttps://host/index3.m3u8",
+		"sourcesHint": "每行一个视频：URL，后面可以加逗号和文件名（CSV 格式）。URL 或文件名包含逗号或双引号时，请用双引号括起来，里面的双引号写两次。第一行如果是 url,filename，会当作表头。",
+		"sourcesPlaceholder": "每行一个视频，格式：URL,文件名（文件名可空），例如：\nhttps://host/index1.m3u8,第一个视频\nhttps://host/index2.m3u8,第二个视频\nhttps://host/index3.m3u8",
+		"importCsv": "导入 CSV…",
+		"imported": "已添加 {count} 行",
 		"start": "批量下载",
-		"invalidSource": "请输入正确的M3U8-URL"
+		"invalidSource": "请输入正确的M3U8-URL",
+		"problemsTitle": "无法添加这些下载",
+		"importProblemsTitle": "无法导入 {file}"
+	},
+	"problems": {
+		"line": "第 {line} 行：{problem}",
+		"more": "……还有 {count} 项",
+		"csvHint": "URL 或文件名包含逗号或双引号时，请用双引号括起来，里面的双引号写两次，例如：",
+		"csvExample": "\"https://host/a,b.m3u8\",\"第一集, 完整版\"\nhttps://host/c.m3u8,\"他说\"\"你好\"\"\"",
+		"unclosedQuote": "双引号没有闭合",
+		"textAfterQuote": "结束的双引号后面有多余的文字",
+		"quoteInField": "未用双引号括起的值中有双引号",
+		"tooManyFields": "逗号太多：每行应为 URL 和可选的文件名",
+		"missingUrl": "缺少 URL",
+		"invalidUrl": "不是有效的 http(s) URL",
+		"nameLooksLikeUrl": "文件名“{name}”看起来是 URL 的一部分",
+		"duplicateName": "文件名“{name}”与第 {other} 行重复",
+		"badChar": "文件名不能包含“{char}”",
+		"controlChar": "文件名不能包含换行或控制字符",
+		"leadingDot": "文件名不能以点开头",
+		"trailingDot": "文件名不能以点或空格结尾",
+		"reservedName": "“{name}”是 Windows 的保留名称",
+		"tooLong": "文件名太长",
+		"fileExists": "保存目录中已有“{name}”",
+		"folderExists": "保存目录中已有名为“{name}”的文件夹",
+		"noUrlColumn": "表头没有“url”列",
+		"noRows": "表头下面没有数据",
+		"notUtf8": "文件不是 UTF-8 文本，请另存为 CSV UTF-8",
+		"fileTooLarge": "文件大于 {max} MB"
 	},
 	"merge": {
 		"segments": "视频片段",

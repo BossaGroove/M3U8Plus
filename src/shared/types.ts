@@ -53,6 +53,10 @@ export interface VideoTask {
 	status: TaskStatus
 	isLiving: boolean
 	headers: Record<string, string>
+	/**
+	 * The file name (without ".mp4"): the task folder and its video are named after it. Older
+	 * records hold the name as typed; their folder (`dir`) has it with characters stripped.
+	 */
 	taskName: string
 	myKeyIV: string
 	taskIsDelTs?: boolean
@@ -65,7 +69,8 @@ export interface DownloadInput {
 	url: string
 	url_prefix?: string
 	headers: Record<string, string>
-	taskName: string
+	/** Checked file name; empty = the task id. */
+	fileName: string
 	myKeyIV: string
 	taskIsDelTs?: boolean
 }
@@ -75,18 +80,60 @@ export interface TaskAddRequest {
 	/** Raw "Name: value" lines typed by the user. */
 	headers: string
 	myKeyIV: string
-	taskName: string
+	/** Optional file name (without ".mp4"); checked by the main process too. */
+	fileName: string
 	taskIsDelTs: boolean
 	url_prefix: string
 }
 
-export interface TaskAddMultiRequest {
-	/** One URL per line, optionally "url----task name". */
-	m3u8_urls: string
+/** One batch source: a line of the Sources box or a row of an imported CSV file. */
+export interface SourceEntry {
+	/** Line (or CSV row) it came from, for messages. */
+	line: number
+	url: string
+	/** Empty = the task id. */
+	fileName: string
+}
+
+export interface TaskAddBatchRequest {
+	entries: SourceEntry[]
+	/** Raw "Name: value" lines, applied to every entry (each gets its own Origin / Referer). */
 	headers: string
 	taskIsDelTs: boolean
-	myKeyIV: string
-	taskName: string
+}
+
+/** Keys under "problems" in the locale files: why a source or a file name can't be used. */
+export type ProblemKey =
+	// CSV syntax
+	| 'unclosedQuote'
+	| 'textAfterQuote'
+	| 'quoteInField'
+	| 'tooManyFields'
+	// a source
+	| 'missingUrl'
+	| 'invalidUrl'
+	| 'nameLooksLikeUrl'
+	| 'duplicateName'
+	// a file name
+	| 'badChar'
+	| 'controlChar'
+	| 'leadingDot'
+	| 'trailingDot'
+	| 'reservedName'
+	| 'tooLong'
+	| 'fileExists'
+	| 'folderExists'
+	// an imported file
+	| 'noUrlColumn'
+	| 'noRows'
+	| 'notUtf8'
+	| 'fileTooLarge'
+
+export interface Problem {
+	/** Line (or CSV row) it concerns; absent for the whole file. */
+	line?: number
+	key: ProblemKey
+	params?: MessageParams
 }
 
 /** A variant stream offered by a master playlist. */
@@ -105,6 +152,16 @@ export interface TaskAddReply {
 	messageKey?: AddTaskMessageKey
 	params?: MessageParams
 	playlists?: PlaylistVariant[]
+	/** Code -1: the file name can't be used. */
+	problem?: Problem
+}
+
+export interface TaskAddBatchReply {
+	/** 0 all added, -1 nothing added (see `problems`). */
+	code: number
+	messageKey?: 'batchAdded'
+	params?: MessageParams
+	problems?: Problem[]
 }
 
 export interface ConfigDirReply {
