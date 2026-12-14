@@ -82,7 +82,6 @@ export function createMainWindow(): void {
   mainWindow.setMenu(null)
   lockNavigation(mainWindow.webContents)
   loadPage(mainWindow, 'index.html')
-  if (!app.isPackaged) mainWindow.webContents.openDevTools({ mode: 'detach' })
 
   mainWindow.on('closed', () => {
     mainWindow = null
