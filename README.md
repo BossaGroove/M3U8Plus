@@ -201,6 +201,15 @@ missing keys and mismatched `{placeholders}`. Messages use vue-i18n syntax, so
   is licensed under the SIL Open Font License 1.1; the license texts ship with
   the app (`Contents/Resources/licenses/`).
 
+## Credits
+
+M3U8 Plus is a ground-up rewrite (TypeScript, Electron, Vue 3), with
+practically none of the original code left, but it started from, and owes its
+idea to, **[M3U8-Downloader](https://github.com/HeiSir2014/M3U8-Downloader)**
+by [HeiSir2014](https://github.com/HeiSir2014), with
+[its contributors](https://github.com/HeiSir2014/M3U8-Downloader/graphs/contributors).
+Thank you.
+
 ## License
 
 MIT
