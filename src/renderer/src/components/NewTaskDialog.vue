@@ -24,147 +24,147 @@ const checking = ref(false)
 
 /** Any edit of the source invalidates a previously offered quality list. */
 function onUrlChange(): void {
-  playlists.value = []
-  playlistUri.value = ''
-  messageKey.value = 'enterSource'
-  failed.value = false
+	playlists.value = []
+	playlistUri.value = ''
+	messageKey.value = 'enterSource'
+	failed.value = false
 }
 
 watch(visible, (open) => {
-  if (!open) return
-  taskName.value = ''
-  m3u8Url.value = ''
-  onUrlChange()
+	if (!open) return
+	taskName.value = ''
+	m3u8Url.value = ''
+	onUrlChange()
 })
 
 async function chooseFile(): Promise<void> {
-  const url = await api.invoke('dialog:choose-m3u8')
-  if (url) m3u8Url.value = url
+	const url = await api.invoke('dialog:choose-m3u8')
+	if (url) m3u8Url.value = url
 }
 
 function onDrop(event: DragEvent): void {
-  const file = event.dataTransfer?.files[0]
-  if (!file) return
-  m3u8Url.value = `file:///${api.getPathForFile(file)}`
+	const file = event.dataTransfer?.files[0]
+	if (!file) return
+	m3u8Url.value = `file:///${api.getPathForFile(file)}`
 }
 
 function playlistLabel(playlist: PlaylistVariant): string {
-  const attr = playlist.attributes as Record<string, unknown> & {
-    RESOLUTION?: { width: number; height: number }
-    resolution?: { width: number; height: number }
-  }
-  if (attr.BANDWIDTH) return t('newTask.bandwidth', { value: String(attr.BANDWIDTH) })
-  if (attr.bandwidth) return t('newTask.bandwidth', { value: String(attr.bandwidth) })
-  if (attr.RESOLUTION) return t('newTask.resolution', { width: attr.RESOLUTION.width, height: attr.RESOLUTION.height })
-  if (attr.resolution) return t('newTask.resolution', { width: attr.resolution.width, height: attr.resolution.height })
-  return t('newTask.link', { uri: playlist.uri })
+	const attr = playlist.attributes as Record<string, unknown> & {
+		RESOLUTION?: { width: number; height: number }
+		resolution?: { width: number; height: number }
+	}
+	if (attr.BANDWIDTH) return t('newTask.bandwidth', { value: String(attr.BANDWIDTH) })
+	if (attr.bandwidth) return t('newTask.bandwidth', { value: String(attr.bandwidth) })
+	if (attr.RESOLUTION) return t('newTask.resolution', { width: attr.RESOLUTION.width, height: attr.RESOLUTION.height })
+	if (attr.resolution) return t('newTask.resolution', { width: attr.resolution.width, height: attr.resolution.height })
+	return t('newTask.link', { uri: playlist.uri })
 }
 
 function notify(reply: Pick<TaskAddReply, 'code' | 'messageKey' | 'params'>): void {
-  if (!reply.messageKey) return
-  ElNotification({
-    title: t('common.notice'),
-    type: reply.code === 0 ? 'success' : 'error',
-    message: t(`addTask.${reply.messageKey}`, reply.params ?? {}),
-    showClose: true,
-    duration: 3000,
-    position: 'bottom-right'
-  })
+	if (!reply.messageKey) return
+	ElNotification({
+		title: t('common.notice'),
+		type: reply.code === 0 ? 'success' : 'error',
+		message: t(`addTask.${reply.messageKey}`, reply.params ?? {}),
+		showClose: true,
+		duration: 3000,
+		position: 'bottom-right'
+	})
 }
 
 async function submit(): Promise<void> {
-  if (!m3u8Url.value) {
-    ElMessage({ type: 'error', message: t('newTask.invalidSource'), offset: 100, duration: 1000 })
-    return
-  }
-  let url = m3u8Url.value
-  if (playlistUri.value) {
-    const uri = playlistUri.value
-    // TODO(bug D10): relative variant URIs without a leading "/" are passed on unresolved.
-    url = uri[0] === '/' ? url.substring(0, url.indexOf('/', 10)) + uri : uri
-  }
+	if (!m3u8Url.value) {
+		ElMessage({ type: 'error', message: t('newTask.invalidSource'), offset: 100, duration: 1000 })
+		return
+	}
+	let url = m3u8Url.value
+	if (playlistUri.value) {
+		const uri = playlistUri.value
+		// TODO(bug D10): relative variant URIs without a leading "/" are passed on unresolved.
+		url = uri[0] === '/' ? url.substring(0, url.indexOf('/', 10)) + uri : uri
+	}
 
-  messageKey.value = 'checking'
-  failed.value = false
-  checking.value = true
-  try {
-    const reply = await api.invoke('tasks:add', {
-      url,
-      headers: sharedForm.value.headers,
-      myKeyIV: myKeyIV.value,
-      taskName: taskName.value,
-      taskIsDelTs: sharedForm.value.taskIsDelTs,
-      url_prefix: urlPrefix.value
-    })
-    if (reply.code === 1 && reply.playlists?.length) {
-      playlists.value = reply.playlists
-      playlistUri.value = reply.playlists[0].uri
-      messageKey.value = 'chooseQuality'
-      return
-    }
-    visible.value = false
-    notify(reply)
-  } catch {
-    failed.value = true
-    notify({ code: -1, messageKey: 'parseFailed' })
-  } finally {
-    checking.value = false
-  }
+	messageKey.value = 'checking'
+	failed.value = false
+	checking.value = true
+	try {
+		const reply = await api.invoke('tasks:add', {
+			url,
+			headers: sharedForm.value.headers,
+			myKeyIV: myKeyIV.value,
+			taskName: taskName.value,
+			taskIsDelTs: sharedForm.value.taskIsDelTs,
+			url_prefix: urlPrefix.value
+		})
+		if (reply.code === 1 && reply.playlists?.length) {
+			playlists.value = reply.playlists
+			playlistUri.value = reply.playlists[0].uri
+			messageKey.value = 'chooseQuality'
+			return
+		}
+		visible.value = false
+		notify(reply)
+	} catch {
+		failed.value = true
+		notify({ code: -1, messageKey: 'parseFailed' })
+	} finally {
+		checking.value = false
+	}
 }
 </script>
 
 <template>
-  <el-dialog v-model="visible" :title="t('newTask.title')" width="60%" :close-on-click-modal="false" :close-on-press-escape="false">
-    <el-form label-width="auto" class="new-task-form">
-      <el-form-item :label="t('newTask.source')">
-        <div class="drop-zone" @drop.prevent="onDrop" @dragover.prevent @dragenter.prevent>
-          <el-input v-model="m3u8Url" :placeholder="t('newTask.sourcePlaceholder')" @input="onUrlChange">
-            <template #prefix><el-icon><Link /></el-icon></template>
-            <template #suffix><el-icon class="clickable" :title="t('newTask.chooseFile')" @click="chooseFile"><FolderOpened /></el-icon></template>
-          </el-input>
-        </div>
-      </el-form-item>
-      <el-form-item v-if="playlists.length" :label="t('newTask.quality')">
-        <el-select v-model="playlistUri" :placeholder="t('newTask.qualityPlaceholder')" class="full-width">
-          <el-option v-for="playlist in playlists" :key="playlist.uri" :label="playlistLabel(playlist)" :value="playlist.uri" />
-        </el-select>
-      </el-form-item>
-      <el-form-item :label="t('newTask.taskName')">
-        <el-input v-model="taskName" :placeholder="t('newTask.taskNamePlaceholder')" />
-      </el-form-item>
-      <el-form-item v-if="m3u8Url.startsWith('file:///')" :label="t('newTask.urlPrefix')">
-        <el-tooltip effect="light" placement="top-start">
-          <template #content>
-            <p class="help-line">{{ t('newTask.urlPrefixHelp1') }}</p>
-            <p class="help-line">{{ t('newTask.urlPrefixHelp2') }}</p>
-          </template>
-          <el-input v-model="urlPrefix" :placeholder="t('newTask.urlPrefixPlaceholder')" />
-        </el-tooltip>
-      </el-form-item>
-      <el-form-item :label="t('newTask.headers')">
-        <el-input v-model="sharedForm.headers" type="textarea" :rows="4" :placeholder="t('newTask.headersPlaceholder')" />
-      </el-form-item>
-      <el-form-item :label="t('newTask.key')">
-        <el-tooltip effect="light" placement="top-start">
-          <template #content>
-            <p class="help-line">{{ t('newTask.keyHelp') }}</p>
-            <p class="help-line">{{ t('newTask.keyHelpExample') }}</p>
-            <p class="help-line mono">ABABABABABBBBBBBABABABABABBBBBBBABABABABABBBBBBBABABABABABBBBBBB</p>
-            <p class="help-line">{{ t('newTask.keyHelpOr') }}</p>
-            <p class="help-line mono">ABABABABABBBBBBBABABABABABBBBBBB</p>
-          </template>
-          <el-input v-model="myKeyIV" :placeholder="t('newTask.keyPlaceholder')" />
-        </el-tooltip>
-      </el-form-item>
-      <el-form-item :label="t('newTask.afterMerge')">
-        <el-checkbox v-model="sharedForm.taskIsDelTs">{{ t('newTask.deleteSegments') }}</el-checkbox>
-      </el-form-item>
-    </el-form>
-    <template #footer>
-      <div class="dialog-footer">
-        <el-alert :title="failed ? t('addTask.parseFailed') : t(`newTask.${messageKey}`)" type="error" :closable="false" class="dialog-message" />
-        <el-button type="primary" class="dialog-ok" :loading="checking" @click="submit">{{ t('newTask.ok') }}</el-button>
-      </div>
-    </template>
-  </el-dialog>
+	<el-dialog v-model="visible" :title="t('newTask.title')" width="60%" :close-on-click-modal="false" :close-on-press-escape="false">
+		<el-form label-width="auto" class="new-task-form">
+			<el-form-item :label="t('newTask.source')">
+				<div class="drop-zone" @drop.prevent="onDrop" @dragover.prevent @dragenter.prevent>
+					<el-input v-model="m3u8Url" :placeholder="t('newTask.sourcePlaceholder')" @input="onUrlChange">
+						<template #prefix><el-icon><Link /></el-icon></template>
+						<template #suffix><el-icon class="clickable" :title="t('newTask.chooseFile')" @click="chooseFile"><FolderOpened /></el-icon></template>
+					</el-input>
+				</div>
+			</el-form-item>
+			<el-form-item v-if="playlists.length" :label="t('newTask.quality')">
+				<el-select v-model="playlistUri" :placeholder="t('newTask.qualityPlaceholder')" class="full-width">
+					<el-option v-for="playlist in playlists" :key="playlist.uri" :label="playlistLabel(playlist)" :value="playlist.uri" />
+				</el-select>
+			</el-form-item>
+			<el-form-item :label="t('newTask.taskName')">
+				<el-input v-model="taskName" :placeholder="t('newTask.taskNamePlaceholder')" />
+			</el-form-item>
+			<el-form-item v-if="m3u8Url.startsWith('file:///')" :label="t('newTask.urlPrefix')">
+				<el-tooltip effect="light" placement="top-start">
+					<template #content>
+						<p class="help-line">{{ t('newTask.urlPrefixHelp1') }}</p>
+						<p class="help-line">{{ t('newTask.urlPrefixHelp2') }}</p>
+					</template>
+					<el-input v-model="urlPrefix" :placeholder="t('newTask.urlPrefixPlaceholder')" />
+				</el-tooltip>
+			</el-form-item>
+			<el-form-item :label="t('newTask.headers')">
+				<el-input v-model="sharedForm.headers" type="textarea" :rows="4" :placeholder="t('newTask.headersPlaceholder')" />
+			</el-form-item>
+			<el-form-item :label="t('newTask.key')">
+				<el-tooltip effect="light" placement="top-start">
+					<template #content>
+						<p class="help-line">{{ t('newTask.keyHelp') }}</p>
+						<p class="help-line">{{ t('newTask.keyHelpExample') }}</p>
+						<p class="help-line mono">ABABABABABBBBBBBABABABABABBBBBBBABABABABABBBBBBBABABABABABBBBBBB</p>
+						<p class="help-line">{{ t('newTask.keyHelpOr') }}</p>
+						<p class="help-line mono">ABABABABABBBBBBBABABABABABBBBBBB</p>
+					</template>
+					<el-input v-model="myKeyIV" :placeholder="t('newTask.keyPlaceholder')" />
+				</el-tooltip>
+			</el-form-item>
+			<el-form-item :label="t('newTask.afterMerge')">
+				<el-checkbox v-model="sharedForm.taskIsDelTs">{{ t('newTask.deleteSegments') }}</el-checkbox>
+			</el-form-item>
+		</el-form>
+		<template #footer>
+			<div class="dialog-footer">
+				<el-alert :title="failed ? t('addTask.parseFailed') : t(`newTask.${messageKey}`)" type="error" :closable="false" class="dialog-message" />
+				<el-button type="primary" class="dialog-ok" :loading="checking" @click="submit">{{ t('newTask.ok') }}</el-button>
+			</div>
+		</template>
+	</el-dialog>
 </template>

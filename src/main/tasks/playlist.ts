@@ -19,39 +19,39 @@ const MAX_VARIANT_HOPS = 5
  * TODO(bug D28): separate audio renditions (EXT-X-MEDIA TYPE=AUDIO) are ignored.
  */
 export async function loadPlaylist(src: string, headers: Record<string, string>): Promise<{ url: string; manifest: Manifest }> {
-  let url = src
-  let parser = new Parser()
+	let url = src
+	let parser = new Parser()
 
-  if (isFileUrl(url)) {
-    parser.push(fs.readFileSync(fileUrlToPath(url), 'utf8'))
-    parser.end()
-    return { url, manifest: parser.manifest }
-  }
+	if (isFileUrl(url)) {
+		parser.push(fs.readFileSync(fileUrlToPath(url), 'utf8'))
+		parser.end()
+		return { url, manifest: parser.manifest }
+	}
 
-  let hops = 0
-  for (let attempt = 0; attempt < 3; attempt++) {
-    logger.info(`got ${url} index:${attempt}`)
-    let body: string | undefined
-    try {
-      body = await getText(url, headers)
-    } catch (error) {
-      logger.error(error)
-    }
-    if (!body) continue
+	let hops = 0
+	for (let attempt = 0; attempt < 3; attempt++) {
+		logger.info(`got ${url} index:${attempt}`)
+		let body: string | undefined
+		try {
+			body = await getText(url, headers)
+		} catch (error) {
+			logger.error(error)
+		}
+		if (!body) continue
 
-    parser.push(body)
-    parser.end()
-    const { segments, playlists } = parser.manifest
-    if (!segments.length && playlists?.length && hops < MAX_VARIANT_HOPS) {
-      const variant = playlists[0].uri
-      url = new URL(variant, url).toString()
-      logger.info(`redirect ${variant} to ${url} index:${attempt}`)
-      parser = new Parser()
-      hops++
-      attempt = 0 // as before: the variant gets the remaining two attempts
-      continue
-    }
-    break
-  }
-  return { url, manifest: parser.manifest }
+		parser.push(body)
+		parser.end()
+		const { segments, playlists } = parser.manifest
+		if (!segments.length && playlists?.length && hops < MAX_VARIANT_HOPS) {
+			const variant = playlists[0].uri
+			url = new URL(variant, url).toString()
+			logger.info(`redirect ${variant} to ${url} index:${attempt}`)
+			parser = new Parser()
+			hops++
+			attempt = 0 // as before: the variant gets the remaining two attempts
+			continue
+		}
+		break
+	}
+	return { url, manifest: parser.manifest }
 }

@@ -21,26 +21,26 @@ let current: Locale = BASE_LOCALE
 
 /** The supported language closest to the OS's preferred languages. */
 export function systemLocale(): Locale {
-  return detectLocale(app.getPreferredSystemLanguages())
+	return detectLocale(app.getPreferredSystemLanguages())
 }
 
 /** Resolves a Settings choice to a locale and makes it current. "system" follows the OS languages. */
 export function applyLanguage(setting: LanguageSetting): Locale {
-  current = setting === 'system' ? systemLocale() : setting
-  return current
+	current = setting === 'system' ? systemLocale() : setting
+	return current
 }
 
 export function currentLocale(): Locale {
-  return current
+	return current
 }
 
 function lookup(messages: Messages, key: string): string | undefined {
-  let node: unknown = messages
-  for (const part of key.split('.')) {
-    if (typeof node !== 'object' || node === null) return undefined
-    node = (node as Record<string, unknown>)[part]
-  }
-  return typeof node === 'string' ? node : undefined
+	let node: unknown = messages
+	for (const part of key.split('.')) {
+		if (typeof node !== 'object' || node === null) return undefined
+		node = (node as Record<string, unknown>)[part]
+	}
+	return typeof node === 'string' ? node : undefined
 }
 
 /**
@@ -49,7 +49,7 @@ function lookup(messages: Messages, key: string): string | undefined {
  * as-is, because some libraries fill them in themselves (e.g. "{selection}").
  */
 export function t(key: MessageKey, params?: MessageParams): string {
-  const message = lookup(catalogs[current], key) ?? lookup(catalogs[BASE_LOCALE], key) ?? key
-  if (!params) return message
-  return message.replace(/\{(\w+)\}/g, (match, name: string) => (name in params ? String(params[name]) : match))
+	const message = lookup(catalogs[current], key) ?? lookup(catalogs[BASE_LOCALE], key) ?? key
+	if (!params) return message
+	return message.replace(/\{(\w+)\}/g, (match, name: string) => (name in params ? String(params[name]) : match))
 }

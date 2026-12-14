@@ -11,8 +11,8 @@ import { getMaxConcurrentDownloads } from '../settings'
  */
 
 interface Entry {
-  task: VideoTask
-  run: () => Promise<void>
+	task: VideoTask
+	run: () => Promise<void>
 }
 
 const waiting: Entry[] = []
@@ -23,43 +23,43 @@ let active = 0
  * starts next, without interrupting running ones). Returns true if it started right away.
  */
 export function enqueue(task: VideoTask, run: () => Promise<void>, front = false): boolean {
-  const entry: Entry = { task, run }
-  if (front) waiting.unshift(entry)
-  else waiting.push(entry)
-  pumpQueue()
-  return !waiting.includes(entry)
+	const entry: Entry = { task, run }
+	if (front) waiting.unshift(entry)
+	else waiting.push(entry)
+	pumpQueue()
+	return !waiting.includes(entry)
 }
 
 /** Takes the task with this id out of the queue; returns its waiting records (empty if it wasn't waiting). */
 export function dequeue(id: number): VideoTask[] {
-  const removed: VideoTask[] = []
-  for (let i = waiting.length - 1; i >= 0; i--) {
-    if (waiting[i].task.id === id) removed.unshift(...waiting.splice(i, 1).map((entry) => entry.task))
-  }
-  return removed
+	const removed: VideoTask[] = []
+	for (let i = waiting.length - 1; i >= 0; i--) {
+		if (waiting[i].task.id === id) removed.unshift(...waiting.splice(i, 1).map((entry) => entry.task))
+	}
+	return removed
 }
 
 /** Whether a task with this id is waiting in the queue. */
 export function isQueued(id: number): boolean {
-  return waiting.some((entry) => entry.task.id === id)
+	return waiting.some((entry) => entry.task.id === id)
 }
 
 export function clearQueue(): void {
-  waiting.length = 0
+	waiting.length = 0
 }
 
 /** Starts waiting tasks while slots are free. Called on enqueue, when a run ends and when the limit changes. */
 export function pumpQueue(): void {
-  const limit = getMaxConcurrentDownloads()
-  while (active < limit && waiting.length) {
-    const entry = waiting.shift()!
-    active++
-    Promise.resolve()
-      .then(entry.run)
-      .catch((error: unknown) => logger.error(error instanceof Error ? (error.stack ?? error.message) : String(error)))
-      .finally(() => {
-        active--
-        pumpQueue()
-      })
-  }
+	const limit = getMaxConcurrentDownloads()
+	while (active < limit && waiting.length) {
+		const entry = waiting.shift()!
+		active++
+		Promise.resolve()
+			.then(entry.run)
+			.catch((error: unknown) => logger.error(error instanceof Error ? (error.stack ?? error.message) : String(error)))
+			.finally(() => {
+				active--
+				pumpQueue()
+			})
+	}
 }

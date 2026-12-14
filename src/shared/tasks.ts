@@ -19,16 +19,16 @@ export type TaskAction = 'pause' | 'resume' | 'retry' | 'stop'
 
 /** The action button a task shows, or null when there's nothing to do (finished, interrupted live recording). */
 export function taskAction(task: VideoTask): TaskAction | null {
-  const key = task.status.key
-  if (task.isLiving) return ACTIVE_LIVE_STATUSES.includes(key) ? 'stop' : null
-  if (ACTIVE_VOD_STATUSES.includes(key)) return 'pause'
-  if (PAUSED_STATUSES.includes(key)) return 'resume'
-  if (FAILED_VOD_STATUSES.includes(key)) return 'retry'
-  return null
+	const key = task.status.key
+	if (task.isLiving) return ACTIVE_LIVE_STATUSES.includes(key) ? 'stop' : null
+	if (ACTIVE_VOD_STATUSES.includes(key)) return 'pause'
+	if (PAUSED_STATUSES.includes(key)) return 'resume'
+	if (FAILED_VOD_STATUSES.includes(key)) return 'retry'
+	return null
 }
 
 /** An on-demand task whose segments may still be in its folder: deleting it asks whether to remove them. */
 export function isUnfinishedVod(task: VideoTask): boolean {
-  const key = task.status.key
-  return !task.isLiving && (ACTIVE_VOD_STATUSES.includes(key) || PAUSED_STATUSES.includes(key) || FAILED_VOD_STATUSES.includes(key))
+	const key = task.status.key
+	return !task.isLiving && (ACTIVE_VOD_STATUSES.includes(key) || PAUSED_STATUSES.includes(key) || FAILED_VOD_STATUSES.includes(key))
 }

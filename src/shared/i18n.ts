@@ -20,24 +20,24 @@ export const BASE_LOCALE: Locale = 'en'
  * picker regardless of the UI language.
  */
 export const LOCALE_NAMES: Record<Locale, string> = {
-  en: en.meta.name,
-  'zh-HK': zhHK.meta.name,
-  'zh-CN': zhCN.meta.name,
-  ja: ja.meta.name,
-  de: de.meta.name
+	en: en.meta.name,
+	'zh-HK': zhHK.meta.name,
+	'zh-CN': zhCN.meta.name,
+	ja: ja.meta.name,
+	de: de.meta.name
 }
 
 /** Dotted paths of all string leaves of a message catalog, e.g. "native.tray.quit". */
 export type MessageLeaves<T, Prefix extends string = ''> = {
-  [K in keyof T & string]: T[K] extends string ? `${Prefix}${K}` : MessageLeaves<T[K], `${Prefix}${K}.`>
+	[K in keyof T & string]: T[K] extends string ? `${Prefix}${K}` : MessageLeaves<T[K], `${Prefix}${K}.`>
 }[keyof T & string]
 
 export function isLocale(value: unknown): value is Locale {
-  return typeof value === 'string' && (LOCALES as readonly string[]).includes(value)
+	return typeof value === 'string' && (LOCALES as readonly string[]).includes(value)
 }
 
 export function isLanguageSetting(value: unknown): value is LanguageSetting {
-  return value === 'system' || isLocale(value)
+	return value === 'system' || isLocale(value)
 }
 
 /**
@@ -46,16 +46,16 @@ export function isLanguageSetting(value: unknown): value is LanguageSetting {
  * any region maps to zh-HK, Simplified to zh-CN. Falls back to English.
  */
 export function detectLocale(preferred: readonly string[]): Locale {
-  for (const tag of preferred) {
-    const lower = tag.toLowerCase()
-    const [language] = lower.split(/[-_]/)
-    if (language === 'zh') {
-      if (/hant|-tw|-hk|-mo|_tw|_hk|_mo/.test(lower)) return 'zh-HK'
-      return 'zh-CN'
-    }
-    if (language === 'ja') return 'ja'
-    if (language === 'de') return 'de'
-    if (language === 'en') return 'en'
-  }
-  return BASE_LOCALE
+	for (const tag of preferred) {
+		const lower = tag.toLowerCase()
+		const [language] = lower.split(/[-_]/)
+		if (language === 'zh') {
+			if (/hant|-tw|-hk|-mo|_tw|_hk|_mo/.test(lower)) return 'zh-HK'
+			return 'zh-CN'
+		}
+		if (language === 'ja') return 'ja'
+		if (language === 'de') return 'de'
+		if (language === 'en') return 'en'
+	}
+	return BASE_LOCALE
 }

@@ -26,43 +26,43 @@ const elementLocales = { en: epEn, 'zh-HK': epZhHk, 'zh-CN': epZhCn, ja: epJa, d
 
 /** The main process opens each page with ?lang=<locale>, so the first paint is already translated. */
 function initialLocale(): Locale {
-  const lang = new URLSearchParams(location.search).get('lang')
-  return isLocale(lang) ? lang : BASE_LOCALE
+	const lang = new URLSearchParams(location.search).get('lang')
+	return isLocale(lang) ? lang : BASE_LOCALE
 }
 
 const current = ref<Locale>(initialLocale())
 
 export const i18n = createI18n<[MessageSchema], Locale, false>({
-  legacy: false,
-  locale: current.value,
-  fallbackLocale: BASE_LOCALE,
-  messages
+	legacy: false,
+	locale: current.value,
+	fallbackLocale: BASE_LOCALE,
+	messages
 })
 
 export const elementLocale = computed(() => elementLocales[current.value])
 
 export function setLocale(locale: Locale): void {
-  current.value = locale
-  i18n.global.locale.value = locale
-  // Also picks the right CJK glyph variants (Traditional / Simplified / Japanese).
-  document.documentElement.lang = locale
+	current.value = locale
+	i18n.global.locale.value = locale
+	// Also picks the right CJK glyph variants (Traditional / Simplified / Japanese).
+	document.documentElement.lang = locale
 }
 
 /** A translate function whose keys are checked at compile time (vue-i18n's own t() accepts any string). */
 export type Translate = {
-  (key: MessageKey, params?: MessageParams): string
-  /** Plural messages ("one | many"): `count` picks the form and fills {count}. */
-  (key: MessageKey, count: number): string
+	(key: MessageKey, params?: MessageParams): string
+	/** Plural messages ("one | many"): `count` picks the form and fills {count}. */
+	(key: MessageKey, count: number): string
 }
 
 function wrap(t: (key: string, arg: MessageParams | number) => string): Translate {
-  return ((key: MessageKey, arg?: MessageParams | number) => t(key, arg ?? {})) as Translate
+	return ((key: MessageKey, arg?: MessageParams | number) => t(key, arg ?? {})) as Translate
 }
 
 /** Use in components (inside setup). Reactive: re-renders when the language changes. */
 export function useT(): Translate {
-  const { t } = useI18n()
-  return wrap(t as (key: string, arg: MessageParams | number) => string)
+	const { t } = useI18n()
+	return wrap(t as (key: string, arg: MessageParams | number) => string)
 }
 
 /** Use outside components (e.g. composables that run on demand). */

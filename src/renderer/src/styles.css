@@ -1,380 +1,380 @@
 /* Keeps the original app's look: blue title bar with the tabs in it, light grey body. */
 :root {
-  --brand: #009afb;
-  --page: #f3f3f3;
-  --panel: #f8f8f8;
-  --header-text: #f3f3f3;
+	--brand: #009afb;
+	--page: #f3f3f3;
+	--panel: #f8f8f8;
+	--header-text: #f3f3f3;
 }
 
 *,
 *::before,
 *::after {
-  box-sizing: border-box;
+	box-sizing: border-box;
 }
 
 html,
 body,
 #app {
-  height: 100%;
-  margin: 0;
-  overflow: hidden;
-  background: var(--page);
+	height: 100%;
+	margin: 0;
+	overflow: hidden;
+	background: var(--page);
 }
 
 .app {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
+	display: flex;
+	flex-direction: column;
+	height: 100%;
 }
 
 /* ---- Title bar (frameless window: this is the drag handle) ---- */
 .app-header {
-  flex: none;
-  height: 44px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  background: var(--brand);
-  -webkit-app-region: drag;
-  user-select: none;
+	flex: none;
+	height: 44px;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	background: var(--brand);
+	-webkit-app-region: drag;
+	user-select: none;
 }
 
 .app-header .title {
-  margin-left: 12px;
-  font-weight: 600;
-  font-size: 16px;
-  color: var(--header-text);
+	margin-left: 12px;
+	font-weight: 600;
+	font-size: 16px;
+	color: var(--header-text);
 }
 
 .system-tool {
-  display: flex;
-  height: 100%;
-  -webkit-app-region: no-drag;
+	display: flex;
+	height: 100%;
+	-webkit-app-region: no-drag;
 }
 
 .system-tool .tool-button,
 .system-tool .tool-button + .tool-button {
-  width: 44px;
-  height: 100%;
-  margin: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  color: var(--header-text);
-  font-size: 18px;
+	width: 44px;
+	height: 100%;
+	margin: 0;
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+	color: var(--header-text);
+	font-size: 18px;
 }
 
 .system-tool .tool-button:hover,
 .system-tool .tool-button:focus-visible {
-  background: #d71526;
-  color: #fff;
+	background: #d71526;
+	color: #fff;
 }
 
 /* ---- Tabs ---- */
 .main-tabs.el-tabs--border-card {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  border: 0;
-  background: transparent;
-  box-shadow: none;
+	flex: 1;
+	min-height: 0;
+	display: flex;
+	flex-direction: column;
+	border: 0;
+	background: transparent;
+	box-shadow: none;
 }
 
 .main-tabs.el-tabs--border-card > .el-tabs__header {
-  flex: none;
-  padding: 0 10px;
-  border: 0;
-  background: var(--brand);
-  -webkit-app-region: drag;
+	flex: none;
+	padding: 0 10px;
+	border: 0;
+	background: var(--brand);
+	-webkit-app-region: drag;
 }
 
 .main-tabs.el-tabs--border-card > .el-tabs__header .el-tabs__item {
-  border: 0;
-  color: #fff;
-  font-size: 16px;
-  -webkit-app-region: no-drag;
+	border: 0;
+	color: #fff;
+	font-size: 16px;
+	-webkit-app-region: no-drag;
 }
 
 .main-tabs.el-tabs--border-card > .el-tabs__header .el-tabs__item.is-active {
-  color: var(--brand);
-  background: var(--page);
+	color: var(--brand);
+	background: var(--page);
 }
 
 .main-tabs.el-tabs--border-card > .el-tabs__header .el-tabs__item:not(.is-disabled):hover {
-  color: #fff;
-  opacity: 0.85;
+	color: #fff;
+	opacity: 0.85;
 }
 
 .main-tabs.el-tabs--border-card > .el-tabs__header .el-tabs__item.is-active:hover {
-  color: var(--brand);
-  opacity: 1;
+	color: var(--brand);
+	opacity: 1;
 }
 
 .main-tabs > .el-tabs__content {
-  flex: 1;
-  min-height: 0;
-  padding: 16px 4%;
+	flex: 1;
+	min-height: 0;
+	padding: 16px 4%;
 }
 
 .main-tabs > .el-tabs__content > .el-tab-pane {
-  height: 100%;
+	height: 100%;
 }
 
 /* ---- Download tab ---- */
 .task-tab {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
+	display: flex;
+	flex-direction: column;
+	height: 100%;
 }
 
 .toolbar {
-  flex: none;
-  display: flex;
-  gap: 16px;
+	flex: none;
+	display: flex;
+	gap: 16px;
 }
 
 .task-list {
-  flex: 1;
-  min-height: 0;
-  margin: 12px 0 0;
-  padding: 10px 0;
-  list-style: none;
-  overflow-y: auto;
-  background: var(--panel);
+	flex: 1;
+	min-height: 0;
+	margin: 12px 0 0;
+	padding: 10px 0;
+	list-style: none;
+	overflow-y: auto;
+	background: var(--panel);
 }
 
 /* A row: icon | URL over name/time/status | buttons. A grid rather than fixed
-   positions, because label and button widths vary a lot between languages. */
+	 positions, because label and button widths vary a lot between languages. */
 .task-list .item {
-  display: grid;
-  grid-template-columns: 64px minmax(0, 1fr) auto;
-  gap: 10px;
-  align-items: stretch;
-  min-height: 64px;
-  margin: 0 0 10px;
-  padding: 5px;
-  border-bottom: 1px solid #ececec;
+	display: grid;
+	grid-template-columns: 64px minmax(0, 1fr) auto;
+	gap: 10px;
+	align-items: stretch;
+	min-height: 64px;
+	margin: 0 0 10px;
+	padding: 5px;
+	border-bottom: 1px solid #ececec;
 }
 
 .task-list .m3u8-icon {
-  background: url('./assets/m3u8.png') no-repeat left center / contain;
+	background: url('./assets/m3u8.png') no-repeat left center / contain;
 }
 
 .task-list .info {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  min-width: 0;
-  padding: 2px 0;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	min-width: 0;
+	padding: 2px 0;
 }
 
 .task-list .link {
-  width: 100%;
-  border: 0;
-  padding: 0;
-  background: transparent;
-  font: inherit;
-  font-size: 14px;
-  color: #303133;
-  text-overflow: ellipsis;
-  outline: none;
+	width: 100%;
+	border: 0;
+	padding: 0;
+	background: transparent;
+	font: inherit;
+	font-size: 14px;
+	color: #303133;
+	text-overflow: ellipsis;
+	outline: none;
 }
 
 .task-list .meta {
-  display: flex;
-  gap: 24px;
-  min-width: 0;
-  font-size: 14px;
-  color: #606266;
-  white-space: nowrap;
+	display: flex;
+	gap: 24px;
+	min-width: 0;
+	font-size: 14px;
+	color: #606266;
+	white-space: nowrap;
 }
 
 .task-list .meta .label {
-  margin-right: 4px;
+	margin-right: 4px;
 }
 
 .task-list .name .value {
-  display: inline-block;
-  max-width: 140px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  vertical-align: bottom;
+	display: inline-block;
+	max-width: 140px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	vertical-align: bottom;
 }
 
 .task-list .status {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
 }
 
 .task-list .opt {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 4px;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 4px;
 }
 
 .task-list .opt .top,
 .task-list .opt .bottom {
-  display: flex;
-  gap: 4px;
+	display: flex;
+	gap: 4px;
 }
 
 .task-list .opt .el-button + .el-button {
-  margin-left: 0;
+	margin-left: 0;
 }
 
 .empty-hint {
-  margin-top: 10px;
-  height: 100px;
+	margin-top: 10px;
+	height: 100px;
 }
 
 /* ---- New task dialog ---- */
 .new-task-form .el-form-item {
-  margin-bottom: 10px;
+	margin-bottom: 10px;
 }
 
 .drop-zone {
-  width: 100%;
+	width: 100%;
 }
 
 .full-width {
-  width: 100%;
+	width: 100%;
 }
 
 .clickable {
-  cursor: pointer;
+	cursor: pointer;
 }
 
 .dialog-footer {
-  display: flex;
-  gap: 16px;
-  align-items: center;
+	display: flex;
+	gap: 16px;
+	align-items: center;
 }
 
 .dialog-message {
-  flex: 1;
+	flex: 1;
 }
 
 .dialog-ok {
-  width: 30%;
+	width: 30%;
 }
 
 .help-line {
-  margin: 0 0 4px;
-  max-width: 520px;
-  line-height: 1.5;
+	margin: 0 0 4px;
+	max-width: 520px;
+	line-height: 1.5;
 }
 
 .help-line.mono {
-  font-family: ui-monospace, Menlo, Consolas, monospace;
+	font-family: ui-monospace, Menlo, Consolas, monospace;
 }
 
 .language-select {
-  width: 240px;
+	width: 240px;
 }
 
 /* Settings: a two-column grid, so the label column fits the longest label in every language. */
 .settings-tab {
-  display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
-  gap: 12px;
-  align-items: center;
+	display: grid;
+	grid-template-columns: max-content minmax(0, 1fr);
+	gap: 12px;
+	align-items: center;
 }
 
 .settings-tab .form-row {
-  display: contents;
+	display: contents;
 }
 
 .settings-tab .form-row .row-label {
-  width: auto;
+	width: auto;
 }
 
 .settings-tab .row-body {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-width: 0;
 }
 
 .settings-tab .count-input {
-  flex: none;
-  width: 120px;
+	flex: none;
+	width: 120px;
 }
 
 /* The help icon after a label: its explanation shows as a tooltip on hover or focus. */
 .settings-tab .row-help {
-  margin-left: 4px;
-  vertical-align: -2px;
-  color: #c0c4cc;
-  cursor: help;
-  outline: none;
+	margin-left: 4px;
+	vertical-align: -2px;
+	color: #c0c4cc;
+	cursor: help;
+	outline: none;
 }
 
 .settings-tab .row-help:hover,
 .settings-tab .row-help:focus-visible {
-  color: var(--el-color-primary);
+	color: var(--el-color-primary);
 }
 
 .settings-tip {
-  max-width: 320px;
-  line-height: 1.5;
+	max-width: 320px;
+	line-height: 1.5;
 }
 
 /* ---- Batch / merge / settings tabs ---- */
 .batch-form {
-  margin-right: 65px;
+	margin-right: 65px;
 }
 
 .wide-button {
-  min-width: 160px;
+	min-width: 160px;
 }
 
 .form-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 12px;
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin-bottom: 12px;
 }
 
 .form-row .row-label {
-  flex: none;
-  width: 110px;
-  text-align: right;
-  color: #606266;
-  font-size: 14px;
+	flex: none;
+	width: 110px;
+	text-align: right;
+	color: #606266;
+	font-size: 14px;
 }
 
 .form-row .row-field {
-  flex: 1;
-  min-width: 0;
+	flex: 1;
+	min-width: 0;
 }
 
 .form-row.actions {
-  padding-left: 122px;
-  flex-wrap: wrap;
+	padding-left: 122px;
+	flex-wrap: wrap;
 }
 
 .form-row.actions .count {
-  margin-left: auto;
-  color: #606266;
-  font-size: 14px;
+	margin-left: auto;
+	color: #606266;
+	font-size: 14px;
 }
 
 .form-row.result {
-  align-items: center;
+	align-items: center;
 }
 
 .form-row .el-button + .el-button {
-  margin-left: 0;
+	margin-left: 0;
 }
 
 /* ---- Delete confirmation ---- */
 .delete-dialog .delete-message {
-  margin: 0 0 12px;
-  line-height: 1.6;
-  word-break: break-word;
+	margin: 0 0 12px;
+	line-height: 1.6;
+	word-break: break-word;
 }

@@ -8,9 +8,9 @@ import { settings } from '../settings'
  * kept from the original app.
  */
 export function taskDir(safeName: string): string {
-  const saveDir = settings.get('SaveVideoDir')
-  // TODO(bug D25): tasks with the same name share (and overwrite) one folder.
-  if (saveDir) return path.join(saveDir, safeName)
-  // TODO(bug D22): this fallback is inside the app (bundle) when packaged.
-  return path.join(app.getAppPath().replace(/resources\\app\.asar$/g, ''), 'download', safeName)
+	const saveDir = settings.get('SaveVideoDir')
+	// TODO(bug D25): tasks with the same name share (and overwrite) one folder.
+	if (saveDir) return path.join(saveDir, safeName)
+	// TODO(bug D22): this fallback is inside the app (bundle) when packaged.
+	return path.join(app.getAppPath().replace(/resources\\app\.asar$/g, ''), 'download', safeName)
 }

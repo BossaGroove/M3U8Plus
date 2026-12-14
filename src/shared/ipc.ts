@@ -1,13 +1,13 @@
 import type { LanguageSetting, Locale } from './i18n'
 import type {
-  ConfigDirReply,
-  LanguageReply,
-  MergeTsRequest,
-  MergeTsStatus,
-  TaskAddMultiRequest,
-  TaskAddReply,
-  TaskAddRequest,
-  VideoTask
+	ConfigDirReply,
+	LanguageReply,
+	MergeTsRequest,
+	MergeTsStatus,
+	TaskAddMultiRequest,
+	TaskAddReply,
+	TaskAddRequest,
+	VideoTask
 } from './types'
 
 /**
@@ -15,57 +15,57 @@ import type {
  * ipcMain.handle). Each entry is [arguments, result].
  */
 export interface InvokeChannels {
-  'app:get-version': [[], string]
-  'window:hide': [[], void]
-  'tasks:list': [[], VideoTask[]]
-  'tasks:add': [[request: TaskAddRequest], TaskAddReply]
-  'tasks:add-batch': [[request: TaskAddMultiRequest], TaskAddReply]
-  /**
-   * Removes a task after stopping its download (or recording). With `deleteFiles`, an on-demand task's
-   * segments and temporary files are deleted too. Returns the removed task, or null when the id is unknown.
-   */
-  'tasks:delete': [[id: number, deleteFiles: boolean], VideoTask | null]
-  /** Pauses an on-demand task (waiting or running); returns the task, or null when it can't be paused. */
-  'tasks:pause': [[id: number], VideoTask | null]
-  /** Resumes a paused on-demand task or retries a failed one; returns the task, or null when it can't. */
-  'tasks:resume': [[id: number], VideoTask | null]
-  /** Stops a live recording (it can't be resumed); returns the task, or null when it isn't recording. */
-  'tasks:stop': [[id: number], VideoTask | null]
-  'tasks:clear': [[], void]
-  'config:get': [[], ConfigDirReply]
-  'config:set-proxy': [[proxy: string], void]
-  /** Saves the language choice, applies it everywhere (also broadcast as locale-changed). */
-  'config:set-language': [[language: LanguageSetting], LanguageReply]
-  /** Saves the number of simultaneous downloads (CONCURRENT_DOWNLOADS range) and starts waiting tasks if slots opened. */
-  'config:set-max-downloads': [[count: number], number]
-  /** Saves the connections per download (CONNECTIONS_PER_DOWNLOAD range); running downloads switch to it at once. */
-  'config:set-connections': [[count: number], number]
-  /** Saves the segment timeout in seconds (SEGMENT_TIMEOUT range); applies to requests started from now on. */
-  'config:set-segment-timeout': [[seconds: number], number]
-  /** Saves the retries per segment (SEGMENT_RETRIES range); running downloads use it for their next failure. */
-  'config:set-segment-retries': [[count: number], number]
-  /** Folder picker for the save folder; returns the new config, or null when cancelled. */
-  'dialog:choose-save-dir': [[], ConfigDirReply | null]
-  /** File picker for a local .m3u8; returns a file:/// URL, or null when cancelled. */
-  'dialog:choose-m3u8': [[], string | null]
-  /** File picker for .ts files to merge; returns the chosen files, or null when cancelled. */
-  'dialog:choose-ts': [[], string[] | null]
-  /** Full paths of the .ts files in a folder (for a folder dropped on the merge tab). */
-  'fs:list-ts': [[dir: string], string[]]
-  'merge:start': [[request: MergeTsRequest], void]
-  'shell:open-dir': [[dir: string], void]
-  'shell:open-log-dir': [[], void]
-  'player:open': [[videoPath: string], void]
+	'app:get-version': [[], string]
+	'window:hide': [[], void]
+	'tasks:list': [[], VideoTask[]]
+	'tasks:add': [[request: TaskAddRequest], TaskAddReply]
+	'tasks:add-batch': [[request: TaskAddMultiRequest], TaskAddReply]
+	/**
+	 * Removes a task after stopping its download (or recording). With `deleteFiles`, an on-demand task's
+	 * segments and temporary files are deleted too. Returns the removed task, or null when the id is unknown.
+	 */
+	'tasks:delete': [[id: number, deleteFiles: boolean], VideoTask | null]
+	/** Pauses an on-demand task (waiting or running); returns the task, or null when it can't be paused. */
+	'tasks:pause': [[id: number], VideoTask | null]
+	/** Resumes a paused on-demand task or retries a failed one; returns the task, or null when it can't. */
+	'tasks:resume': [[id: number], VideoTask | null]
+	/** Stops a live recording (it can't be resumed); returns the task, or null when it isn't recording. */
+	'tasks:stop': [[id: number], VideoTask | null]
+	'tasks:clear': [[], void]
+	'config:get': [[], ConfigDirReply]
+	'config:set-proxy': [[proxy: string], void]
+	/** Saves the language choice, applies it everywhere (also broadcast as locale-changed). */
+	'config:set-language': [[language: LanguageSetting], LanguageReply]
+	/** Saves the number of simultaneous downloads (CONCURRENT_DOWNLOADS range) and starts waiting tasks if slots opened. */
+	'config:set-max-downloads': [[count: number], number]
+	/** Saves the connections per download (CONNECTIONS_PER_DOWNLOAD range); running downloads switch to it at once. */
+	'config:set-connections': [[count: number], number]
+	/** Saves the segment timeout in seconds (SEGMENT_TIMEOUT range); applies to requests started from now on. */
+	'config:set-segment-timeout': [[seconds: number], number]
+	/** Saves the retries per segment (SEGMENT_RETRIES range); running downloads use it for their next failure. */
+	'config:set-segment-retries': [[count: number], number]
+	/** Folder picker for the save folder; returns the new config, or null when cancelled. */
+	'dialog:choose-save-dir': [[], ConfigDirReply | null]
+	/** File picker for a local .m3u8; returns a file:/// URL, or null when cancelled. */
+	'dialog:choose-m3u8': [[], string | null]
+	/** File picker for .ts files to merge; returns the chosen files, or null when cancelled. */
+	'dialog:choose-ts': [[], string[] | null]
+	/** Full paths of the .ts files in a folder (for a folder dropped on the merge tab). */
+	'fs:list-ts': [[dir: string], string[]]
+	'merge:start': [[request: MergeTsRequest], void]
+	'shell:open-dir': [[dir: string], void]
+	'shell:open-log-dir': [[], void]
+	'player:open': [[videoPath: string], void]
 }
 
 /** Push messages from the main process to the UI, with their arguments. */
 export interface EventChannels {
-  'task-notify-create': [task: VideoTask]
-  'task-notify-update': [task: VideoTask]
-  'task-notify-end': [task: VideoTask]
-  'start-merge-ts-status': [status: MergeTsStatus]
-  /** Sent to every window when the language changes. */
-  'locale-changed': [locale: Locale]
+	'task-notify-create': [task: VideoTask]
+	'task-notify-update': [task: VideoTask]
+	'task-notify-end': [task: VideoTask]
+	'start-merge-ts-status': [status: MergeTsStatus]
+	/** Sent to every window when the language changes. */
+	'locale-changed': [locale: Locale]
 }
 
 export type InvokeChannel = keyof InvokeChannels
@@ -75,47 +75,47 @@ export type EventChannel = keyof EventChannels
 
 /** Runtime allowlists, checked by the preload script. */
 export const INVOKE_CHANNELS: readonly InvokeChannel[] = [
-  'app:get-version',
-  'window:hide',
-  'tasks:list',
-  'tasks:add',
-  'tasks:add-batch',
-  'tasks:delete',
-  'tasks:pause',
-  'tasks:resume',
-  'tasks:stop',
-  'tasks:clear',
-  'config:get',
-  'config:set-proxy',
-  'config:set-language',
-  'config:set-max-downloads',
-  'config:set-connections',
-  'config:set-segment-timeout',
-  'config:set-segment-retries',
-  'dialog:choose-save-dir',
-  'dialog:choose-m3u8',
-  'dialog:choose-ts',
-  'fs:list-ts',
-  'merge:start',
-  'shell:open-dir',
-  'shell:open-log-dir',
-  'player:open'
+	'app:get-version',
+	'window:hide',
+	'tasks:list',
+	'tasks:add',
+	'tasks:add-batch',
+	'tasks:delete',
+	'tasks:pause',
+	'tasks:resume',
+	'tasks:stop',
+	'tasks:clear',
+	'config:get',
+	'config:set-proxy',
+	'config:set-language',
+	'config:set-max-downloads',
+	'config:set-connections',
+	'config:set-segment-timeout',
+	'config:set-segment-retries',
+	'dialog:choose-save-dir',
+	'dialog:choose-m3u8',
+	'dialog:choose-ts',
+	'fs:list-ts',
+	'merge:start',
+	'shell:open-dir',
+	'shell:open-log-dir',
+	'player:open'
 ]
 export const EVENT_CHANNELS: readonly EventChannel[] = [
-  'task-notify-create',
-  'task-notify-update',
-  'task-notify-end',
-  'start-merge-ts-status',
-  'locale-changed'
+	'task-notify-create',
+	'task-notify-update',
+	'task-notify-end',
+	'start-merge-ts-status',
+	'locale-changed'
 ]
 
 /** What the preload script exposes to the UI as `window.api`. */
 export interface PreloadApi {
-  invoke<C extends InvokeChannel>(channel: C, ...args: InvokeArgs<C>): Promise<InvokeResult<C>>
-  /** Subscribes to a push message; returns an unsubscribe function. */
-  on<C extends EventChannel>(channel: C, listener: (...args: EventChannels[C]) => void): () => void
-  /** Local path of a dragged-and-dropped File ('' when it has none). */
-  getPathForFile(file: File): string
+	invoke<C extends InvokeChannel>(channel: C, ...args: InvokeArgs<C>): Promise<InvokeResult<C>>
+	/** Subscribes to a push message; returns an unsubscribe function. */
+	on<C extends EventChannel>(channel: C, listener: (...args: EventChannels[C]) => void): () => void
+	/** Local path of a dragged-and-dropped File ('' when it has none). */
+	getPathForFile(file: File): string
 }
 
 /** Custom URL scheme the player uses to stream local video files. */

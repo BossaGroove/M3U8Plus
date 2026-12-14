@@ -1,172 +1,172 @@
 {
-  "name": "m3u8-plus",
-  "productName": "M3U8 Plus",
-  "version": "1.0.0",
-  "description": "M3U8 Plus: download HLS (M3U8) video and live streams.",
-  "private": true,
-  "type": "module",
-  "main": "./out/main/index.js",
-  "author": {
-    "name": "BossaGroove"
-  },
-  "license": "MIT",
-  "repository": "github:BossaGroove/M3U8Plus",
-  "scripts": {
-    "dev": "electron-vite dev",
-    "start": "electron-vite preview",
-    "typecheck:node": "tsc --noEmit -p tsconfig.node.json --composite false",
-    "typecheck:web": "vue-tsc --noEmit -p tsconfig.web.json --composite false",
-    "check:locales": "node scripts/check-locales.mjs",
-    "typecheck": "yarn check:locales && yarn typecheck:node && yarn typecheck:web",
-    "build": "yarn typecheck && electron-vite build",
-    "postinstall": "electron-builder install-app-deps && node scripts/fetch-ffmpeg.mjs",
-    "fetch-ffmpeg": "node scripts/fetch-ffmpeg.mjs",
-    "pack-mac": "yarn build && electron-builder --mac --publish never",
-    "pack-win": "node scripts/fetch-ffmpeg.mjs win32-x64 && yarn build && electron-builder --win --publish never",
-    "release-mac": "yarn build && electron-builder --mac --publish always"
-  },
-  "dependencies": {
-    "electron-context-menu": "^5.1.0",
-    "electron-store": "^12.0.0",
-    "got": "^16.3.2",
-    "hpagent": "^1.2.0",
-    "m3u8-parser": "^7.2.1",
-    "p-queue": "^10.0.0",
-    "winston": "^3.19.0"
-  },
-  "devDependencies": {
-    "@element-plus/icons-vue": "^2.3.2",
-    "@fontsource-variable/noto-sans": "^5.3.1",
-    "@fontsource-variable/noto-sans-hk": "^5.3.2",
-    "@fontsource-variable/noto-sans-jp": "^5.3.2",
-    "@fontsource-variable/noto-sans-sc": "^5.3.2",
-    "@types/m3u8-parser": "^7.2.6",
-    "@types/node": "^24.0.0",
-    "@vitejs/plugin-vue": "^6.1.1",
-    "electron": "^45.7.0",
-    "electron-builder": "^26.18.0",
-    "electron-vite": "^6.0.0",
-    "element-plus": "^2.14.9",
-    "typescript": "~6.0.3",
-    "vite": "^8.4.2",
-    "vue": "^3.5.47",
-    "vue-i18n": "^11.5.0",
-    "vue-tsc": "^3.4.1"
-  },
-  "build": {
-    "appId": "com.bossagroove.m3u8plus",
-    "artifactName": "${productName}-${os}_${arch}-${version}.${ext}",
-    "copyright": "Copyright © 2026 ${author}",
-    "compression": "normal",
-    "directories": {
-      "output": "dist"
-    },
-    "files": [
-      "out/**/*",
-      "resource/icon/**/*",
-      "!resource/icon/logo.psd"
-    ],
-    "asar": true,
-    "extraResources": [
-      {
-        "from": "node_modules/@fontsource-variable/noto-sans/LICENSE",
-        "to": "licenses/Noto-Sans-OFL.txt"
-      },
-      {
-        "from": "node_modules/@fontsource-variable/noto-sans-jp/LICENSE",
-        "to": "licenses/Noto-Sans-CJK-OFL.txt"
-      }
-    ],
-    "win": {
-      "target": [
-        {
-          "target": "nsis",
-          "arch": [
-            "x64"
-          ]
-        },
-        {
-          "target": "zip",
-          "arch": [
-            "x64"
-          ]
-        }
-      ],
-      "extraResources": [
-        {
-          "from": "vendor/ffmpeg/win32-${arch}/ffmpeg.exe",
-          "to": "ffmpeg.exe"
-        },
-        {
-          "from": "vendor/ffmpeg/win32-${arch}/ffmpeg.LICENSE",
-          "to": "ffmpeg.LICENSE"
-        },
-        {
-          "from": "vendor/ffmpeg/win32-${arch}/ffmpeg.README",
-          "to": "ffmpeg.README"
-        }
-      ],
-      "icon": "resource/icon/logo-512.png"
-    },
-    "dmg": {
-      "window": {
-        "width": 540,
-        "height": 380
-      },
-      "contents": [
-        {
-          "x": 410,
-          "y": 230,
-          "type": "link",
-          "path": "/Applications"
-        },
-        {
-          "x": 130,
-          "y": 230,
-          "type": "file"
-        }
-      ]
-    },
-    "mac": {
-      "hardenedRuntime": true,
-      "category": "public.app-category.productivity",
-      "target": [
-        {
-          "target": "dmg",
-          "arch": [
-            "x64",
-            "arm64"
-          ]
-        }
-      ],
-      "extraResources": [
-        {
-          "from": "vendor/ffmpeg/darwin-${arch}/ffmpeg",
-          "to": "ffmpeg"
-        },
-        {
-          "from": "vendor/ffmpeg/darwin-${arch}/ffmpeg.LICENSE",
-          "to": "ffmpeg.LICENSE"
-        },
-        {
-          "from": "vendor/ffmpeg/darwin-${arch}/ffmpeg.README",
-          "to": "ffmpeg.README"
-        }
-      ],
-      "icon": "resource/icon/logo.icns"
-    },
-    "nsis": {
-      "perMachine": true,
-      "oneClick": false,
-      "allowElevation": true,
-      "allowToChangeInstallationDirectory": true,
-      "installerIcon": "resource/icon/logo.ico",
-      "uninstallerIcon": "resource/icon/logo.ico",
-      "installerHeaderIcon": "resource/icon/logo.ico",
-      "createDesktopShortcut": true,
-      "createStartMenuShortcut": true,
-      "shortcutName": "M3U8 Plus",
-      "differentialPackage": false
-    }
-  }
+	"name": "m3u8-plus",
+	"productName": "M3U8 Plus",
+	"version": "1.0.0",
+	"description": "M3U8 Plus: download HLS (M3U8) video and live streams.",
+	"private": true,
+	"type": "module",
+	"main": "./out/main/index.js",
+	"author": {
+		"name": "BossaGroove"
+	},
+	"license": "MIT",
+	"repository": "github:BossaGroove/M3U8Plus",
+	"scripts": {
+		"dev": "electron-vite dev",
+		"start": "electron-vite preview",
+		"typecheck:node": "tsc --noEmit -p tsconfig.node.json --composite false",
+		"typecheck:web": "vue-tsc --noEmit -p tsconfig.web.json --composite false",
+		"check:locales": "node scripts/check-locales.mjs",
+		"typecheck": "yarn check:locales && yarn typecheck:node && yarn typecheck:web",
+		"build": "yarn typecheck && electron-vite build",
+		"postinstall": "electron-builder install-app-deps && node scripts/fetch-ffmpeg.mjs",
+		"fetch-ffmpeg": "node scripts/fetch-ffmpeg.mjs",
+		"pack-mac": "yarn build && electron-builder --mac --publish never",
+		"pack-win": "node scripts/fetch-ffmpeg.mjs win32-x64 && yarn build && electron-builder --win --publish never",
+		"release-mac": "yarn build && electron-builder --mac --publish always"
+	},
+	"dependencies": {
+		"electron-context-menu": "^5.1.0",
+		"electron-store": "^12.0.0",
+		"got": "^16.3.2",
+		"hpagent": "^1.2.0",
+		"m3u8-parser": "^7.2.1",
+		"p-queue": "^10.0.0",
+		"winston": "^3.19.0"
+	},
+	"devDependencies": {
+		"@element-plus/icons-vue": "^2.3.2",
+		"@fontsource-variable/noto-sans": "^5.3.1",
+		"@fontsource-variable/noto-sans-hk": "^5.3.2",
+		"@fontsource-variable/noto-sans-jp": "^5.3.2",
+		"@fontsource-variable/noto-sans-sc": "^5.3.2",
+		"@types/m3u8-parser": "^7.2.6",
+		"@types/node": "^24.0.0",
+		"@vitejs/plugin-vue": "^6.1.1",
+		"electron": "^45.7.0",
+		"electron-builder": "^26.18.0",
+		"electron-vite": "^6.0.0",
+		"element-plus": "^2.14.9",
+		"typescript": "~6.0.3",
+		"vite": "^8.4.2",
+		"vue": "^3.5.47",
+		"vue-i18n": "^11.5.0",
+		"vue-tsc": "^3.4.1"
+	},
+	"build": {
+		"appId": "com.bossagroove.m3u8plus",
+		"artifactName": "${productName}-${os}_${arch}-${version}.${ext}",
+		"copyright": "Copyright © 2026 ${author}",
+		"compression": "normal",
+		"directories": {
+			"output": "dist"
+		},
+		"files": [
+			"out/**/*",
+			"resource/icon/**/*",
+			"!resource/icon/logo.psd"
+		],
+		"asar": true,
+		"extraResources": [
+			{
+				"from": "node_modules/@fontsource-variable/noto-sans/LICENSE",
+				"to": "licenses/Noto-Sans-OFL.txt"
+			},
+			{
+				"from": "node_modules/@fontsource-variable/noto-sans-jp/LICENSE",
+				"to": "licenses/Noto-Sans-CJK-OFL.txt"
+			}
+		],
+		"win": {
+			"target": [
+				{
+					"target": "nsis",
+					"arch": [
+						"x64"
+					]
+				},
+				{
+					"target": "zip",
+					"arch": [
+						"x64"
+					]
+				}
+			],
+			"extraResources": [
+				{
+					"from": "vendor/ffmpeg/win32-${arch}/ffmpeg.exe",
+					"to": "ffmpeg.exe"
+				},
+				{
+					"from": "vendor/ffmpeg/win32-${arch}/ffmpeg.LICENSE",
+					"to": "ffmpeg.LICENSE"
+				},
+				{
+					"from": "vendor/ffmpeg/win32-${arch}/ffmpeg.README",
+					"to": "ffmpeg.README"
+				}
+			],
+			"icon": "resource/icon/logo-512.png"
+		},
+		"dmg": {
+			"window": {
+				"width": 540,
+				"height": 380
+			},
+			"contents": [
+				{
+					"x": 410,
+					"y": 230,
+					"type": "link",
+					"path": "/Applications"
+				},
+				{
+					"x": 130,
+					"y": 230,
+					"type": "file"
+				}
+			]
+		},
+		"mac": {
+			"hardenedRuntime": true,
+			"category": "public.app-category.productivity",
+			"target": [
+				{
+					"target": "dmg",
+					"arch": [
+						"x64",
+						"arm64"
+					]
+				}
+			],
+			"extraResources": [
+				{
+					"from": "vendor/ffmpeg/darwin-${arch}/ffmpeg",
+					"to": "ffmpeg"
+				},
+				{
+					"from": "vendor/ffmpeg/darwin-${arch}/ffmpeg.LICENSE",
+					"to": "ffmpeg.LICENSE"
+				},
+				{
+					"from": "vendor/ffmpeg/darwin-${arch}/ffmpeg.README",
+					"to": "ffmpeg.README"
+				}
+			],
+			"icon": "resource/icon/logo.icns"
+		},
+		"nsis": {
+			"perMachine": true,
+			"oneClick": false,
+			"allowElevation": true,
+			"allowToChangeInstallationDirectory": true,
+			"installerIcon": "resource/icon/logo.ico",
+			"uninstallerIcon": "resource/icon/logo.ico",
+			"installerHeaderIcon": "resource/icon/logo.ico",
+			"createDesktopShortcut": true,
+			"createStartMenuShortcut": true,
+			"shortcutName": "M3U8 Plus",
+			"differentialPackage": false
+		}
+	}
 }

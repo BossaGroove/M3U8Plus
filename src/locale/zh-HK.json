@@ -1,185 +1,185 @@
 {
-  "meta": {
-    "name": "繁體中文"
-  },
-  "common": {
-    "notice": "提示"
-  },
-  "header": {
-    "settings": "設定",
-    "hide": "隱藏到系統匣"
-  },
-  "tabs": {
-    "download": "M3U8 影片下載",
-    "batch": "M3U8 批量下載",
-    "merge": "合併影片片段",
-    "settings": "設定"
-  },
-  "taskList": {
-    "newTask": "新增下載",
-    "clear": "清除下載任務（{count}）",
-    "name": "名稱：",
-    "time": "時間：",
-    "status": "狀態：",
-    "openFolder": "開啟資料夾",
-    "delete": "刪除",
-    "play": "播放",
-    "stop": "停止",
-    "pause": "暫停",
-    "resume": "繼續",
-    "retry": "重試",
-    "empty": "你還沒有加入下載任務。在瀏覽器中找到 M3U8（HLS）影片串流後，就可以在這裡下載，快來試試吧。"
-  },
-  "deleteDialog": {
-    "title": "刪除下載",
-    "message": "確定刪除「{name}」？下載會停止。",
-    "deleteFiles": "同時刪除已下載的片段",
-    "cancel": "取消",
-    "confirm": "刪除"
-  },
-  "task": {
-    "status": {
-      "initializing": "初始化中...",
-      "downloading": "下載中...{done}/{total}",
-      "mergeStarting": "下載完成，合併中...",
-      "merging": "合併中 [{percent}%]",
-      "done": "已完成",
-      "doneNoFfmpeg": "已完成（找不到 FFmpeg，未合併片段）",
-      "segmentFailed": "多次嘗試後仍無法下載片段",
-      "segmentFailedAt": "失敗：第 {segment} 個片段嘗試 {attempts} 次後仍無法下載",
-      "linkInvalid": "下載失敗，請檢查連結是否有效",
-      "mergeFailed": "合併出錯，請嘗試手動合併",
-      "liveRecording": "直播錄製中... [{count}]",
-      "liveFailed": "已結束，沒有下載任何內容",
-      "liveInterrupted": "錄製已中斷",
-      "queued": "排隊中",
-      "paused": "已暫停",
-      "pausedAt": "已暫停 ({done}/{total})",
-      "legacyText": "{text}"
-    }
-  },
-  "newTask": {
-    "title": "新增下載任務",
-    "source": "影片來源",
-    "sourcePlaceholder": "輸入網絡影片串流的 URL，或將 M3U8 檔案拖放到這裡",
-    "chooseFile": "選擇 M3U8 檔案",
-    "quality": "* 畫質",
-    "qualityPlaceholder": "選擇影片串流",
-    "bandwidth": "位元率 - {value}",
-    "resolution": "解像度 - {width}x{height}",
-    "link": "連結 - {uri}",
-    "taskName": "任務名稱",
-    "taskNamePlaceholder": "[選填] 預設為目前的時間戳記",
-    "urlPrefix": "URL 前綴",
-    "urlPrefixHelp1": "如果 M3U8 檔案是從網上下載的，而 TS 片段在網上、檔案內的 URL 又沒有 http(s) 前綴，就需要填寫。",
-    "urlPrefixHelp2": "如果 TS 片段與 M3U8 檔案在同一個資料夾，則不用填寫。",
-    "urlPrefixPlaceholder": "[選填] M3U8 URL 前綴，例如：https://example.com/cdn/123456/",
-    "headers": "附加標頭",
-    "headersPlaceholder": "[選填] 每行一個標頭，例如：\nOrigin: http://www.host.com\nReferer: http://www.host.com",
-    "key": "自訂金鑰",
-    "keyHelp": "32 位 HEX 格式的 KEY，可在後面加上 32 位 HEX 格式的 IV（IV 可留空）",
-    "keyHelpExample": "示例：",
-    "keyHelpOr": "或者：",
-    "keyPlaceholder": "[選填] KEY 和 IV（HEX 格式）",
-    "afterMerge": "合併完成後",
-    "deleteSegments": "刪除 TS 片段",
-    "ok": "確定",
-    "enterSource": "請輸入 M3U8 影片來源",
-    "checking": "正在檢查連結...",
-    "chooseQuality": "請選擇畫質",
-    "invalidSource": "請輸入正確的 M3U8 URL，或匯入 .m3u8 檔案"
-  },
-  "addTask": {
-    "vodReady": "點播串流解析成功：共 {count} 個片段，時長 {duration}，即將開始下載...",
-    "vodQueued": "點播串流解析成功：共 {count} 個片段，時長 {duration}，已加入下載佇列",
-    "liveReady": "直播串流解析成功，即將開始錄製...",
-    "parseFailed": "解析來源失敗！",
-    "batchAdded": "批量加入成功，正在下載..."
-  },
-  "batch": {
-    "sources": "批量影片來源",
-    "sourcesPlaceholder": "每行一個 M3U8 影片來源，格式：來源----任務名稱（可留空），例如：\nhttps://host/index1.m3u8----第一段影片\nhttps://host/index2.m3u8----第二段影片\nhttps://host/index3.m3u8",
-    "start": "全部下載",
-    "invalidSource": "請輸入正確的 M3U8 URL"
-  },
-  "merge": {
-    "segments": "影片片段",
-    "segmentsPlaceholder": "選擇一個含有 TS 片段的資料夾，或將所有 TS 檔案拖放到這裡",
-    "chooseFiles": "選擇 TS 檔案",
-    "selected": "已選擇 {count} 段影片",
-    "name": "合併名稱",
-    "namePlaceholder": "[選填] 預設為目前的時間戳記",
-    "fast": "快速合併",
-    "repair": "修復合併（較慢，會重新編碼）",
-    "count": "共匯入 {count} 個影片片段",
-    "start": "開始合併",
-    "clear": "清除",
-    "progress": "合併進度",
-    "result": "查看檔案",
-    "openFolder": "開啟資料夾",
-    "play": "播放影片",
-    "log": "記錄",
-    "stage": {
-      "starting": "開始合併...",
-      "merging": "合併中... [{percent}%]",
-      "noFfmpeg": "找不到 FFmpeg，已略過合併。",
-      "failed": "合併出錯：{detail}"
-    }
-  },
-  "settings": {
-    "saveDir": "儲存位置",
-    "saveDirPlaceholder": "請按右邊的按鈕選擇資料夾",
-    "browse": "瀏覽",
-    "maxDownloads": "同時下載數",
-    "maxDownloadsHint": "同時進行的下載數量。其餘下載會排隊等候；直播錄製一律立即開始。",
-    "connections": "單一任務連線數",
-    "connectionsHint": "每個下載同時取得的片段數量。直播錄製每次只取得一個片段。",
-    "segmentTimeout": "片段逾時（秒）",
-    "segmentTimeoutHint": "片段在這麼多秒內沒有收到任何資料，就會放棄並重試。",
-    "segmentRetries": "片段重試次數",
-    "segmentRetriesHint": "失敗的片段最多重試的次數，之後下載會以失敗結束。",
-    "proxy": "HTTP 代理",
-    "proxyPlaceholder": "請輸入 HTTP 代理（例如：http://127.0.0.1:7890）",
-    "logs": "記錄",
-    "openLogs": "開啟記錄資料夾",
-    "language": "語言",
-    "followSystem": "跟隨系統",
-    "saveDirRequired": "請先設定儲存位置，再開始下載影片"
-  },
-  "player": {
-    "title": "播放器",
-    "playing": "[ {title} ] 播放中...",
-    "close": "關閉"
-  },
-  "native": {
-    "tray": {
-      "show": "顯示視窗",
-      "quit": "結束"
-    },
-    "balloon": {
-      "title": "提示",
-      "content": "M3U8 Plus 仍在這裡執行，按兩下即可顯示主視窗。"
-    },
-    "dialog": {
-      "chooseSaveDir": "請選擇資料夾",
-      "chooseM3u8": "請選擇一個 M3U8 檔案",
-      "chooseTs": "請選擇要合併的 TS 檔案",
-      "tsFilter": "影片片段",
-      "allFiles": "所有檔案"
-    },
-    "contextMenu": {
-      "cut": "剪下",
-      "copy": "複製",
-      "paste": "貼上",
-      "pasteAndMatchStyle": "貼上並符合樣式",
-      "selectAll": "全選",
-      "lookUpSelection": "查詢「{selection}」",
-      "searchWithGoogle": "使用 Google 搜尋",
-      "learnSpelling": "學習拼字",
-      "copyLink": "複製連結",
-      "saveLinkAs": "連結另存為…",
-      "inspect": "檢查元素",
-      "services": "服務"
-    }
-  }
+	"meta": {
+		"name": "繁體中文"
+	},
+	"common": {
+		"notice": "提示"
+	},
+	"header": {
+		"settings": "設定",
+		"hide": "隱藏到系統匣"
+	},
+	"tabs": {
+		"download": "M3U8 影片下載",
+		"batch": "M3U8 批量下載",
+		"merge": "合併影片片段",
+		"settings": "設定"
+	},
+	"taskList": {
+		"newTask": "新增下載",
+		"clear": "清除下載任務（{count}）",
+		"name": "名稱：",
+		"time": "時間：",
+		"status": "狀態：",
+		"openFolder": "開啟資料夾",
+		"delete": "刪除",
+		"play": "播放",
+		"stop": "停止",
+		"pause": "暫停",
+		"resume": "繼續",
+		"retry": "重試",
+		"empty": "你還沒有加入下載任務。在瀏覽器中找到 M3U8（HLS）影片串流後，就可以在這裡下載，快來試試吧。"
+	},
+	"deleteDialog": {
+		"title": "刪除下載",
+		"message": "確定刪除「{name}」？下載會停止。",
+		"deleteFiles": "同時刪除已下載的片段",
+		"cancel": "取消",
+		"confirm": "刪除"
+	},
+	"task": {
+		"status": {
+			"initializing": "初始化中...",
+			"downloading": "下載中...{done}/{total}",
+			"mergeStarting": "下載完成，合併中...",
+			"merging": "合併中 [{percent}%]",
+			"done": "已完成",
+			"doneNoFfmpeg": "已完成（找不到 FFmpeg，未合併片段）",
+			"segmentFailed": "多次嘗試後仍無法下載片段",
+			"segmentFailedAt": "失敗：第 {segment} 個片段嘗試 {attempts} 次後仍無法下載",
+			"linkInvalid": "下載失敗，請檢查連結是否有效",
+			"mergeFailed": "合併出錯，請嘗試手動合併",
+			"liveRecording": "直播錄製中... [{count}]",
+			"liveFailed": "已結束，沒有下載任何內容",
+			"liveInterrupted": "錄製已中斷",
+			"queued": "排隊中",
+			"paused": "已暫停",
+			"pausedAt": "已暫停 ({done}/{total})",
+			"legacyText": "{text}"
+		}
+	},
+	"newTask": {
+		"title": "新增下載任務",
+		"source": "影片來源",
+		"sourcePlaceholder": "輸入網絡影片串流的 URL，或將 M3U8 檔案拖放到這裡",
+		"chooseFile": "選擇 M3U8 檔案",
+		"quality": "* 畫質",
+		"qualityPlaceholder": "選擇影片串流",
+		"bandwidth": "位元率 - {value}",
+		"resolution": "解像度 - {width}x{height}",
+		"link": "連結 - {uri}",
+		"taskName": "任務名稱",
+		"taskNamePlaceholder": "[選填] 預設為目前的時間戳記",
+		"urlPrefix": "URL 前綴",
+		"urlPrefixHelp1": "如果 M3U8 檔案是從網上下載的，而 TS 片段在網上、檔案內的 URL 又沒有 http(s) 前綴，就需要填寫。",
+		"urlPrefixHelp2": "如果 TS 片段與 M3U8 檔案在同一個資料夾，則不用填寫。",
+		"urlPrefixPlaceholder": "[選填] M3U8 URL 前綴，例如：https://example.com/cdn/123456/",
+		"headers": "附加標頭",
+		"headersPlaceholder": "[選填] 每行一個標頭，例如：\nOrigin: http://www.host.com\nReferer: http://www.host.com",
+		"key": "自訂金鑰",
+		"keyHelp": "32 位 HEX 格式的 KEY，可在後面加上 32 位 HEX 格式的 IV（IV 可留空）",
+		"keyHelpExample": "示例：",
+		"keyHelpOr": "或者：",
+		"keyPlaceholder": "[選填] KEY 和 IV（HEX 格式）",
+		"afterMerge": "合併完成後",
+		"deleteSegments": "刪除 TS 片段",
+		"ok": "確定",
+		"enterSource": "請輸入 M3U8 影片來源",
+		"checking": "正在檢查連結...",
+		"chooseQuality": "請選擇畫質",
+		"invalidSource": "請輸入正確的 M3U8 URL，或匯入 .m3u8 檔案"
+	},
+	"addTask": {
+		"vodReady": "點播串流解析成功：共 {count} 個片段，時長 {duration}，即將開始下載...",
+		"vodQueued": "點播串流解析成功：共 {count} 個片段，時長 {duration}，已加入下載佇列",
+		"liveReady": "直播串流解析成功，即將開始錄製...",
+		"parseFailed": "解析來源失敗！",
+		"batchAdded": "批量加入成功，正在下載..."
+	},
+	"batch": {
+		"sources": "批量影片來源",
+		"sourcesPlaceholder": "每行一個 M3U8 影片來源，格式：來源----任務名稱（可留空），例如：\nhttps://host/index1.m3u8----第一段影片\nhttps://host/index2.m3u8----第二段影片\nhttps://host/index3.m3u8",
+		"start": "全部下載",
+		"invalidSource": "請輸入正確的 M3U8 URL"
+	},
+	"merge": {
+		"segments": "影片片段",
+		"segmentsPlaceholder": "選擇一個含有 TS 片段的資料夾，或將所有 TS 檔案拖放到這裡",
+		"chooseFiles": "選擇 TS 檔案",
+		"selected": "已選擇 {count} 段影片",
+		"name": "合併名稱",
+		"namePlaceholder": "[選填] 預設為目前的時間戳記",
+		"fast": "快速合併",
+		"repair": "修復合併（較慢，會重新編碼）",
+		"count": "共匯入 {count} 個影片片段",
+		"start": "開始合併",
+		"clear": "清除",
+		"progress": "合併進度",
+		"result": "查看檔案",
+		"openFolder": "開啟資料夾",
+		"play": "播放影片",
+		"log": "記錄",
+		"stage": {
+			"starting": "開始合併...",
+			"merging": "合併中... [{percent}%]",
+			"noFfmpeg": "找不到 FFmpeg，已略過合併。",
+			"failed": "合併出錯：{detail}"
+		}
+	},
+	"settings": {
+		"saveDir": "儲存位置",
+		"saveDirPlaceholder": "請按右邊的按鈕選擇資料夾",
+		"browse": "瀏覽",
+		"maxDownloads": "同時下載數",
+		"maxDownloadsHint": "同時進行的下載數量。其餘下載會排隊等候；直播錄製一律立即開始。",
+		"connections": "單一任務連線數",
+		"connectionsHint": "每個下載同時取得的片段數量。直播錄製每次只取得一個片段。",
+		"segmentTimeout": "片段逾時（秒）",
+		"segmentTimeoutHint": "片段在這麼多秒內沒有收到任何資料，就會放棄並重試。",
+		"segmentRetries": "片段重試次數",
+		"segmentRetriesHint": "失敗的片段最多重試的次數，之後下載會以失敗結束。",
+		"proxy": "HTTP 代理",
+		"proxyPlaceholder": "請輸入 HTTP 代理（例如：http://127.0.0.1:7890）",
+		"logs": "記錄",
+		"openLogs": "開啟記錄資料夾",
+		"language": "語言",
+		"followSystem": "跟隨系統",
+		"saveDirRequired": "請先設定儲存位置，再開始下載影片"
+	},
+	"player": {
+		"title": "播放器",
+		"playing": "[ {title} ] 播放中...",
+		"close": "關閉"
+	},
+	"native": {
+		"tray": {
+			"show": "顯示視窗",
+			"quit": "結束"
+		},
+		"balloon": {
+			"title": "提示",
+			"content": "M3U8 Plus 仍在這裡執行，按兩下即可顯示主視窗。"
+		},
+		"dialog": {
+			"chooseSaveDir": "請選擇資料夾",
+			"chooseM3u8": "請選擇一個 M3U8 檔案",
+			"chooseTs": "請選擇要合併的 TS 檔案",
+			"tsFilter": "影片片段",
+			"allFiles": "所有檔案"
+		},
+		"contextMenu": {
+			"cut": "剪下",
+			"copy": "複製",
+			"paste": "貼上",
+			"pasteAndMatchStyle": "貼上並符合樣式",
+			"selectAll": "全選",
+			"lookUpSelection": "查詢「{selection}」",
+			"searchWithGoogle": "使用 Google 搜尋",
+			"learnSpelling": "學習拼字",
+			"copyLink": "複製連結",
+			"saveLinkAs": "連結另存為…",
+			"inspect": "檢查元素",
+			"services": "服務"
+		}
+	}
 }

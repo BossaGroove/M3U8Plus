@@ -1,185 +1,185 @@
 {
-  "meta": {
-    "name": "English"
-  },
-  "common": {
-    "notice": "Notice"
-  },
-  "header": {
-    "settings": "Settings",
-    "hide": "Hide to tray"
-  },
-  "tabs": {
-    "download": "Downloads",
-    "batch": "Batch Download",
-    "merge": "Merge Segments",
-    "settings": "Settings"
-  },
-  "taskList": {
-    "newTask": "New Download",
-    "clear": "Clear Tasks ({count})",
-    "name": "Name:",
-    "time": "Time:",
-    "status": "Status:",
-    "openFolder": "Open Folder",
-    "delete": "Delete",
-    "play": "Play",
-    "stop": "Stop",
-    "pause": "Pause",
-    "resume": "Resume",
-    "retry": "Retry",
-    "empty": "No downloads yet. Once you find an M3U8 (HLS) stream in your browser, add it here to download it."
-  },
-  "deleteDialog": {
-    "title": "Delete Download",
-    "message": "Delete “{name}”? Its download stops.",
-    "deleteFiles": "Also delete the segments downloaded so far",
-    "cancel": "Cancel",
-    "confirm": "Delete"
-  },
-  "task": {
-    "status": {
-      "initializing": "Initializing...",
-      "downloading": "Downloading... {done}/{total}",
-      "mergeStarting": "Downloaded, merging...",
-      "merging": "Merging [{percent}%]",
-      "done": "Done",
-      "doneNoFfmpeg": "Done (ffmpeg not found, segments not merged)",
-      "segmentFailed": "Failed: a segment could not be downloaded after several attempts",
-      "segmentFailedAt": "Failed: segment {segment} could not be downloaded after {attempts} attempts",
-      "linkInvalid": "Download failed, please check the link",
-      "mergeFailed": "Merge failed, please try merging manually",
-      "liveRecording": "Recording live... [{count}]",
-      "liveFailed": "Finished, nothing was downloaded",
-      "liveInterrupted": "Recording interrupted",
-      "queued": "Queued",
-      "paused": "Paused",
-      "pausedAt": "Paused ({done}/{total})",
-      "legacyText": "{text}"
-    }
-  },
-  "newTask": {
-    "title": "New Download",
-    "source": "Source",
-    "sourcePlaceholder": "Enter a stream URL, or drop an M3U8 file here",
-    "chooseFile": "Choose an M3U8 file",
-    "quality": "* Quality",
-    "qualityPlaceholder": "Choose a stream",
-    "bandwidth": "Bitrate - {value}",
-    "resolution": "Resolution - {width}x{height}",
-    "link": "Link - {uri}",
-    "taskName": "Task Name",
-    "taskNamePlaceholder": "[Optional] Defaults to the current timestamp",
-    "urlPrefix": "URL Prefix",
-    "urlPrefixHelp1": "Fill this in if the M3U8 file was downloaded from the web, its TS segments are online, and their URLs in the file have no http(s) prefix.",
-    "urlPrefixHelp2": "Leave it empty if the TS segments are in the same folder as the M3U8 file.",
-    "urlPrefixPlaceholder": "[Optional] M3U8 URL prefix, e.g. https://example.com/cdn/123456/",
-    "headers": "Headers",
-    "headersPlaceholder": "[Optional] One header per line, e.g.\nOrigin: http://www.host.com\nReferer: http://www.host.com",
-    "key": "Custom Key",
-    "keyHelp": "A 32-character hex KEY, optionally followed by a 32-character hex IV (the IV may be omitted)",
-    "keyHelpExample": "Example:",
-    "keyHelpOr": "or:",
-    "keyPlaceholder": "[Optional] KEY and IV (hex)",
-    "afterMerge": "After Merge",
-    "deleteSegments": "Delete TS segments",
-    "ok": "OK",
-    "enterSource": "Enter an M3U8 source",
-    "checking": "Checking the link...",
-    "chooseQuality": "Choose a quality",
-    "invalidSource": "Enter a valid M3U8 URL or import an .m3u8 file"
-  },
-  "addTask": {
-    "vodReady": "VOD stream parsed: {count} segments, duration {duration}. Starting download...",
-    "vodQueued": "VOD stream parsed: {count} segments, duration {duration}. Added to the download queue.",
-    "liveReady": "Live stream parsed. Starting recording...",
-    "parseFailed": "Failed to parse the source!",
-    "batchAdded": "Batch added. Downloading..."
-  },
-  "batch": {
-    "sources": "Sources",
-    "sourcesPlaceholder": "One M3U8 source per line, as source----task name (name optional), e.g.\nhttps://host/index1.m3u8----First video\nhttps://host/index2.m3u8----Second video\nhttps://host/index3.m3u8",
-    "start": "Download All",
-    "invalidSource": "Enter a valid M3U8 URL"
-  },
-  "merge": {
-    "segments": "Segments",
-    "segmentsPlaceholder": "Choose a folder with TS segments, or drop all the TS files here",
-    "chooseFiles": "Choose TS files",
-    "selected": "{count} video selected | {count} videos selected",
-    "name": "Merge Name",
-    "namePlaceholder": "[Optional] Defaults to the current timestamp",
-    "fast": "Fast merge",
-    "repair": "Repair merge (slow, re-encodes)",
-    "count": "{count} segment imported | {count} segments imported",
-    "start": "Start Merge",
-    "clear": "Clear",
-    "progress": "Progress",
-    "result": "Result",
-    "openFolder": "Open Folder",
-    "play": "Play Video",
-    "log": "Log",
-    "stage": {
-      "starting": "Starting merge...",
-      "merging": "Merging... [{percent}%]",
-      "noFfmpeg": "ffmpeg not found, merge skipped.",
-      "failed": "Merge failed: {detail}"
-    }
-  },
-  "settings": {
-    "saveDir": "Save Folder",
-    "saveDirPlaceholder": "Click the button on the right to choose a folder",
-    "browse": "Browse",
-    "maxDownloads": "Simultaneous Downloads",
-    "maxDownloadsHint": "How many downloads run at once. The rest wait in the queue; live recordings always start right away.",
-    "connections": "Connections per Download",
-    "connectionsHint": "How many segments of one download are fetched at once. Live recordings fetch one at a time.",
-    "segmentTimeout": "Segment Timeout (s)",
-    "segmentTimeoutHint": "Seconds without any data before a segment is abandoned and retried.",
-    "segmentRetries": "Retries per Segment",
-    "segmentRetriesHint": "How many times a failing segment is retried before the download stops as failed.",
-    "proxy": "HTTP Proxy",
-    "proxyPlaceholder": "Enter an HTTP proxy (e.g. http://127.0.0.1:7890)",
-    "logs": "Logs",
-    "openLogs": "Open Log Folder",
-    "language": "Language",
-    "followSystem": "System default",
-    "saveDirRequired": "Set a save folder before downloading videos"
-  },
-  "player": {
-    "title": "Player",
-    "playing": "[ {title} ] Playing...",
-    "close": "Close"
-  },
-  "native": {
-    "tray": {
-      "show": "Show Window",
-      "quit": "Quit"
-    },
-    "balloon": {
-      "title": "Notice",
-      "content": "M3U8 Plus is still running here. Double-click to show the window."
-    },
-    "dialog": {
-      "chooseSaveDir": "Choose a folder",
-      "chooseM3u8": "Choose an M3U8 file",
-      "chooseTs": "Choose the TS files to merge",
-      "tsFilter": "Video segments",
-      "allFiles": "All files"
-    },
-    "contextMenu": {
-      "cut": "Cut",
-      "copy": "Copy",
-      "paste": "Paste",
-      "pasteAndMatchStyle": "Paste and Match Style",
-      "selectAll": "Select All",
-      "lookUpSelection": "Look Up “{selection}”",
-      "searchWithGoogle": "Search with Google",
-      "learnSpelling": "Learn Spelling",
-      "copyLink": "Copy Link",
-      "saveLinkAs": "Save Link As…",
-      "inspect": "Inspect Element",
-      "services": "Services"
-    }
-  }
+	"meta": {
+		"name": "English"
+	},
+	"common": {
+		"notice": "Notice"
+	},
+	"header": {
+		"settings": "Settings",
+		"hide": "Hide to tray"
+	},
+	"tabs": {
+		"download": "Downloads",
+		"batch": "Batch Download",
+		"merge": "Merge Segments",
+		"settings": "Settings"
+	},
+	"taskList": {
+		"newTask": "New Download",
+		"clear": "Clear Tasks ({count})",
+		"name": "Name:",
+		"time": "Time:",
+		"status": "Status:",
+		"openFolder": "Open Folder",
+		"delete": "Delete",
+		"play": "Play",
+		"stop": "Stop",
+		"pause": "Pause",
+		"resume": "Resume",
+		"retry": "Retry",
+		"empty": "No downloads yet. Once you find an M3U8 (HLS) stream in your browser, add it here to download it."
+	},
+	"deleteDialog": {
+		"title": "Delete Download",
+		"message": "Delete “{name}”? Its download stops.",
+		"deleteFiles": "Also delete the segments downloaded so far",
+		"cancel": "Cancel",
+		"confirm": "Delete"
+	},
+	"task": {
+		"status": {
+			"initializing": "Initializing...",
+			"downloading": "Downloading... {done}/{total}",
+			"mergeStarting": "Downloaded, merging...",
+			"merging": "Merging [{percent}%]",
+			"done": "Done",
+			"doneNoFfmpeg": "Done (ffmpeg not found, segments not merged)",
+			"segmentFailed": "Failed: a segment could not be downloaded after several attempts",
+			"segmentFailedAt": "Failed: segment {segment} could not be downloaded after {attempts} attempts",
+			"linkInvalid": "Download failed, please check the link",
+			"mergeFailed": "Merge failed, please try merging manually",
+			"liveRecording": "Recording live... [{count}]",
+			"liveFailed": "Finished, nothing was downloaded",
+			"liveInterrupted": "Recording interrupted",
+			"queued": "Queued",
+			"paused": "Paused",
+			"pausedAt": "Paused ({done}/{total})",
+			"legacyText": "{text}"
+		}
+	},
+	"newTask": {
+		"title": "New Download",
+		"source": "Source",
+		"sourcePlaceholder": "Enter a stream URL, or drop an M3U8 file here",
+		"chooseFile": "Choose an M3U8 file",
+		"quality": "* Quality",
+		"qualityPlaceholder": "Choose a stream",
+		"bandwidth": "Bitrate - {value}",
+		"resolution": "Resolution - {width}x{height}",
+		"link": "Link - {uri}",
+		"taskName": "Task Name",
+		"taskNamePlaceholder": "[Optional] Defaults to the current timestamp",
+		"urlPrefix": "URL Prefix",
+		"urlPrefixHelp1": "Fill this in if the M3U8 file was downloaded from the web, its TS segments are online, and their URLs in the file have no http(s) prefix.",
+		"urlPrefixHelp2": "Leave it empty if the TS segments are in the same folder as the M3U8 file.",
+		"urlPrefixPlaceholder": "[Optional] M3U8 URL prefix, e.g. https://example.com/cdn/123456/",
+		"headers": "Headers",
+		"headersPlaceholder": "[Optional] One header per line, e.g.\nOrigin: http://www.host.com\nReferer: http://www.host.com",
+		"key": "Custom Key",
+		"keyHelp": "A 32-character hex KEY, optionally followed by a 32-character hex IV (the IV may be omitted)",
+		"keyHelpExample": "Example:",
+		"keyHelpOr": "or:",
+		"keyPlaceholder": "[Optional] KEY and IV (hex)",
+		"afterMerge": "After Merge",
+		"deleteSegments": "Delete TS segments",
+		"ok": "OK",
+		"enterSource": "Enter an M3U8 source",
+		"checking": "Checking the link...",
+		"chooseQuality": "Choose a quality",
+		"invalidSource": "Enter a valid M3U8 URL or import an .m3u8 file"
+	},
+	"addTask": {
+		"vodReady": "VOD stream parsed: {count} segments, duration {duration}. Starting download...",
+		"vodQueued": "VOD stream parsed: {count} segments, duration {duration}. Added to the download queue.",
+		"liveReady": "Live stream parsed. Starting recording...",
+		"parseFailed": "Failed to parse the source!",
+		"batchAdded": "Batch added. Downloading..."
+	},
+	"batch": {
+		"sources": "Sources",
+		"sourcesPlaceholder": "One M3U8 source per line, as source----task name (name optional), e.g.\nhttps://host/index1.m3u8----First video\nhttps://host/index2.m3u8----Second video\nhttps://host/index3.m3u8",
+		"start": "Download All",
+		"invalidSource": "Enter a valid M3U8 URL"
+	},
+	"merge": {
+		"segments": "Segments",
+		"segmentsPlaceholder": "Choose a folder with TS segments, or drop all the TS files here",
+		"chooseFiles": "Choose TS files",
+		"selected": "{count} video selected | {count} videos selected",
+		"name": "Merge Name",
+		"namePlaceholder": "[Optional] Defaults to the current timestamp",
+		"fast": "Fast merge",
+		"repair": "Repair merge (slow, re-encodes)",
+		"count": "{count} segment imported | {count} segments imported",
+		"start": "Start Merge",
+		"clear": "Clear",
+		"progress": "Progress",
+		"result": "Result",
+		"openFolder": "Open Folder",
+		"play": "Play Video",
+		"log": "Log",
+		"stage": {
+			"starting": "Starting merge...",
+			"merging": "Merging... [{percent}%]",
+			"noFfmpeg": "ffmpeg not found, merge skipped.",
+			"failed": "Merge failed: {detail}"
+		}
+	},
+	"settings": {
+		"saveDir": "Save Folder",
+		"saveDirPlaceholder": "Click the button on the right to choose a folder",
+		"browse": "Browse",
+		"maxDownloads": "Simultaneous Downloads",
+		"maxDownloadsHint": "How many downloads run at once. The rest wait in the queue; live recordings always start right away.",
+		"connections": "Connections per Download",
+		"connectionsHint": "How many segments of one download are fetched at once. Live recordings fetch one at a time.",
+		"segmentTimeout": "Segment Timeout (s)",
+		"segmentTimeoutHint": "Seconds without any data before a segment is abandoned and retried.",
+		"segmentRetries": "Retries per Segment",
+		"segmentRetriesHint": "How many times a failing segment is retried before the download stops as failed.",
+		"proxy": "HTTP Proxy",
+		"proxyPlaceholder": "Enter an HTTP proxy (e.g. http://127.0.0.1:7890)",
+		"logs": "Logs",
+		"openLogs": "Open Log Folder",
+		"language": "Language",
+		"followSystem": "System default",
+		"saveDirRequired": "Set a save folder before downloading videos"
+	},
+	"player": {
+		"title": "Player",
+		"playing": "[ {title} ] Playing...",
+		"close": "Close"
+	},
+	"native": {
+		"tray": {
+			"show": "Show Window",
+			"quit": "Quit"
+		},
+		"balloon": {
+			"title": "Notice",
+			"content": "M3U8 Plus is still running here. Double-click to show the window."
+		},
+		"dialog": {
+			"chooseSaveDir": "Choose a folder",
+			"chooseM3u8": "Choose an M3U8 file",
+			"chooseTs": "Choose the TS files to merge",
+			"tsFilter": "Video segments",
+			"allFiles": "All files"
+		},
+		"contextMenu": {
+			"cut": "Cut",
+			"copy": "Copy",
+			"paste": "Paste",
+			"pasteAndMatchStyle": "Paste and Match Style",
+			"selectAll": "Select All",
+			"lookUpSelection": "Look Up “{selection}”",
+			"searchWithGoogle": "Search with Google",
+			"learnSpelling": "Learn Spelling",
+			"copyLink": "Copy Link",
+			"saveLinkAs": "Save Link As…",
+			"inspect": "Inspect Element",
+			"services": "Services"
+		}
+	}
 }

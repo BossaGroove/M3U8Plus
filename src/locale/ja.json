@@ -1,185 +1,185 @@
 {
-  "meta": {
-    "name": "日本語"
-  },
-  "common": {
-    "notice": "お知らせ"
-  },
-  "header": {
-    "settings": "設定",
-    "hide": "トレイに隠す"
-  },
-  "tabs": {
-    "download": "M3U8 ダウンロード",
-    "batch": "一括ダウンロード",
-    "merge": "セグメントの結合",
-    "settings": "設定"
-  },
-  "taskList": {
-    "newTask": "新規ダウンロード",
-    "clear": "タスクをクリア（{count}）",
-    "name": "名前：",
-    "time": "日時：",
-    "status": "状態：",
-    "openFolder": "フォルダを開く",
-    "delete": "削除",
-    "play": "再生",
-    "stop": "停止",
-    "pause": "一時停止",
-    "resume": "再開",
-    "retry": "再試行",
-    "empty": "ダウンロードタスクはまだありません。ブラウザで M3U8（HLS）の動画ストリームを見つけたら、ここに追加してダウンロードできます。"
-  },
-  "deleteDialog": {
-    "title": "ダウンロードの削除",
-    "message": "「{name}」を削除しますか？ダウンロードは停止します。",
-    "deleteFiles": "ダウンロード済みのセグメントも削除する",
-    "cancel": "キャンセル",
-    "confirm": "削除"
-  },
-  "task": {
-    "status": {
-      "initializing": "準備中...",
-      "downloading": "ダウンロード中... {done}/{total}",
-      "mergeStarting": "ダウンロード完了、結合中...",
-      "merging": "結合中 [{percent}%]",
-      "done": "完了",
-      "doneNoFfmpeg": "完了（ffmpeg が見つからないため結合していません）",
-      "segmentFailed": "何度か試しましたが、セグメントをダウンロードできませんでした",
-      "segmentFailedAt": "失敗：セグメント {segment} を {attempts} 回試しましたがダウンロードできませんでした",
-      "linkInvalid": "ダウンロードに失敗しました。リンクを確認してください",
-      "mergeFailed": "結合に失敗しました。手動で結合してください",
-      "liveRecording": "ライブ録画中... [{count}]",
-      "liveFailed": "終了しました（何もダウンロードされませんでした）",
-      "liveInterrupted": "録画が中断されました",
-      "queued": "待機中",
-      "paused": "一時停止中",
-      "pausedAt": "一時停止中 ({done}/{total})",
-      "legacyText": "{text}"
-    }
-  },
-  "newTask": {
-    "title": "新規ダウンロード",
-    "source": "ソース",
-    "sourcePlaceholder": "ストリームの URL を入力するか、M3U8 ファイルをここにドロップ",
-    "chooseFile": "M3U8 ファイルを選択",
-    "quality": "* 画質",
-    "qualityPlaceholder": "ストリームを選択",
-    "bandwidth": "ビットレート - {value}",
-    "resolution": "解像度 - {width}x{height}",
-    "link": "リンク - {uri}",
-    "taskName": "タスク名",
-    "taskNamePlaceholder": "[任意] 未入力の場合は現在のタイムスタンプ",
-    "urlPrefix": "URL プレフィックス",
-    "urlPrefixHelp1": "M3U8 ファイルを Web からダウンロードし、TS セグメントがオンラインにあり、ファイル内の URL に http(s) のプレフィックスがない場合に入力します。",
-    "urlPrefixHelp2": "TS セグメントが M3U8 ファイルと同じフォルダにある場合は入力不要です。",
-    "urlPrefixPlaceholder": "[任意] M3U8 の URL プレフィックス（例：https://example.com/cdn/123456/）",
-    "headers": "追加ヘッダー",
-    "headersPlaceholder": "[任意] 1 行に 1 つのヘッダー。例：\nOrigin: http://www.host.com\nReferer: http://www.host.com",
-    "key": "カスタムキー",
-    "keyHelp": "32 桁の 16 進数の KEY。続けて 32 桁の 16 進数の IV を指定できます（IV は省略可）",
-    "keyHelpExample": "例：",
-    "keyHelpOr": "または：",
-    "keyPlaceholder": "[任意] KEY と IV（16 進数）",
-    "afterMerge": "結合後",
-    "deleteSegments": "TS セグメントを削除",
-    "ok": "OK",
-    "enterSource": "M3U8 のソースを入力してください",
-    "checking": "リンクを確認しています...",
-    "chooseQuality": "画質を選択してください",
-    "invalidSource": "正しい M3U8 の URL を入力するか、.m3u8 ファイルを読み込んでください"
-  },
-  "addTask": {
-    "vodReady": "VOD ストリームを解析しました：{count} セグメント、長さ {duration}。ダウンロードを開始します...",
-    "vodQueued": "VOD ストリームを解析しました：{count} セグメント、長さ {duration}。ダウンロードキューに追加しました",
-    "liveReady": "ライブストリームを解析しました。録画を開始します...",
-    "parseFailed": "ソースの解析に失敗しました。",
-    "batchAdded": "一括追加しました。ダウンロード中..."
-  },
-  "batch": {
-    "sources": "ソース一覧",
-    "sourcesPlaceholder": "1 行に 1 つの M3U8 ソース。形式：ソース----タスク名（省略可）。例：\nhttps://host/index1.m3u8----1 本目の動画\nhttps://host/index2.m3u8----2 本目の動画\nhttps://host/index3.m3u8",
-    "start": "すべてダウンロード",
-    "invalidSource": "正しい M3U8 の URL を入力してください"
-  },
-  "merge": {
-    "segments": "セグメント",
-    "segmentsPlaceholder": "TS セグメントを含むフォルダを選ぶか、TS ファイルをすべてここにドロップ",
-    "chooseFiles": "TS ファイルを選択",
-    "selected": "{count} 本の動画を選択",
-    "name": "結合名",
-    "namePlaceholder": "[任意] 未入力の場合は現在のタイムスタンプ",
-    "fast": "高速結合",
-    "repair": "修復結合（低速・再エンコード）",
-    "count": "{count} 個のセグメントを読み込み済み",
-    "start": "結合開始",
-    "clear": "クリア",
-    "progress": "進行状況",
-    "result": "結果",
-    "openFolder": "フォルダを開く",
-    "play": "動画を再生",
-    "log": "ログ",
-    "stage": {
-      "starting": "結合を開始しています...",
-      "merging": "結合中... [{percent}%]",
-      "noFfmpeg": "ffmpeg が見つからないため、結合をスキップしました。",
-      "failed": "結合に失敗しました：{detail}"
-    }
-  },
-  "settings": {
-    "saveDir": "保存先",
-    "saveDirPlaceholder": "右のボタンをクリックしてフォルダを選択してください",
-    "browse": "参照",
-    "maxDownloads": "同時ダウンロード数",
-    "maxDownloadsHint": "同時に実行するダウンロードの数です。それ以外はキューで待機します。ライブ録画は常にすぐ開始されます。",
-    "connections": "ダウンロードごとの接続数",
-    "connectionsHint": "1 つのダウンロードで同時に取得するセグメントの数です。ライブ録画は 1 つずつ取得します。",
-    "segmentTimeout": "セグメントのタイムアウト（秒）",
-    "segmentTimeoutHint": "この秒数データを受信しなかったセグメントは中断して再試行します。",
-    "segmentRetries": "セグメントの再試行回数",
-    "segmentRetriesHint": "失敗したセグメントを再試行する回数です。超えるとダウンロードは失敗として停止します。",
-    "proxy": "HTTP プロキシ",
-    "proxyPlaceholder": "HTTP プロキシを入力（例：http://127.0.0.1:7890）",
-    "logs": "ログ",
-    "openLogs": "ログフォルダを開く",
-    "language": "言語",
-    "followSystem": "システムに合わせる",
-    "saveDirRequired": "動画をダウンロードする前に保存先を設定してください"
-  },
-  "player": {
-    "title": "プレーヤー",
-    "playing": "[ {title} ] 再生中...",
-    "close": "閉じる"
-  },
-  "native": {
-    "tray": {
-      "show": "ウインドウを表示",
-      "quit": "終了"
-    },
-    "balloon": {
-      "title": "お知らせ",
-      "content": "M3U8 Plus はここで動作しています。ダブルクリックするとウインドウを表示します。"
-    },
-    "dialog": {
-      "chooseSaveDir": "フォルダを選択",
-      "chooseM3u8": "M3U8 ファイルを選択",
-      "chooseTs": "結合する TS ファイルを選択",
-      "tsFilter": "動画セグメント",
-      "allFiles": "すべてのファイル"
-    },
-    "contextMenu": {
-      "cut": "カット",
-      "copy": "コピー",
-      "paste": "ペースト",
-      "pasteAndMatchStyle": "ペーストしてスタイルを合わせる",
-      "selectAll": "すべてを選択",
-      "lookUpSelection": "“{selection}”を調べる",
-      "searchWithGoogle": "Google で検索",
-      "learnSpelling": "スペルを学習",
-      "copyLink": "リンクをコピー",
-      "saveLinkAs": "リンク先を別名で保存…",
-      "inspect": "要素の詳細を表示",
-      "services": "サービス"
-    }
-  }
+	"meta": {
+		"name": "日本語"
+	},
+	"common": {
+		"notice": "お知らせ"
+	},
+	"header": {
+		"settings": "設定",
+		"hide": "トレイに隠す"
+	},
+	"tabs": {
+		"download": "M3U8 ダウンロード",
+		"batch": "一括ダウンロード",
+		"merge": "セグメントの結合",
+		"settings": "設定"
+	},
+	"taskList": {
+		"newTask": "新規ダウンロード",
+		"clear": "タスクをクリア（{count}）",
+		"name": "名前：",
+		"time": "日時：",
+		"status": "状態：",
+		"openFolder": "フォルダを開く",
+		"delete": "削除",
+		"play": "再生",
+		"stop": "停止",
+		"pause": "一時停止",
+		"resume": "再開",
+		"retry": "再試行",
+		"empty": "ダウンロードタスクはまだありません。ブラウザで M3U8（HLS）の動画ストリームを見つけたら、ここに追加してダウンロードできます。"
+	},
+	"deleteDialog": {
+		"title": "ダウンロードの削除",
+		"message": "「{name}」を削除しますか？ダウンロードは停止します。",
+		"deleteFiles": "ダウンロード済みのセグメントも削除する",
+		"cancel": "キャンセル",
+		"confirm": "削除"
+	},
+	"task": {
+		"status": {
+			"initializing": "準備中...",
+			"downloading": "ダウンロード中... {done}/{total}",
+			"mergeStarting": "ダウンロード完了、結合中...",
+			"merging": "結合中 [{percent}%]",
+			"done": "完了",
+			"doneNoFfmpeg": "完了（ffmpeg が見つからないため結合していません）",
+			"segmentFailed": "何度か試しましたが、セグメントをダウンロードできませんでした",
+			"segmentFailedAt": "失敗：セグメント {segment} を {attempts} 回試しましたがダウンロードできませんでした",
+			"linkInvalid": "ダウンロードに失敗しました。リンクを確認してください",
+			"mergeFailed": "結合に失敗しました。手動で結合してください",
+			"liveRecording": "ライブ録画中... [{count}]",
+			"liveFailed": "終了しました（何もダウンロードされませんでした）",
+			"liveInterrupted": "録画が中断されました",
+			"queued": "待機中",
+			"paused": "一時停止中",
+			"pausedAt": "一時停止中 ({done}/{total})",
+			"legacyText": "{text}"
+		}
+	},
+	"newTask": {
+		"title": "新規ダウンロード",
+		"source": "ソース",
+		"sourcePlaceholder": "ストリームの URL を入力するか、M3U8 ファイルをここにドロップ",
+		"chooseFile": "M3U8 ファイルを選択",
+		"quality": "* 画質",
+		"qualityPlaceholder": "ストリームを選択",
+		"bandwidth": "ビットレート - {value}",
+		"resolution": "解像度 - {width}x{height}",
+		"link": "リンク - {uri}",
+		"taskName": "タスク名",
+		"taskNamePlaceholder": "[任意] 未入力の場合は現在のタイムスタンプ",
+		"urlPrefix": "URL プレフィックス",
+		"urlPrefixHelp1": "M3U8 ファイルを Web からダウンロードし、TS セグメントがオンラインにあり、ファイル内の URL に http(s) のプレフィックスがない場合に入力します。",
+		"urlPrefixHelp2": "TS セグメントが M3U8 ファイルと同じフォルダにある場合は入力不要です。",
+		"urlPrefixPlaceholder": "[任意] M3U8 の URL プレフィックス（例：https://example.com/cdn/123456/）",
+		"headers": "追加ヘッダー",
+		"headersPlaceholder": "[任意] 1 行に 1 つのヘッダー。例：\nOrigin: http://www.host.com\nReferer: http://www.host.com",
+		"key": "カスタムキー",
+		"keyHelp": "32 桁の 16 進数の KEY。続けて 32 桁の 16 進数の IV を指定できます（IV は省略可）",
+		"keyHelpExample": "例：",
+		"keyHelpOr": "または：",
+		"keyPlaceholder": "[任意] KEY と IV（16 進数）",
+		"afterMerge": "結合後",
+		"deleteSegments": "TS セグメントを削除",
+		"ok": "OK",
+		"enterSource": "M3U8 のソースを入力してください",
+		"checking": "リンクを確認しています...",
+		"chooseQuality": "画質を選択してください",
+		"invalidSource": "正しい M3U8 の URL を入力するか、.m3u8 ファイルを読み込んでください"
+	},
+	"addTask": {
+		"vodReady": "VOD ストリームを解析しました：{count} セグメント、長さ {duration}。ダウンロードを開始します...",
+		"vodQueued": "VOD ストリームを解析しました：{count} セグメント、長さ {duration}。ダウンロードキューに追加しました",
+		"liveReady": "ライブストリームを解析しました。録画を開始します...",
+		"parseFailed": "ソースの解析に失敗しました。",
+		"batchAdded": "一括追加しました。ダウンロード中..."
+	},
+	"batch": {
+		"sources": "ソース一覧",
+		"sourcesPlaceholder": "1 行に 1 つの M3U8 ソース。形式：ソース----タスク名（省略可）。例：\nhttps://host/index1.m3u8----1 本目の動画\nhttps://host/index2.m3u8----2 本目の動画\nhttps://host/index3.m3u8",
+		"start": "すべてダウンロード",
+		"invalidSource": "正しい M3U8 の URL を入力してください"
+	},
+	"merge": {
+		"segments": "セグメント",
+		"segmentsPlaceholder": "TS セグメントを含むフォルダを選ぶか、TS ファイルをすべてここにドロップ",
+		"chooseFiles": "TS ファイルを選択",
+		"selected": "{count} 本の動画を選択",
+		"name": "結合名",
+		"namePlaceholder": "[任意] 未入力の場合は現在のタイムスタンプ",
+		"fast": "高速結合",
+		"repair": "修復結合（低速・再エンコード）",
+		"count": "{count} 個のセグメントを読み込み済み",
+		"start": "結合開始",
+		"clear": "クリア",
+		"progress": "進行状況",
+		"result": "結果",
+		"openFolder": "フォルダを開く",
+		"play": "動画を再生",
+		"log": "ログ",
+		"stage": {
+			"starting": "結合を開始しています...",
+			"merging": "結合中... [{percent}%]",
+			"noFfmpeg": "ffmpeg が見つからないため、結合をスキップしました。",
+			"failed": "結合に失敗しました：{detail}"
+		}
+	},
+	"settings": {
+		"saveDir": "保存先",
+		"saveDirPlaceholder": "右のボタンをクリックしてフォルダを選択してください",
+		"browse": "参照",
+		"maxDownloads": "同時ダウンロード数",
+		"maxDownloadsHint": "同時に実行するダウンロードの数です。それ以外はキューで待機します。ライブ録画は常にすぐ開始されます。",
+		"connections": "ダウンロードごとの接続数",
+		"connectionsHint": "1 つのダウンロードで同時に取得するセグメントの数です。ライブ録画は 1 つずつ取得します。",
+		"segmentTimeout": "セグメントのタイムアウト（秒）",
+		"segmentTimeoutHint": "この秒数データを受信しなかったセグメントは中断して再試行します。",
+		"segmentRetries": "セグメントの再試行回数",
+		"segmentRetriesHint": "失敗したセグメントを再試行する回数です。超えるとダウンロードは失敗として停止します。",
+		"proxy": "HTTP プロキシ",
+		"proxyPlaceholder": "HTTP プロキシを入力（例：http://127.0.0.1:7890）",
+		"logs": "ログ",
+		"openLogs": "ログフォルダを開く",
+		"language": "言語",
+		"followSystem": "システムに合わせる",
+		"saveDirRequired": "動画をダウンロードする前に保存先を設定してください"
+	},
+	"player": {
+		"title": "プレーヤー",
+		"playing": "[ {title} ] 再生中...",
+		"close": "閉じる"
+	},
+	"native": {
+		"tray": {
+			"show": "ウインドウを表示",
+			"quit": "終了"
+		},
+		"balloon": {
+			"title": "お知らせ",
+			"content": "M3U8 Plus はここで動作しています。ダブルクリックするとウインドウを表示します。"
+		},
+		"dialog": {
+			"chooseSaveDir": "フォルダを選択",
+			"chooseM3u8": "M3U8 ファイルを選択",
+			"chooseTs": "結合する TS ファイルを選択",
+			"tsFilter": "動画セグメント",
+			"allFiles": "すべてのファイル"
+		},
+		"contextMenu": {
+			"cut": "カット",
+			"copy": "コピー",
+			"paste": "ペースト",
+			"pasteAndMatchStyle": "ペーストしてスタイルを合わせる",
+			"selectAll": "すべてを選択",
+			"lookUpSelection": "“{selection}”を調べる",
+			"searchWithGoogle": "Google で検索",
+			"learnSpelling": "スペルを学習",
+			"copyLink": "リンクをコピー",
+			"saveLinkAs": "リンク先を別名で保存…",
+			"inspect": "要素の詳細を表示",
+			"services": "サービス"
+		}
+	}
 }

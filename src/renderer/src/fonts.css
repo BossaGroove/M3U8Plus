@@ -15,24 +15,24 @@
 @import '@fontsource-variable/noto-sans-hk/wght.css';
 
 :root {
-  --app-font-latin: 'Noto Sans Variable';
-  /* en / de: CJK only appears in user content (task names, URLs). */
-  --app-font-cjk: 'Noto Sans SC Variable', 'Noto Sans HK Variable', 'Noto Sans JP Variable';
-  --app-font: var(--app-font-latin), var(--app-font-cjk), sans-serif;
-  /* Element Plus components read this variable (its default lists Arial, PingFang SC, ...). */
-  --el-font-family: var(--app-font);
+	--app-font-latin: 'Noto Sans Variable';
+	/* en / de: CJK only appears in user content (task names, URLs). */
+	--app-font-cjk: 'Noto Sans SC Variable', 'Noto Sans HK Variable', 'Noto Sans JP Variable';
+	--app-font: var(--app-font-latin), var(--app-font-cjk), sans-serif;
+	/* Element Plus components read this variable (its default lists Arial, PingFang SC, ...). */
+	--el-font-family: var(--app-font);
 }
 
 :root:lang(ja) {
-  --app-font-cjk: 'Noto Sans JP Variable', 'Noto Sans SC Variable', 'Noto Sans HK Variable';
+	--app-font-cjk: 'Noto Sans JP Variable', 'Noto Sans SC Variable', 'Noto Sans HK Variable';
 }
 
 :root:lang(zh-CN) {
-  --app-font-cjk: 'Noto Sans SC Variable', 'Noto Sans HK Variable', 'Noto Sans JP Variable';
+	--app-font-cjk: 'Noto Sans SC Variable', 'Noto Sans HK Variable', 'Noto Sans JP Variable';
 }
 
 :root:lang(zh-HK) {
-  --app-font-cjk: 'Noto Sans HK Variable', 'Noto Sans SC Variable', 'Noto Sans JP Variable';
+	--app-font-cjk: 'Noto Sans HK Variable', 'Noto Sans SC Variable', 'Noto Sans JP Variable';
 }
 
 html,
@@ -41,9 +41,9 @@ button,
 input,
 textarea,
 select {
-  font-family: var(--app-font);
+	font-family: var(--app-font);
 }
 
 body {
-  -webkit-font-smoothing: antialiased;
+	-webkit-font-smoothing: antialiased;
 }

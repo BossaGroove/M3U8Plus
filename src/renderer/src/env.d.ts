@@ -2,10 +2,10 @@
 import type { PreloadApi } from '../../shared/ipc'
 
 declare global {
-  interface Window {
-    /** Exposed by src/preload/index.ts. */
-    api: PreloadApi
-  }
+	interface Window {
+		/** Exposed by src/preload/index.ts. */
+		api: PreloadApi
+	}
 }
 
 export {}

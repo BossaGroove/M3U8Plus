@@ -15,16 +15,16 @@ import { taskDir } from './taskDir'
 
 /** An on-demand download that holds a queue slot. */
 interface ActiveDownload {
-  /** Aborted on pause or delete: every segment request stops at once. */
-  controller: AbortController
-  /** Set by pause / delete: the run ends without merging. */
-  stopping: boolean
-  /** Set by delete / clear: the run ends without touching the task's status. */
-  quiet: boolean
-  segments?: PQueue
-  ffmpeg?: FfmpegProcess
-  /** Settles when the run has ended and the slot is free. */
-  finished: Promise<void>
+	/** Aborted on pause or delete: every segment request stops at once. */
+	controller: AbortController
+	/** Set by pause / delete: the run ends without merging. */
+	stopping: boolean
+	/** Set by delete / clear: the run ends without touching the task's status. */
+	quiet: boolean
+	segments?: PQueue
+	ffmpeg?: FfmpegProcess
+	/** Settles when the run has ended and the slot is free. */
+	finished: Promise<void>
 }
 
 const active = new Map<number, ActiveDownload>()
@@ -37,8 +37,8 @@ export const retryDelayMs = (retry: number): number => Math.min(10_000, 1000 * 2
 
 /** Applies the current "connections per download" setting to running downloads (fewer: in-flight segments finish). */
 export function applyConnectionsPerDownload(): void {
-  const connections = getConnectionsPerDownload()
-  for (const download of active.values()) if (download.segments) download.segments.concurrency = connections
+	const connections = getConnectionsPerDownload()
+	for (const download of active.values()) if (download.segments) download.segments.concurrency = connections
 }
 
 /**
@@ -48,32 +48,32 @@ export function applyConnectionsPerDownload(): void {
  * `iidx` offsets the id so tasks created in the same millisecond (batch add) stay unique.
  */
 export function queueDownload(input: DownloadInput, iidx?: number): boolean {
-  const id = iidx != null ? Date.now() + iidx : Date.now()
-  const taskName = input.taskName || `${id}`
-  const dir = taskDir(sanitizeTaskName(taskName))
-  logger.info(dir)
-  fs.mkdirSync(dir, { recursive: true })
+	const id = iidx != null ? Date.now() + iidx : Date.now()
+	const taskName = input.taskName || `${id}`
+	const dir = taskDir(sanitizeTaskName(taskName))
+	logger.info(dir)
+	fs.mkdirSync(dir, { recursive: true })
 
-  const video: VideoTask = {
-    id,
-    url: input.url,
-    url_prefix: input.url_prefix,
-    dir,
-    segment_total: 0,
-    segment_downloaded: 0,
-    time: formatDateTime(),
-    status: { key: 'queued' },
-    isLiving: false,
-    headers: input.headers,
-    taskName,
-    myKeyIV: input.myKeyIV,
-    taskIsDelTs: input.taskIsDelTs,
-    success: true,
-    videopath: ''
-  }
-  addTask(video)
-  sendToRenderer('task-notify-create', video)
-  return requeue(video)
+	const video: VideoTask = {
+		id,
+		url: input.url,
+		url_prefix: input.url_prefix,
+		dir,
+		segment_total: 0,
+		segment_downloaded: 0,
+		time: formatDateTime(),
+		status: { key: 'queued' },
+		isLiving: false,
+		headers: input.headers,
+		taskName,
+		myKeyIV: input.myKeyIV,
+		taskIsDelTs: input.taskIsDelTs,
+		success: true,
+		videopath: ''
+	}
+	addTask(video)
+	sendToRenderer('task-notify-create', video)
+	return requeue(video)
 }
 
 /**
@@ -82,12 +82,12 @@ export function queueDownload(input: DownloadInput, iidx?: number): boolean {
  * at the last quit to the back.
  */
 export function requeue(video: VideoTask, front = false): boolean {
-  if (video.status.key !== 'queued') {
-    video.status = { key: 'queued' }
-    sendToRenderer('task-notify-update', video)
-    saveTasks()
-  }
-  return enqueue(video, () => run(video), front)
+	if (video.status.key !== 'queued') {
+		video.status = { key: 'queued' }
+		sendToRenderer('task-notify-update', video)
+		saveTasks()
+	}
+	return enqueue(video, () => run(video), front)
 }
 
 /**
@@ -98,16 +98,16 @@ export function requeue(video: VideoTask, front = false): boolean {
  * is already waiting.
  */
 export function resumeDownload(video: VideoTask): boolean {
-  if (isQueued(video.id)) return false
-  const previous = active.get(video.id)
-  if (previous) {
-    video.status = { key: 'queued' }
-    sendToRenderer('task-notify-update', video)
-    void previous.finished.then(() => requeue(video, true))
-    return true
-  }
-  requeue(video, true)
-  return true
+	if (isQueued(video.id)) return false
+	const previous = active.get(video.id)
+	if (previous) {
+		video.status = { key: 'queued' }
+		sendToRenderer('task-notify-update', video)
+		void previous.finished.then(() => requeue(video, true))
+		return true
+	}
+	requeue(video, true)
+	return true
 }
 
 /**
@@ -116,60 +116,60 @@ export function resumeDownload(video: VideoTask): boolean {
  * segments stay in the folder. Returns false if the task isn't waiting or running.
  */
 export function pauseDownload(video: VideoTask): boolean {
-  if (dequeue(video.id).length) {
-    markPaused(video)
-    return true
-  }
-  const download = active.get(video.id)
-  if (!download) return false
-  stop(download)
-  return true
+	if (dequeue(video.id).length) {
+		markPaused(video)
+		return true
+	}
+	const download = active.get(video.id)
+	if (!download) return false
+	stop(download)
+	return true
 }
 
 /** Stops a VOD task for good (delete): leaves the queue, aborts, and resolves once the run has ended. */
 export async function cancelDownload(id: number): Promise<void> {
-  dequeue(id)
-  const download = active.get(id)
-  if (!download) return
-  download.quiet = true
-  stop(download)
-  await download.finished
+	dequeue(id)
+	const download = active.get(id)
+	if (!download) return
+	download.quiet = true
+	stop(download)
+	await download.finished
 }
 
 /** Aborts every running VOD download without touching statuses (the list is being cleared). */
 export function cancelAllDownloads(): void {
-  for (const download of active.values()) {
-    download.quiet = true
-    stop(download)
-  }
+	for (const download of active.values()) {
+		download.quiet = true
+		stop(download)
+	}
 }
 
 function stop(download: ActiveDownload): void {
-  download.stopping = true
-  download.controller.abort()
-  download.segments?.clear()
-  download.ffmpeg?.kill()
+	download.stopping = true
+	download.controller.abort()
+	download.segments?.clear()
+	download.ffmpeg?.kill()
 }
 
 /** Number of the task's segments already complete on disk. */
 function segmentsOnDisk(video: VideoTask): number {
-  let count = 0
-  for (let idx = 0; idx < video.segment_total; idx++) if (fs.existsSync(path.join(video.dir, segmentFileName(idx)))) count++
-  return count
+	let count = 0
+	for (let idx = 0; idx < video.segment_total; idx++) if (fs.existsSync(path.join(video.dir, segmentFileName(idx)))) count++
+	return count
 }
 
 /** Sets "Paused" (with progress when the playlist was loaded), announces and saves it. */
 function markPaused(video: VideoTask, announce = true): void {
-  if (video.segment_total > 0) {
-    video.segment_downloaded = segmentsOnDisk(video)
-    video.status = { key: 'pausedAt', params: { done: video.segment_downloaded, total: video.segment_total } }
-  } else {
-    video.status = { key: 'paused' }
-  }
-  if (announce) {
-    sendToRenderer('task-notify-update', video)
-    saveTasks()
-  }
+	if (video.segment_total > 0) {
+		video.segment_downloaded = segmentsOnDisk(video)
+		video.status = { key: 'pausedAt', params: { done: video.segment_downloaded, total: video.segment_total } }
+	} else {
+		video.status = { key: 'paused' }
+	}
+	if (announce) {
+		sendToRenderer('task-notify-update', video)
+		saveTasks()
+	}
 }
 
 /**
@@ -178,53 +178,53 @@ function markPaused(video: VideoTask, announce = true): void {
  * them by hand); interrupted live recordings can't continue and say so.
  */
 export function restoreTasks(tasks: VideoTask[]): void {
-  let changed = false
-  for (const task of [...tasks].reverse()) {
-    const key: string = task.status.key
-    if (task.isLiving) {
-      if (key === 'initializing' || key === 'liveRecording') {
-        task.status = { key: 'liveInterrupted' }
-        changed = true
-      }
-    } else if (key === 'queued') {
-      requeue(task)
-    } else if (['initializing', 'downloading', 'mergeStarting', 'merging', 'stopped'].includes(key)) {
-      // 'stopped': stopped while waiting, in development builds before Pause existed.
-      markPaused(task, false)
-      changed = true
-    }
-  }
-  if (changed) saveTasks()
+	let changed = false
+	for (const task of [...tasks].reverse()) {
+		const key: string = task.status.key
+		if (task.isLiving) {
+			if (key === 'initializing' || key === 'liveRecording') {
+				task.status = { key: 'liveInterrupted' }
+				changed = true
+			}
+		} else if (key === 'queued') {
+			requeue(task)
+		} else if (['initializing', 'downloading', 'mergeStarting', 'merging', 'stopped'].includes(key)) {
+			// 'stopped': stopped while waiting, in development builds before Pause existed.
+			markPaused(task, false)
+			changed = true
+		}
+	}
+	if (changed) saveTasks()
 }
 
 /** Removes the files a VOD task created in its folder (segments, temporary files, key, partial MP4), then the folder if empty. */
 export function deleteTaskFiles(video: VideoTask): void {
-  const ours = (name: string): boolean =>
-    /^\d+\.ts$/.test(name) || TEMP_FILE.test(name) || name === 'aes.key' || name === 'index.txt' || name === `${sanitizeTaskName(video.taskName)}.mp4`
-  try {
-    for (const name of fs.readdirSync(video.dir)) if (ours(name)) fs.rmSync(path.join(video.dir, name), { force: true })
-    if (fs.readdirSync(video.dir).length === 0) fs.rmdirSync(video.dir)
-  } catch (error) {
-    logger.error(error)
-  }
+	const ours = (name: string): boolean =>
+		/^\d+\.ts$/.test(name) || TEMP_FILE.test(name) || name === 'aes.key' || name === 'index.txt' || name === `${sanitizeTaskName(video.taskName)}.mp4`
+	try {
+		for (const name of fs.readdirSync(video.dir)) if (ours(name)) fs.rmSync(path.join(video.dir, name), { force: true })
+		if (fs.readdirSync(video.dir).length === 0) fs.rmdirSync(video.dir)
+	} catch (error) {
+		logger.error(error)
+	}
 }
 
 /** Runs a download in its queue slot; the slot is freed when this returns. */
 async function run(video: VideoTask): Promise<void> {
-  let settle!: () => void
-  const download: ActiveDownload = {
-    controller: new AbortController(),
-    stopping: false,
-    quiet: false,
-    finished: new Promise<void>((resolve) => (settle = resolve))
-  }
-  active.set(video.id, download)
-  try {
-    await downloadAndMerge(video, download)
-  } finally {
-    active.delete(video.id)
-    settle()
-  }
+	let settle!: () => void
+	const download: ActiveDownload = {
+		controller: new AbortController(),
+		stopping: false,
+		quiet: false,
+		finished: new Promise<void>((resolve) => (settle = resolve))
+	}
+	active.set(video.id, download)
+	try {
+		await downloadAndMerge(video, download)
+	} finally {
+		active.delete(video.id)
+		settle()
+	}
 }
 
 /**
@@ -233,177 +233,177 @@ async function run(video: VideoTask): Promise<void> {
  * (or the merge) and ends the run as "Paused"; the finished segments stay.
  */
 async function downloadAndMerge(video: VideoTask, download: ActiveDownload): Promise<void> {
-  const { dir, headers, url_prefix: urlPrefix, myKeyIV } = video
-  const { signal } = download.controller
-  const safeName = sanitizeTaskName(video.taskName)
-  const paused = (): void => {
-    if (!download.quiet) markPaused(video)
-  }
+	const { dir, headers, url_prefix: urlPrefix, myKeyIV } = video
+	const { signal } = download.controller
+	const safeName = sanitizeTaskName(video.taskName)
+	const paused = (): void => {
+		if (!download.quiet) markPaused(video)
+	}
 
-  fs.mkdirSync(dir, { recursive: true })
-  // Leftovers of an interrupted run are incomplete by definition: remove them, never use them.
-  for (const name of fs.readdirSync(dir)) if (TEMP_FILE.test(name)) fs.rmSync(path.join(dir, name), { force: true })
-  video.success = true
-  video.status = { key: 'initializing' }
-  sendToRenderer('task-notify-update', video)
+	fs.mkdirSync(dir, { recursive: true })
+	// Leftovers of an interrupted run are incomplete by definition: remove them, never use them.
+	for (const name of fs.readdirSync(dir)) if (TEMP_FILE.test(name)) fs.rmSync(path.join(dir, name), { force: true })
+	video.success = true
+	video.status = { key: 'initializing' }
+	sendToRenderer('task-notify-update', video)
 
-  let loaded: Awaited<ReturnType<typeof loadPlaylist>>
-  try {
-    loaded = await loadPlaylist(video.url, headers)
-  } catch (error) {
-    if (download.stopping) return paused()
-    video.status = { key: 'linkInvalid' }
-    sendToRenderer('task-notify-end', video)
-    saveTasks()
-    throw error
-  }
-  if (download.stopping) return paused()
-  const { url, manifest } = loaded
-  const segments = manifest.segments
-  const countSeg = segments.length
-  let countDownloaded = 0
-  video.url = url
-  video.segment_total = countSeg
-  saveTasks()
+	let loaded: Awaited<ReturnType<typeof loadPlaylist>>
+	try {
+		loaded = await loadPlaylist(video.url, headers)
+	} catch (error) {
+		if (download.stopping) return paused()
+		video.status = { key: 'linkInvalid' }
+		sendToRenderer('task-notify-end', video)
+		saveTasks()
+		throw error
+	}
+	if (download.stopping) return paused()
+	const { url, manifest } = loaded
+	const segments = manifest.segments
+	const countSeg = segments.length
+	let countDownloaded = 0
+	video.url = url
+	video.segment_total = countSeg
+	saveTasks()
 
-  const queue = new PQueue({ concurrency: getConnectionsPerDownload() })
-  download.segments = queue
-  // Retries waiting out their pause. They aren't in the queue yet, so the download
-  // isn't finished until they have run too (or the run was aborted).
-  const retryTimers = new Set<NodeJS.Timeout>()
-  let wake: (() => void) | undefined
-  signal.addEventListener(
-    'abort',
-    () => {
-      for (const timer of retryTimers) clearTimeout(timer)
-      retryTimers.clear()
-      wake?.()
-    },
-    { once: true }
-  )
-  const fail = (idx: number, attempts: number, uri: string): void => {
-    if (!video.success) return
-    video.success = false
-    download.controller.abort()
-    queue.clear()
-    logger.info(`URL:${video.url} | ${uri} download failed after ${attempts} attempts`)
-    video.status = { key: 'segmentFailedAt', params: { segment: idx + 1, attempts } }
-    sendToRenderer('task-notify-end', video)
-    saveTasks()
-  }
-  const runJob = async (job: SegmentJob, idx: number, uri: string): Promise<void> => {
-    const result = await job.run()
-    if (result === 'done') {
-      countDownloaded++
-      video.segment_downloaded = countDownloaded
-      if (!video.success || download.stopping) return
-      video.status = { key: 'downloading', params: { done: countDownloaded, total: countSeg } }
-      sendToRenderer('task-notify-update', video)
-      return
-    }
-    if (result === 'aborted' || download.stopping || !video.success) return
-    // "Retries per Segment" is read at each failure, so a change applies to running downloads.
-    if (result === 'retry' && job.attempts <= getSegmentRetries()) {
-      const timer = setTimeout(() => {
-        retryTimers.delete(timer)
-        if (!signal.aborted) void queue.add(() => runJob(job, idx, uri))
-        wake?.()
-      }, retryDelayMs(job.attempts))
-      retryTimers.add(timer)
-      return
-    }
-    fail(idx, job.attempts, uri)
-  }
-  segments.forEach((segment, idx) => {
-    const job = new SegmentJob({ idx, dir, url, urlPrefix, headers, myKeyIV, segment, signal })
-    void queue.add(() => runJob(job, idx, segment.uri))
-  })
-  for (;;) {
-    await queue.onIdle()
-    if (retryTimers.size === 0) break
-    await new Promise<void>((resolve) => (wake = resolve))
-  }
-  download.segments = undefined
+	const queue = new PQueue({ concurrency: getConnectionsPerDownload() })
+	download.segments = queue
+	// Retries waiting out their pause. They aren't in the queue yet, so the download
+	// isn't finished until they have run too (or the run was aborted).
+	const retryTimers = new Set<NodeJS.Timeout>()
+	let wake: (() => void) | undefined
+	signal.addEventListener(
+		'abort',
+		() => {
+			for (const timer of retryTimers) clearTimeout(timer)
+			retryTimers.clear()
+			wake?.()
+		},
+		{ once: true }
+	)
+	const fail = (idx: number, attempts: number, uri: string): void => {
+		if (!video.success) return
+		video.success = false
+		download.controller.abort()
+		queue.clear()
+		logger.info(`URL:${video.url} | ${uri} download failed after ${attempts} attempts`)
+		video.status = { key: 'segmentFailedAt', params: { segment: idx + 1, attempts } }
+		sendToRenderer('task-notify-end', video)
+		saveTasks()
+	}
+	const runJob = async (job: SegmentJob, idx: number, uri: string): Promise<void> => {
+		const result = await job.run()
+		if (result === 'done') {
+			countDownloaded++
+			video.segment_downloaded = countDownloaded
+			if (!video.success || download.stopping) return
+			video.status = { key: 'downloading', params: { done: countDownloaded, total: countSeg } }
+			sendToRenderer('task-notify-update', video)
+			return
+		}
+		if (result === 'aborted' || download.stopping || !video.success) return
+		// "Retries per Segment" is read at each failure, so a change applies to running downloads.
+		if (result === 'retry' && job.attempts <= getSegmentRetries()) {
+			const timer = setTimeout(() => {
+				retryTimers.delete(timer)
+				if (!signal.aborted) void queue.add(() => runJob(job, idx, uri))
+				wake?.()
+			}, retryDelayMs(job.attempts))
+			retryTimers.add(timer)
+			return
+		}
+		fail(idx, job.attempts, uri)
+	}
+	segments.forEach((segment, idx) => {
+		const job = new SegmentJob({ idx, dir, url, urlPrefix, headers, myKeyIV, segment, signal })
+		void queue.add(() => runJob(job, idx, segment.uri))
+	})
+	for (;;) {
+		await queue.onIdle()
+		if (retryTimers.size === 0) break
+		await new Promise<void>((resolve) => (wake = resolve))
+	}
+	download.segments = undefined
 
-  if (download.stopping) return paused()
-  if (!video.success) return
+	if (download.stopping) return paused()
+	if (!video.success) return
 
-  if (!countSeg) {
-    video.status = { key: 'linkInvalid' }
-    sendToRenderer('task-notify-end', video)
-    saveTasks()
-    logger.error(`[${url}] download failed: the playlist has no segments`)
-    return
-  }
-  // Merge only a complete set: every segment must be on disk (a safety net; each job already ensured it).
-  const fileSegments = segments.map((_, idx) => path.join(dir, segmentFileName(idx)))
-  const missing = fileSegments.findIndex((file) => !fs.existsSync(file))
-  if (missing >= 0) {
-    logger.error(`[${url}] segment ${missing + 1} missing before merge`)
-    video.success = false
-    video.status = { key: 'segmentFailed' }
-    sendToRenderer('task-notify-end', video)
-    saveTasks()
-    return
-  }
+	if (!countSeg) {
+		video.status = { key: 'linkInvalid' }
+		sendToRenderer('task-notify-end', video)
+		saveTasks()
+		logger.error(`[${url}] download failed: the playlist has no segments`)
+		return
+	}
+	// Merge only a complete set: every segment must be on disk (a safety net; each job already ensured it).
+	const fileSegments = segments.map((_, idx) => path.join(dir, segmentFileName(idx)))
+	const missing = fileSegments.findIndex((file) => !fs.existsSync(file))
+	if (missing >= 0) {
+		logger.error(`[${url}] segment ${missing + 1} missing before merge`)
+		video.success = false
+		video.status = { key: 'segmentFailed' }
+		sendToRenderer('task-notify-end', video)
+		saveTasks()
+		return
+	}
 
-  logger.info('download success')
-  video.status = { key: 'mergeStarting' }
-  sendToRenderer('task-notify-end', video)
+	logger.info('download success')
+	video.status = { key: 'mergeStarting' }
+	sendToRenderer('task-notify-end', video)
 
-  const outPath = path.join(dir, safeName + '.mp4')
-  // TODO(bug D15): an existing file with the same name is overwritten.
-  const finalPath = path.join(settings.get('SaveVideoDir'), safeName + '.mp4')
-  const ffmpegPath = resolveFfmpegPath()
-  if (!fs.existsSync(ffmpegPath)) {
-    video.videopath = outPath
-    video.status = { key: 'doneNoFfmpeg' }
-    sendToRenderer('task-notify-end', video)
-    saveTasks()
-    return
-  }
+	const outPath = path.join(dir, safeName + '.mp4')
+	// TODO(bug D15): an existing file with the same name is overwritten.
+	const finalPath = path.join(settings.get('SaveVideoDir'), safeName + '.mp4')
+	const ffmpegPath = resolveFfmpegPath()
+	if (!fs.existsSync(ffmpegPath)) {
+		video.videopath = outPath
+		video.status = { key: 'doneNoFfmpeg' }
+		sendToRenderer('task-notify-end', video)
+		saveTasks()
+		return
+	}
 
-  const ffmpeg = new FfmpegProcess(ffmpegPath, ['-c:v', 'copy', '-c:a', 'copy', '-f', 'mp4', outPath], (progress) =>
-    logger.info(JSON.stringify(progress))
-  )
-  download.ffmpeg = ffmpeg
-  for (let i = 0; i < fileSegments.length && !download.stopping; i++) {
-    const percent = Math.floor(((i + 1) * 100) / fileSegments.length)
-    video.status = { key: 'merging', params: { percent } }
-    sendToRenderer('task-notify-end', video)
-    await ffmpeg.writeFile(fileSegments[i])
-  }
-  if (!download.stopping) ffmpeg.end()
+	const ffmpeg = new FfmpegProcess(ffmpegPath, ['-c:v', 'copy', '-c:a', 'copy', '-f', 'mp4', outPath], (progress) =>
+		logger.info(JSON.stringify(progress))
+	)
+	download.ffmpeg = ffmpeg
+	for (let i = 0; i < fileSegments.length && !download.stopping; i++) {
+		const percent = Math.floor(((i + 1) * 100) / fileSegments.length)
+		video.status = { key: 'merging', params: { percent } }
+		sendToRenderer('task-notify-end', video)
+		await ffmpeg.writeFile(fileSegments[i])
+	}
+	if (!download.stopping) ffmpeg.end()
 
-  try {
-    await ffmpeg.done
-  } catch (error) {
-    if (download.stopping) {
-      // Paused while merging: drop the partial MP4; the segments are intact and Resume merges again.
-      fs.rmSync(outPath, { force: true })
-      return paused()
-    }
-    logger.error(error)
-    video.videopath = ''
-    video.status = { key: 'mergeFailed' }
-    sendToRenderer('task-notify-end', video)
-    saveTasks()
-    return
-  }
+	try {
+		await ffmpeg.done
+	} catch (error) {
+		if (download.stopping) {
+			// Paused while merging: drop the partial MP4; the segments are intact and Resume merges again.
+			fs.rmSync(outPath, { force: true })
+			return paused()
+		}
+		logger.error(error)
+		video.videopath = ''
+		video.status = { key: 'mergeFailed' }
+		sendToRenderer('task-notify-end', video)
+		saveTasks()
+		return
+	}
 
-  logger.info(`${outPath} merge finished.`)
-  video.videopath = ''
-  if (fs.existsSync(outPath)) {
-    fs.renameSync(outPath, finalPath)
-    video.videopath = finalPath
-  }
-  video.status = { key: 'done' }
-  sendToRenderer('task-notify-end', video)
-  if (video.taskIsDelTs) {
-    fs.rmSync(path.join(dir, 'index.txt'), { force: true })
-    for (const file of fileSegments) fs.rmSync(file, { force: true })
-    // TODO(bug D7): fails when aes.key is still in the folder, and the final status is then not saved.
-    fs.rmdirSync(dir)
-  }
-  saveTasks()
+	logger.info(`${outPath} merge finished.`)
+	video.videopath = ''
+	if (fs.existsSync(outPath)) {
+		fs.renameSync(outPath, finalPath)
+		video.videopath = finalPath
+	}
+	video.status = { key: 'done' }
+	sendToRenderer('task-notify-end', video)
+	if (video.taskIsDelTs) {
+		fs.rmSync(path.join(dir, 'index.txt'), { force: true })
+		for (const file of fileSegments) fs.rmSync(file, { force: true })
+		// TODO(bug D7): fails when aes.key is still in the folder, and the final status is then not saved.
+		fs.rmdirSync(dir)
+	}
+	saveTasks()
 }

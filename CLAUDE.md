@@ -56,6 +56,8 @@ remove`, `yarn dev` fetches it again (or run
   type-checked); in the main process use `t()` from `src/main/i18n.ts`. Add a
   key to all five locale files; `yarn typecheck` runs `scripts/check-locales.mjs`.
   Don't use `|` or `@` as plain text in messages (vue-i18n syntax).
+- Indent with tabs (one tab per level), JSON included; Markdown and YAML use
+  spaces (`.editorconfig`).
 - Commit style: short imperative subject; group by feature.
 - `TODO(bug)` comments and IDs like "D1" refer to the defect list in the
   maintainers' private working docs (see below); treat them as stable
