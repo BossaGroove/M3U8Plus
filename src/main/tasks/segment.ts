@@ -9,8 +9,10 @@ import { joinUri, originOf, parentUriOf, segmentFileName } from '../util'
 import { fileUrlToPath, isFileUrl } from './playlist'
 
 export interface SegmentJobOptions {
-	/** Position in the playlist (0-based): names the file and is the fallback IV. */
+	/** Position in the playlist (0-based): names the file. */
 	idx: number
+	/** Media sequence number (EXT-X-MEDIA-SEQUENCE + position): the IV when the key gives none. */
+	sequence: number
 	/** Task folder the segment is saved into. */
 	dir: string
 	/** Playlist URL (http(s) or file:///) that relative URIs resolve against. */
@@ -187,18 +189,19 @@ export class SegmentJob {
 	}
 
 	private keyAndIv(aesPath: string): { key: Buffer; iv: Buffer } {
-		const { idx, myKeyIV, segment } = this.opts
-		// TODO(bug D2): HLS says the default IV is the media sequence number, not the position in the playlist.
-		const indexIv = (): Buffer => Buffer.from(idx.toString(16).padStart(32, '0'), 'hex')
+		const { sequence, myKeyIV, segment } = this.opts
+		// Without an IV, HLS uses the segment's media sequence number as a 128-bit big-endian integer. (The
+		// position in the playlist used to be used instead: wrong whenever the sequence doesn't start at 0, D2.)
+		const sequenceIv = (): Buffer => Buffer.from(sequence.toString(16).padStart(32, '0'), 'hex')
 		if (myKeyIV) {
 			const key = Buffer.from(myKeyIV.substring(0, 32), 'hex')
-			const iv = myKeyIV.length >= 64 ? Buffer.from(myKeyIV.substring(myKeyIV.length - 32), 'hex') : indexIv()
+			const iv = myKeyIV.length >= 64 ? Buffer.from(myKeyIV.substring(myKeyIV.length - 32), 'hex') : sequenceIv()
 			return { key, iv }
 		}
 		let key = fs.readFileSync(aesPath)
 		// A 32-byte key file holds the key as hex text.
 		if (key.length === 32) key = Buffer.from(fs.readFileSync(aesPath, 'utf8'), 'hex')
-		const iv = segment.key?.iv != null ? ivFromWords(segment.key.iv) : indexIv()
+		const iv = segment.key?.iv != null ? ivFromWords(segment.key.iv) : sequenceIv()
 		return { key, iv }
 	}
 }

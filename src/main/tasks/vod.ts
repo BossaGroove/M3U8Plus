@@ -318,7 +318,7 @@ async function downloadAndMerge(video: VideoTask, download: ActiveDownload): Pro
 		fail(idx, job.attempts, uri)
 	}
 	segments.forEach((segment, idx) => {
-		const job = new SegmentJob({ idx, dir, url, urlPrefix, headers, myKeyIV, segment, signal, jar })
+		const job = new SegmentJob({ idx, sequence: (manifest.mediaSequence ?? 0) + idx, dir, url, urlPrefix, headers, myKeyIV, segment, signal, jar })
 		void queue.add(() => runJob(job, idx, segment.uri))
 	})
 	for (;;) {
