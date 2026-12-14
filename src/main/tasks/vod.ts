@@ -11,7 +11,7 @@ import { formatDateTime, segmentFileName } from '../util'
 import { sendToRenderer } from '../windows'
 import { KeyStore } from './keys'
 import { RateMeter, VideoProgress } from './progress'
-import { EncryptionError, loadPlaylist, PlaylistError, variantQuality } from './playlist'
+import { EncryptionError, loadMediaPlaylist, loadPlaylist, PlaylistError, variantQuality } from './playlist'
 import { dequeue, enqueue, isQueued } from './queue'
 import { fetchInit, initPath, initRefusal, initSections } from './init'
 import { SegmentJob } from './segment'
@@ -90,7 +90,8 @@ export function queueDownload(input: DownloadInput, start = true): boolean {
 		videopath: '',
 		retries: 0,
 		...(input.masterUrl ? { masterUrl: input.masterUrl } : {}),
-		...(input.quality ? { quality: input.quality } : {})
+		...(input.quality ? { quality: input.quality } : {}),
+		...(input.audioUrl ? { audioUrl: input.audioUrl } : {})
 	}
 	if (!start) video.status = { key: 'notStarted' }
 	addTask(video)
@@ -222,7 +223,7 @@ export function restoreTasks(tasks: VideoTask[]): void {
 /** Removes the files a VOD task created in its folder (segments, temporary files, key, partial MP4), then the folder if empty. */
 export function deleteTaskFiles(video: VideoTask): void {
 	const ours = (name: string): boolean =>
-		/^\d+\.ts$/.test(name) || /^init\d+\.mp4$/.test(name) || TEMP_FILE.test(name) || name === 'aes.key' || name === 'index.txt' || name === `${videoName(video.dir)}.mp4`
+		/^a?\d+\.ts$/.test(name) || /^a?init\d+\.mp4$/.test(name) || /^audio\.(ts|mp4)$/.test(name) || TEMP_FILE.test(name) || name === 'aes.key' || name === 'index.txt' || name === `${videoName(video.dir)}.mp4`
 	try {
 		for (const name of fs.readdirSync(video.dir)) if (ours(name)) fs.rmSync(path.join(video.dir, name), { force: true })
 		if (fs.readdirSync(video.dir).length === 0) fs.rmdirSync(video.dir)
@@ -279,9 +280,14 @@ async function downloadAndMerge(video: VideoTask, download: ActiveDownload): Pro
 	// One key store per run: each key URI is fetched once and kept in memory (no key file in the folder).
 	const keys = new KeyStore(headers, jar)
 	let loaded: Awaited<ReturnType<typeof loadPlaylist>>
+	// A separate audio track (D28): its own playlist, downloaded alongside the video's and muxed in at the end.
+	let audio: Awaited<ReturnType<typeof loadMediaPlaylist>> | undefined
+	const audioUrl = (): string | undefined => loaded.audioUrl ?? video.audioUrl
 	try {
 		// A variant chosen in an earlier run (or when the task was added) is kept, so all segments match.
 		loaded = await loadPlaylist(video.masterUrl ?? video.url, headers, { quality: getDefaultQuality(), jar, ...(video.masterUrl ? { variantUrl: video.url } : {}) })
+		const audioSrc = audioUrl()
+		if (audioSrc) audio = await loadMediaPlaylist(audioSrc, headers, jar)
 	} catch (error) {
 		if (download.stopping) return paused()
 		video.status =
@@ -299,17 +305,30 @@ async function downloadAndMerge(video: VideoTask, download: ActiveDownload): Pro
 	if (download.stopping) return paused()
 	const { url, manifest } = loaded
 	const segments = manifest.segments
-	const countSeg = segments.length
+	// The video's tracks: its own playlist, and a separate audio track's when there is one. Audio files are named
+	// "a000001.ts" / "ainit1.mp4" next to the video's.
+	const tracks = [
+		{ prefix: '', segments, url, sequence: manifest.mediaSequence ?? 0 },
+		...(audio ? [{ prefix: 'a', segments: audio.manifest.segments, url: audio.url, sequence: audio.manifest.mediaSequence ?? 0 }] : [])
+	]
+	// Every segment to fetch, video first, with where it goes.
+	const items = tracks.flatMap((track) =>
+		track.segments.map((segment, idx) => ({ segment, idx, prefix: track.prefix, file: `${track.prefix}${segmentFileName(idx)}`, url: track.url, sequence: track.sequence + idx }))
+	)
+	const countSeg = items.length
 	let countDownloaded = 0
+	let videoDownloaded = 0
 	if (loaded.masterUrl) video.masterUrl = loaded.masterUrl
+	const audioSrc = audioUrl()
+	if (audio && audioSrc) video.audioUrl = audioSrc
 	video.url = url
-	video.segment_total = countSeg
+	video.segment_total = segments.length
 	video.duration = Math.round(segments.reduce((sum, segment) => sum + (Number.isFinite(segment.duration) ? segment.duration : 0), 0))
 	video.encrypted = segments.some((segment) => segment.key !== undefined)
 	// A resumed run loads its variant directly, so the quality noted the first time stays.
 	if (loaded.variant) video.quality = variantQuality(loaded.variant)
 	// Progress by video time, speed over the last seconds, and time left from the bytes per second of video so far.
-	const progress = new VideoProgress(segments.map((segment) => segment.duration))
+	const progress = new VideoProgress(items.map((item) => item.segment.duration))
 	const meter = new RateMeter()
 	download.percent = () => progress.percent(countDownloaded, countSeg)
 	const report = (): void => {
@@ -324,19 +343,22 @@ async function downloadAndMerge(video: VideoTask, download: ActiveDownload): Pro
 	}
 	saveTasks()
 
-	// fMP4 / CMAF (D26): the init sections first; kept in the folder, so a resume doesn't fetch them again.
-	const inits = initSections(segments)
-	for (const [n, map] of inits.maps.entries()) {
-		const sequence = (manifest.mediaSequence ?? 0) + Math.max(0, inits.of.indexOf(n))
-		const fetched = await fetchInit(map, n, { dir, url, urlPrefix, headers, myKeyIV, signal, jar, keys, sequence })
-		if (fetched.result === 'done') continue
-		if (fetched.result === 'aborted' || download.stopping) return paused()
-		video.success = false
-		video.status = initRefusal(fetched)
-		sendToRenderer('task-notify-end', video)
-		saveTasks()
-		return
+	// fMP4 / CMAF (D26): each track's init sections first; kept in the folder, so a resume doesn't fetch them again.
+	const trackInits = tracks.map((track) => initSections(track.segments))
+	for (const [t, track] of tracks.entries()) {
+		for (const [n, map] of trackInits[t].maps.entries()) {
+			const sequence = track.sequence + Math.max(0, trackInits[t].of.indexOf(n))
+			const fetched = await fetchInit(map, n, { dir, url: track.url, urlPrefix, headers, myKeyIV, signal, jar, keys, sequence, prefix: track.prefix })
+			if (fetched.result === 'done') continue
+			if (fetched.result === 'aborted' || download.stopping) return paused()
+			video.success = false
+			video.status = initRefusal(fetched)
+			sendToRenderer('task-notify-end', video)
+			saveTasks()
+			return
+		}
 	}
+	const inits = trackInits[0]
 
 	const queue = new PQueue({ concurrency: getConnectionsPerDownload() })
 	download.segments = queue
@@ -373,15 +395,19 @@ async function downloadAndMerge(video: VideoTask, download: ActiveDownload): Pro
 		sendToRenderer('task-notify-end', video)
 		saveTasks()
 	}
-	const runJob = async (job: SegmentJob, idx: number, uri: string): Promise<void> => {
-		download.inFlight.add(idx)
+	type Item = (typeof items)[number]
+	const runJob = async (job: SegmentJob, item: Item, order: number): Promise<void> => {
+		const { idx, segment } = item
+		const uri = segment.uri
+		// The details panel's segment map shows the video's segments.
+		if (!item.prefix) download.inFlight.add(idx)
 		const result = await job.run().finally(() => download.inFlight.delete(idx))
 		if (result === 'keyInvalid') return stopWith({ key: 'keyInvalid' })
 		if (result === 'certificateInvalid') return stopWith({ key: 'certificateInvalid', params: { code: job.certificateCode } })
 		if (result === 'done') {
 			countDownloaded++
-			video.segment_downloaded = countDownloaded
-			progress.segmentDone(idx, fs.statSync(path.join(dir, segmentFileName(idx))).size)
+			if (!item.prefix) video.segment_downloaded = ++videoDownloaded
+			progress.segmentDone(order, fs.statSync(path.join(dir, item.file)).size)
 			report()
 			return
 		}
@@ -391,7 +417,7 @@ async function downloadAndMerge(video: VideoTask, download: ActiveDownload): Pro
 			video.retries = (video.retries ?? 0) + 1
 			const timer = setTimeout(() => {
 				retryTimers.delete(timer)
-				if (!signal.aborted) void queue.add(() => runJob(job, idx, uri))
+				if (!signal.aborted) void queue.add(() => runJob(job, item, order))
 				wake?.()
 			}, retryDelayMs(job.attempts))
 			retryTimers.add(timer)
@@ -399,9 +425,9 @@ async function downloadAndMerge(video: VideoTask, download: ActiveDownload): Pro
 		}
 		fail(idx, job.attempts, uri)
 	}
-	segments.forEach((segment, idx) => {
-		const job = new SegmentJob({ idx, sequence: (manifest.mediaSequence ?? 0) + idx, dir, url, urlPrefix, headers, myKeyIV, segment, signal, jar, keys, onBytes: (bytes) => meter.add(bytes) })
-		void queue.add(() => runJob(job, idx, segment.uri))
+	items.forEach((item, order) => {
+		const job = new SegmentJob({ idx: item.idx, sequence: item.sequence, dir, url: item.url, urlPrefix, headers, myKeyIV, segment: item.segment, signal, jar, keys, onBytes: (bytes) => meter.add(bytes), fileName: item.file })
+		void queue.add(() => runJob(job, item, order))
 	})
 	// Speed and time left change between segments too.
 	const ticker = setInterval(report, 1000)
@@ -429,7 +455,10 @@ async function downloadAndMerge(video: VideoTask, download: ActiveDownload): Pro
 	// Merge only a complete set: every segment must be on disk (a safety net; each job already ensured it).
 	const fileSegments = segments.map((_, idx) => path.join(dir, segmentFileName(idx)))
 	const initFiles = inits.maps.map((_, n) => initPath(dir, n))
-	const missing = [...fileSegments, ...initFiles].findIndex((file) => !fs.existsSync(file))
+	const audioInits = audio ? trackInits[1] : undefined
+	const audioFiles = audio ? audio.manifest.segments.map((_, idx) => path.join(dir, `a${segmentFileName(idx)}`)) : []
+	const audioInitFiles = audioInits ? audioInits.maps.map((_, n) => initPath(dir, n, 'a')) : []
+	const missing = [...fileSegments, ...initFiles, ...audioFiles, ...audioInitFiles].findIndex((file) => !fs.existsSync(file))
 	if (missing >= 0) {
 		logger.error(`[${url}] segment ${missing + 1} missing before merge`)
 		video.success = false
@@ -454,9 +483,26 @@ async function downloadAndMerge(video: VideoTask, download: ActiveDownload): Pro
 		return
 	}
 
-	const ffmpeg = new FfmpegProcess(ffmpegPath, ['-c:v', 'copy', '-c:a', 'copy', '-f', 'mp4', outPath], (progress) =>
-		logger.info(JSON.stringify(progress))
-	)
+	// A separate audio track (D28): its segments (each init section ahead of its fragments) joined into one file,
+	// ffmpeg's second input; the picture comes through the pipe as usual.
+	let joinedAudio: string | undefined
+	if (audioInits) {
+		joinedAudio = path.join(dir, audioInitFiles.length ? 'audio.mp4' : 'audio.ts')
+		fs.writeFileSync(joinedAudio, '')
+		let written = -1
+		for (const [i, file] of audioFiles.entries()) {
+			const n = audioInits.of[i]
+			if (n >= 0 && n !== written) {
+				fs.appendFileSync(joinedAudio, fs.readFileSync(audioInitFiles[n]))
+				written = n
+			}
+			fs.appendFileSync(joinedAudio, fs.readFileSync(file))
+		}
+	}
+	const outputArgs = joinedAudio
+		? ['-i', joinedAudio, '-map', '0:v:0', '-map', '1:a:0', '-c:v', 'copy', '-c:a', 'copy', '-f', 'mp4', outPath]
+		: ['-c:v', 'copy', '-c:a', 'copy', '-f', 'mp4', outPath]
+	const ffmpeg = new FfmpegProcess(ffmpegPath, outputArgs, (progress) => logger.info(JSON.stringify(progress)))
 	download.ffmpeg = ffmpeg
 	// Each fMP4 init section goes ahead of the segments that use it (D26).
 	let initWritten = -1
@@ -474,7 +520,7 @@ async function downloadAndMerge(video: VideoTask, download: ActiveDownload): Pro
 	if (!download.stopping) ffmpeg.end()
 
 	try {
-		await ffmpeg.done
+		await ffmpeg.done.finally(() => joinedAudio && fs.rmSync(joinedAudio, { force: true }))
 	} catch (error) {
 		if (download.stopping) {
 			// Paused while merging: drop the partial MP4; the segments are intact and Resume merges again.

@@ -90,6 +90,35 @@ export interface LoadedPlaylist {
 	preferred?: string
 	/** The variant a master playlist fetched over HTTP was followed to. */
 	variant?: PlaylistVariant
+	/** That variant's audio, when it's in a playlist of its own (EXT-X-MEDIA TYPE=AUDIO with a URI; D28). */
+	audioUrl?: string
+}
+
+/** An EXT-X-MEDIA rendition as m3u8-parser gives it. */
+interface Rendition {
+	default?: boolean
+	autoselect?: boolean
+	uri?: string
+}
+
+/**
+ * The audio track a variant should be downloaded with, when the master keeps its audio in a playlist of its own:
+ * the group's DEFAULT track, else one marked AUTOSELECT, else the first. Undefined when the audio is in the video
+ * (no group, or a track without a URI).
+ */
+function audioOf(master: Manifest, variant: PlaylistVariant): string | undefined {
+	const group = variant.attributes.AUDIO
+	if (typeof group !== 'string') return undefined
+	const tracks = Object.values((master.mediaGroups?.AUDIO as Record<string, Record<string, Rendition>> | undefined)?.[group] ?? {})
+	const track = tracks.find((t) => t.default) ?? tracks.find((t) => t.autoselect) ?? tracks[0]
+	return track?.uri
+}
+
+/** A media playlist (no variants to follow): an audio track's (D28). */
+export async function loadMediaPlaylist(src: string, headers: Record<string, string>, jar?: CookieJar): Promise<{ url: string; manifest: Manifest }> {
+	if (isFileUrl(src)) return { url: src, manifest: parsePlaylist(fs.readFileSync(pathFromFileUrl(src), 'utf8')) }
+	const { body, url } = await fetchPlaylist(src, headers, jar)
+	return { url, manifest: parsePlaylist(body) }
 }
 
 /** What the details panel shows of a chosen variant: its resolution and bandwidth, as far as the master lists them. */
@@ -140,7 +169,7 @@ async function fetchPlaylist(url: string, headers: Record<string, string>, jar?:
  * A master playlist fetched over HTTP is followed to the variant the quality setting picks
  * (`pickVariant`), so `url` is the media playlist that was finally parsed. A local master playlist
  * is returned as is, with its variants, for the quality picker in the New Download dialog.
- * TODO(bug D28): separate audio renditions (EXT-X-MEDIA TYPE=AUDIO) are ignored.
+ * When the chosen variant's audio is in a playlist of its own, `audioUrl` is that playlist (D28).
  */
 export async function loadPlaylist(src: string, headers: Record<string, string>, options: LoadOptions): Promise<LoadedPlaylist> {
 	if (isFileUrl(src)) {
@@ -161,16 +190,19 @@ export async function loadPlaylist(src: string, headers: Record<string, string>,
 	let manifest = parsePlaylist(body)
 	let masterUrl: string | undefined
 	let chosen: PlaylistVariant | undefined
+	let audioUrl: string | undefined
 	for (let hops = 0; !manifest.segments.length && manifest.playlists?.length && hops < MAX_VARIANT_HOPS; hops++) {
 		const variants = manifest.playlists as PlaylistVariant[]
 		const variant = (options.match && matchVariant(variants, options.match)) ?? pickVariant(variants, options.quality)
 		if (!variant) break
 		chosen = variant
 		masterUrl ??= src
+		const audio = audioOf(manifest, variant)
+		audioUrl = audio ? resolveVariant(audio, url) : undefined
 		const next = resolveVariant(variant.uri, url)
 		logger.info(`variant ${variant.uri} (quality ${options.quality}) -> ${next}`)
 		;({ body, url } = await fetchPlaylist(next, headers, options.jar))
 		manifest = parsePlaylist(body)
 	}
-	return { url, manifest, ...(masterUrl ? { masterUrl } : {}), ...(chosen ? { variant: chosen } : {}) }
+	return { url, manifest, ...(masterUrl ? { masterUrl } : {}), ...(chosen ? { variant: chosen } : {}), ...(audioUrl ? { audioUrl } : {}) }
 }

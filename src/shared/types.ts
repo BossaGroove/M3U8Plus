@@ -80,6 +80,8 @@ export interface VideoTask {
 	 * again for its cookies, then continues with the same variant.
 	 */
 	masterUrl?: string
+	/** The variant's audio track when it's in a playlist of its own (EXT-X-MEDIA TYPE=AUDIO; D28): downloaded too. */
+	audioUrl?: string
 	// Shown in the details panel; records saved before these existed show "—".
 	/** When the video was finished ("yyyy-mm-dd HH:MM:ss"). */
 	completedAt?: string
@@ -123,6 +125,8 @@ export interface DownloadInput {
 	masterUrl?: string
 	/** The chosen variant's resolution and bandwidth, if `url` was chosen from a master playlist. */
 	quality?: VideoTask['quality']
+	/** The chosen variant's separate audio track (D28). */
+	audioUrl?: string
 	myKeyIV: string
 	taskIsDelTs?: boolean
 }

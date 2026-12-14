@@ -22,8 +22,8 @@ export interface InitSections {
 	of: number[]
 }
 
-/** The file an init section is saved as. */
-export const initFileName = (n: number): string => `init${n + 1}.mp4`
+/** The file an init section is saved as; a separate audio track's have the prefix "a" (D28). */
+export const initFileName = (n: number, prefix = ''): string => `${prefix}init${n + 1}.mp4`
 
 /** The same init section: same URI and byte range. */
 export const mapId = (map: SegmentMap): string => `${map.uri}|${map.byterange?.offset ?? ''}|${map.byterange?.length ?? ''}`
@@ -58,6 +58,8 @@ export interface InitJobOptions {
 	keys: KeyStore
 	/** Media sequence number of the first segment that uses the section: its IV when the key gives none. */
 	sequence: number
+	/** File name prefix: "a" for a separate audio track. */
+	prefix?: string
 }
 
 /**
@@ -70,7 +72,7 @@ export async function fetchInit(map: SegmentMap, n: number, options: InitJobOpti
 		...options,
 		idx: -1,
 		segment,
-		fileName: initFileName(n),
+		fileName: initFileName(n, options.prefix),
 		...(map.byterange ? { range: { offset: map.byterange.offset ?? 0, length: map.byterange.length } } : {})
 	})
 	let result: SegmentResult = 'retry'
@@ -92,4 +94,4 @@ export function initRefusal(fetched: { result: SegmentResult; certificateCode: s
 }
 
 /** Where init section `n` is in a task folder. */
-export const initPath = (dir: string, n: number): string => path.join(dir, initFileName(n))
+export const initPath = (dir: string, n: number, prefix = ''): string => path.join(dir, initFileName(n, prefix))

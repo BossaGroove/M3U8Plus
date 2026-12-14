@@ -223,6 +223,7 @@ export function registerIpcHandlers(onLanguageChange: (language: LanguageSetting
 			...(masterUrl ? { masterUrl } : {}),
 			// The variant is chosen here, so the download itself never sees the master playlist's attributes.
 			...(loaded.variant ? { quality: variantQuality(loaded.variant) } : {}),
+			...(loaded.audioUrl ? { audioUrl: loaded.audioUrl } : {}),
 			headers,
 			myKeyIV,
 			fileName,
@@ -378,6 +379,8 @@ export function registerIpcHandlers(onLanguageChange: (language: LanguageSetting
 		if (loaded.masterUrl) task.masterUrl = loaded.masterUrl
 		else delete task.masterUrl
 		if (loaded.variant) task.quality = variantQuality(loaded.variant)
+		if (loaded.audioUrl) task.audioUrl = loaded.audioUrl
+		else delete task.audioUrl
 		task.headers = headers
 		task.myKeyIV = myKeyIV
 		task.url_prefix = request.url_prefix

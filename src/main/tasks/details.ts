@@ -24,22 +24,23 @@ export function taskDetails(task: VideoTask): TaskDetails {
 
 	const sizes = segmentSizes(task.dir)
 	const failed = task.status.key === 'segmentFailedAt' ? Number(task.status.params?.segment) - 1 : -1
+	// The map shows the video's segments; the bytes count a separate audio track's too (a000001.ts…, D28).
 	let segments = ''
 	let bytes = 0
+	for (const size of sizes.values()) bytes += size
 	for (let i = 0; i < total; i++) {
 		const size = sizes.get(segmentFileName(i))
-		if (size !== undefined) bytes += size
 		segments += size !== undefined ? 'd' : run?.inFlight.has(i) ? 'r' : i === failed ? 'f' : '-'
 	}
 	return { segments, bytes, activeSeconds, ...(run?.connections ? { connections: run.connections } : {}) }
 }
 
-/** Sizes of the finished segment files (NNNNNN.ts) in a task's folder, by name. */
+/** Sizes of the finished segment files (NNNNNN.ts, and aNNNNNN.ts for a separate audio track) in a task's folder, by name. */
 function segmentSizes(dir: string): Map<string, number> {
 	const sizes = new Map<string, number>()
 	try {
 		for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-			if (entry.isFile() && /^\d+\.ts$/.test(entry.name)) sizes.set(entry.name, fs.statSync(path.join(dir, entry.name)).size)
+			if (entry.isFile() && /^a?\d+\.ts$/.test(entry.name)) sizes.set(entry.name, fs.statSync(path.join(dir, entry.name)).size)
 		}
 	} catch {
 		// No folder (deleted, or not created yet): nothing downloaded.
