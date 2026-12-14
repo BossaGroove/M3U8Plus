@@ -45,7 +45,7 @@ body,
 	justify-content: space-between;
 	height: 36px;
 	padding-left: 12px;
-	background: #009afb;
+	background: #14507A; /* the app's theme colour (icon navy) */
 	color: #f3f3f3;
 	font-size: 14px;
 	-webkit-app-region: drag;

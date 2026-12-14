@@ -23,8 +23,8 @@ const secureWebPreferences = {
 }
 
 /** Loads one of the renderer pages (index.html, player.html) from Vite in dev or from out/renderer. */
-/** Brand colour of the app's title bars (also the background of the Windows caption buttons). */
-const TITLE_BAR_COLOR = '#009afb'
+/** The app's theme colour, the navy of its icon: the title bars (and the Windows caption buttons' background). */
+const TITLE_BAR_COLOR = '#14507A'
 
 /**
  * Native window controls inside the app's own title bar (of `height` px): the

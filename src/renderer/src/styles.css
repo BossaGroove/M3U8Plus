@@ -1,9 +1,19 @@
-/* Keeps the original app's look: blue title bar with the tabs in it, light grey body. */
+/* The app's look: a navy title bar (the icon's colour) with the tabs in it, light grey body. */
 :root {
-	--brand: #009afb;
+	/* Theme colour: the navy of the app icon's background (resource/icon/AppIcon.icon, top of its gradient). */
+	--brand: #14507A;
 	--page: #f3f3f3;
 	--panel: #f8f8f8;
 	--header-text: #f3f3f3;
+	/* Element Plus primary (buttons, active states, focus) in the same navy, with its usual light/dark steps. */
+	--el-color-primary: #14507A;
+	--el-color-primary-light-3: #5A84A2;
+	--el-color-primary-light-5: #8AA8BC;
+	--el-color-primary-light-7: #B8CAD7;
+	--el-color-primary-light-8: #D0DCE4;
+	--el-color-primary-light-9: #E8EEF2;
+	--el-color-primary-dark-2: #104062;
+	--el-color-primary-rgb: 20, 80, 122;
 }
 
 *,
