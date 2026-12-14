@@ -305,6 +305,13 @@ body,
   width: 120px;
 }
 
+.settings-tab .row-unit {
+  flex: none;
+  margin-left: -4px;
+  color: #606266;
+  font-size: 14px;
+}
+
 .settings-tab .row-hint {
   color: #909399;
   font-size: 12px;

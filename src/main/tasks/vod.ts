@@ -4,12 +4,12 @@ import PQueue from 'p-queue'
 import type { DownloadInput, VideoTask } from '../../shared/types'
 import { FfmpegProcess, resolveFfmpegPath } from '../ffmpeg'
 import { logger } from '../logger'
-import { getConnectionsPerDownload, settings } from '../settings'
+import { getConnectionsPerDownload, getSegmentRetries, settings } from '../settings'
 import { formatDateTime, sanitizeTaskName, segmentFileName } from '../util'
 import { sendToRenderer } from '../windows'
 import { loadPlaylist } from './playlist'
 import { dequeue, enqueue, isQueued } from './queue'
-import { MAX_RUNS, SegmentJob } from './segment'
+import { SegmentJob } from './segment'
 import { addTask, saveTasks } from './state'
 import { taskDir } from './taskDir'
 
@@ -31,6 +31,9 @@ const active = new Map<number, ActiveDownload>()
 
 /** Temporary files a run may leave behind when interrupted (pause, quit, crash). They are never used as segments. */
 const TEMP_FILE = /\.(part|dl|dec|copy)$/
+
+/** Pause before retry n (1-based): 1, 2, 4, 8, then 10 seconds, so a struggling server isn't hammered. */
+export const retryDelayMs = (retry: number): number => Math.min(10_000, 1000 * 2 ** (retry - 1))
 
 /** Applies the current "connections per download" setting to running downloads (fewer: in-flight segments finish). */
 export function applyConnectionsPerDownload(): void {
@@ -265,17 +268,30 @@ async function downloadAndMerge(video: VideoTask, download: ActiveDownload): Pro
 
   const queue = new PQueue({ concurrency: getConnectionsPerDownload() })
   download.segments = queue
-  const fail = (uri: string): void => {
+  // Retries waiting out their pause. They aren't in the queue yet, so the download
+  // isn't finished until they have run too (or the run was aborted).
+  const retryTimers = new Set<NodeJS.Timeout>()
+  let wake: (() => void) | undefined
+  signal.addEventListener(
+    'abort',
+    () => {
+      for (const timer of retryTimers) clearTimeout(timer)
+      retryTimers.clear()
+      wake?.()
+    },
+    { once: true }
+  )
+  const fail = (idx: number, attempts: number, uri: string): void => {
     if (!video.success) return
     video.success = false
     download.controller.abort()
     queue.clear()
-    logger.info(`URL:${video.url} | ${uri} download failed`)
-    video.status = { key: 'segmentFailed' }
+    logger.info(`URL:${video.url} | ${uri} download failed after ${attempts} attempts`)
+    video.status = { key: 'segmentFailedAt', params: { segment: idx + 1, attempts } }
     sendToRenderer('task-notify-end', video)
     saveTasks()
   }
-  const runJob = async (job: SegmentJob, uri: string): Promise<void> => {
+  const runJob = async (job: SegmentJob, idx: number, uri: string): Promise<void> => {
     const result = await job.run()
     if (result === 'done') {
       countDownloaded++
@@ -283,34 +299,57 @@ async function downloadAndMerge(video: VideoTask, download: ActiveDownload): Pro
       if (!video.success || download.stopping) return
       video.status = { key: 'downloading', params: { done: countDownloaded, total: countSeg } }
       sendToRenderer('task-notify-update', video)
-    } else if (result === 'retry' && job.runs < MAX_RUNS) {
-      void queue.add(() => runJob(job, uri))
-    } else if (result !== 'aborted' && !download.stopping) {
-      fail(uri)
+      return
     }
+    if (result === 'aborted' || download.stopping || !video.success) return
+    // "Retries per Segment" is read at each failure, so a change applies to running downloads.
+    if (result === 'retry' && job.attempts <= getSegmentRetries()) {
+      const timer = setTimeout(() => {
+        retryTimers.delete(timer)
+        if (!signal.aborted) void queue.add(() => runJob(job, idx, uri))
+        wake?.()
+      }, retryDelayMs(job.attempts))
+      retryTimers.add(timer)
+      return
+    }
+    fail(idx, job.attempts, uri)
   }
   segments.forEach((segment, idx) => {
     const job = new SegmentJob({ idx, dir, url, urlPrefix, headers, myKeyIV, segment, signal })
-    void queue.add(() => runJob(job, segment.uri))
+    void queue.add(() => runJob(job, idx, segment.uri))
   })
-  await queue.onIdle()
+  for (;;) {
+    await queue.onIdle()
+    if (retryTimers.size === 0) break
+    await new Promise<void>((resolve) => (wake = resolve))
+  }
   download.segments = undefined
 
   if (download.stopping) return paused()
   if (!video.success) return
 
-  logger.info('download success')
-  video.status = { key: 'mergeStarting' }
-  sendToRenderer('task-notify-end', video)
-
-  const fileSegments = segments.map((_, idx) => path.join(dir, segmentFileName(idx))).filter((file) => fs.existsSync(file))
-  if (!fileSegments.length) {
+  if (!countSeg) {
     video.status = { key: 'linkInvalid' }
     sendToRenderer('task-notify-end', video)
     saveTasks()
-    logger.error(`[${url}] download failed: no segment could be downloaded`)
+    logger.error(`[${url}] download failed: the playlist has no segments`)
     return
   }
+  // Merge only a complete set: every segment must be on disk (a safety net; each job already ensured it).
+  const fileSegments = segments.map((_, idx) => path.join(dir, segmentFileName(idx)))
+  const missing = fileSegments.findIndex((file) => !fs.existsSync(file))
+  if (missing >= 0) {
+    logger.error(`[${url}] segment ${missing + 1} missing before merge`)
+    video.success = false
+    video.status = { key: 'segmentFailed' }
+    sendToRenderer('task-notify-end', video)
+    saveTasks()
+    return
+  }
+
+  logger.info('download success')
+  video.status = { key: 'mergeStarting' }
+  sendToRenderer('task-notify-end', video)
 
   const outPath = path.join(dir, safeName + '.mp4')
   // TODO(bug D15): an existing file with the same name is overwritten.

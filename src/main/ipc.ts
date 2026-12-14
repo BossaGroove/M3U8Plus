@@ -2,14 +2,14 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { app, dialog, ipcMain, shell, type IpcMainInvokeEvent, type OpenDialogOptions, type OpenDialogReturnValue } from 'electron'
 import type { InvokeArgs, InvokeChannel, InvokeResult } from '../shared/ipc'
-import { isConcurrentDownloads, isConnectionsPerDownload, type VideoTask, type ConfigDirReply, type DownloadInput, type MergeTsRequest, type TaskAddMultiRequest, type TaskAddRequest } from '../shared/types'
+import { isConcurrentDownloads, isConnectionsPerDownload, isSegmentRetries, isSegmentTimeout, type VideoTask, type ConfigDirReply, type DownloadInput, type MergeTsRequest, type TaskAddMultiRequest, type TaskAddRequest } from '../shared/types'
 import { isLanguageSetting, type LanguageSetting, type Locale } from '../shared/i18n'
 import { ACTIVE_LIVE_STATUSES, ACTIVE_VOD_STATUSES, FAILED_VOD_STATUSES, PAUSED_STATUSES } from '../shared/tasks'
 import { resolveFfmpegPath } from './ffmpeg'
-import { setProxy } from './http'
+import { setProxy, setRequestTimeout } from './http'
 import { currentLocale, systemLocale, t } from './i18n'
 import { logDir, logger } from './logger'
-import { getConnectionsPerDownload, getMaxConcurrentDownloads, settings } from './settings'
+import { getConnectionsPerDownload, getMaxConcurrentDownloads, getSegmentRetries, getSegmentTimeout, settings } from './settings'
 import { addDefaultOriginReferer, parseHeaders } from './tasks/headers'
 import { startDownloadLive } from './tasks/live'
 import { mergeTsFiles } from './tasks/merge'
@@ -98,7 +98,9 @@ function currentConfig(): ConfigDirReply {
     locale: currentLocale(),
     systemLocale: systemLocale(),
     maxConcurrentDownloads: getMaxConcurrentDownloads(),
-    connectionsPerDownload: getConnectionsPerDownload()
+    connectionsPerDownload: getConnectionsPerDownload(),
+    segmentTimeout: getSegmentTimeout(),
+    segmentRetries: getSegmentRetries()
   }
 }
 
@@ -230,6 +232,19 @@ export function registerIpcHandlers(onLanguageChange: (language: LanguageSetting
     if (!isConnectionsPerDownload(count)) throw new TypeError(`invalid connections per download: ${String(count)}`)
     settings.set('connectionsPerDownload', count)
     applyConnectionsPerDownload()
+    return count
+  })
+
+  handle('config:set-segment-timeout', (_event, seconds) => {
+    if (!isSegmentTimeout(seconds)) throw new TypeError(`invalid segment timeout: ${String(seconds)}`)
+    settings.set('segmentTimeout', seconds)
+    setRequestTimeout(seconds)
+    return seconds
+  })
+
+  handle('config:set-segment-retries', (_event, count) => {
+    if (!isSegmentRetries(count)) throw new TypeError(`invalid retries per segment: ${String(count)}`)
+    settings.set('segmentRetries', count)
     return count
   })
 

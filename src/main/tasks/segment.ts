@@ -7,9 +7,6 @@ import { logger } from '../logger'
 import { joinUri, originOf, parentUriOf, segmentFileName } from '../util'
 import { fileUrlToPath, isFileUrl } from './playlist'
 
-/** How many times a segment job may run (each run makes up to 3 download attempts) before the task fails. */
-export const MAX_RUNS = 10
-
 export interface SegmentJobOptions {
   /** Position in the playlist (0-based): names the file and is the fallback IV. */
   idx: number
@@ -28,14 +25,15 @@ export interface SegmentJobOptions {
 }
 
 /**
- * done: NNNNNN.ts is complete. retry: run again later. fatal: can never succeed
- * (a local file is missing). aborted: the task was paused or deleted.
+ * done: NNNNNN.ts is complete. retry: this attempt failed, try again later (the
+ * caller decides how often, from "Retries per Segment"). fatal: can never
+ * succeed (a local file is missing). aborted: the task was paused or deleted.
  */
 export type SegmentResult = 'done' | 'retry' | 'fatal' | 'aborted'
 
 /**
  * Downloads (or copies) one segment into the task folder, decrypting it when the
- * playlist says it is encrypted.
+ * playlist says it is encrypted. Each run() is one attempt.
  *
  * A file named NNNNNN.ts is always complete: downloads go to a temporary file
  * that is renamed only after the whole body arrived, and decrypted output is
@@ -43,14 +41,15 @@ export type SegmentResult = 'done' | 'retry' | 'fatal' | 'aborted'
  * reused (resume), and an interrupted segment simply has no NNNNNN.ts yet.
  */
 export class SegmentJob {
-  runs = 0
+  /** Attempts made so far (runs that got past the abort check). */
+  attempts = 0
 
   constructor(private readonly opts: SegmentJobOptions) {}
 
   async run(): Promise<SegmentResult> {
     const { idx, dir, url, headers, myKeyIV, segment, signal } = this.opts
-    this.runs++
     if (signal.aborted) return 'aborted'
+    this.attempts++
     const fileName = segmentFileName(idx)
     const filePath = path.join(dir, fileName)
     const dlPath = path.join(dir, fileName + '.dl')
@@ -65,63 +64,63 @@ export class SegmentJob {
       if (uriTs === undefined) return 'fatal'
       logger.debug(`2 ${segment.uri} ${fileName}`)
 
-      for (let attempt = 0; attempt < 3; attempt++) {
+      // Download (or copy) to "<name>.dl"; it only appears once complete.
+      fs.rmSync(dlPath, { force: true })
+      try {
+        if (isFileUrl(uriTs)) {
+          const temp = `${dlPath}.copy`
+          fs.copyFileSync(fileUrlToPath(uriTs), temp)
+          fs.renameSync(temp, dlPath)
+        } else {
+          await downloadToFile(uriTs, dlPath, headers, signal)
+        }
+      } catch (error) {
         if (signal.aborted) return 'aborted'
-        // Download (or copy) to "<name>.dl"; it only appears once complete.
-        fs.rmSync(dlPath, { force: true })
-        try {
-          if (isFileUrl(uriTs)) {
-            const temp = `${dlPath}.copy`
-            fs.copyFileSync(fileUrlToPath(uriTs), temp)
-            fs.renameSync(temp, dlPath)
-          } else {
-            await downloadToFile(uriTs, dlPath, headers, signal)
-          }
-        } catch (error) {
-          if (signal.aborted) return 'aborted'
-          logger.error(error)
-          continue
-        }
-        // An empty download is a failed attempt, never a segment (was D12).
-        if (fs.statSync(dlPath).size <= 0) {
-          fs.rmSync(dlPath, { force: true })
-          continue
-        }
-
-        if (segment.key?.method == null) {
-          fs.renameSync(dlPath, filePath)
-          return 'done'
-        }
-
-        // TODO(bug D3): one key file per task (no key rotation). TODO(bug D32): every job fetches it while missing.
-        const aesPath = path.join(dir, 'aes.key')
-        if (!myKeyIV && !fs.existsSync(aesPath)) {
-          const fetched = await this.fetchKey(parentUri, aesPath)
-          if (signal.aborted) return 'aborted'
-          if (!fetched) return 'fatal'
-        }
-        if (!myKeyIV && !fs.existsSync(aesPath)) continue // the key download failed: try again
-
-        try {
-          const { key, iv } = this.keyAndIv(aesPath)
-          logger.debug(`key:${key.toString('hex')} | iv:${iv.toString('hex')}`)
-          const decipher = crypto.createDecipheriv(`${segment.key.method}-cbc`.toLowerCase(), key, iv)
-          const plain = Buffer.concat([decipher.update(fs.readFileSync(dlPath)), decipher.final()])
-          const temp = `${filePath}.dec`
-          fs.writeFileSync(temp, plain)
-          fs.renameSync(temp, filePath)
-          fs.rmSync(dlPath, { force: true })
-          return 'done'
-        } catch (error) {
-          // A truncated or damaged download fails to decrypt (bad padding): discard it and
-          // download again later (was D13: silently missing). A wrong key fails every time.
-          logger.error(error)
-          fs.rmSync(dlPath, { force: true })
-          fs.rmSync(`${filePath}.dec`, { force: true })
-          return 'retry'
-        }
+        logger.error(error)
+        return 'retry'
       }
-      return 'retry'
+      // An empty download is a failed attempt, never a segment (was D12).
+      if (fs.statSync(dlPath).size <= 0) {
+        fs.rmSync(dlPath, { force: true })
+        return 'retry'
+      }
+
+      if (segment.key?.method == null) {
+        fs.renameSync(dlPath, filePath)
+        return 'done'
+      }
+
+      // TODO(bug D3): one key file per task (no key rotation). TODO(bug D32): every job fetches it while missing.
+      const aesPath = path.join(dir, 'aes.key')
+      if (!myKeyIV && !fs.existsSync(aesPath)) {
+        const fetched = await this.fetchKey(parentUri, aesPath)
+        if (signal.aborted) return 'aborted'
+        if (!fetched) return 'fatal'
+      }
+      if (!myKeyIV && !fs.existsSync(aesPath)) {
+        // The key download failed: this attempt failed.
+        fs.rmSync(dlPath, { force: true })
+        return 'retry'
+      }
+
+      try {
+        const { key, iv } = this.keyAndIv(aesPath)
+        logger.debug(`key:${key.toString('hex')} | iv:${iv.toString('hex')}`)
+        const decipher = crypto.createDecipheriv(`${segment.key.method}-cbc`.toLowerCase(), key, iv)
+        const plain = Buffer.concat([decipher.update(fs.readFileSync(dlPath)), decipher.final()])
+        const temp = `${filePath}.dec`
+        fs.writeFileSync(temp, plain)
+        fs.renameSync(temp, filePath)
+        fs.rmSync(dlPath, { force: true })
+        return 'done'
+      } catch (error) {
+        // A truncated or damaged download fails to decrypt (bad padding): discard it and
+        // download again (was D13: silently missing). A wrong key fails every time.
+        logger.error(error)
+        fs.rmSync(dlPath, { force: true })
+        fs.rmSync(`${filePath}.dec`, { force: true })
+        return 'retry'
+      }
     } catch (error) {
       if (signal.aborted) return 'aborted'
       logger.error(error)

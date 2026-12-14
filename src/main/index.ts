@@ -2,12 +2,12 @@ import os from 'node:os'
 import { app } from 'electron'
 import contextMenu from 'electron-context-menu'
 import type { LanguageSetting, Locale } from '../shared/i18n'
-import { setProxy } from './http'
+import { setProxy, setRequestTimeout } from './http'
 import { applyLanguage, t } from './i18n'
 import { registerIpcHandlers } from './ipc'
 import { logger } from './logger'
 import { handleMediaScheme, registerMediaScheme } from './media'
-import { settings } from './settings'
+import { getSegmentTimeout, settings } from './settings'
 import { getTasks, loadTasks } from './tasks/state'
 import { restoreTasks } from './tasks/vod'
 import { broadcast, createMainWindow, createTray, destroyTray, focusMainWindow, getMainWindow, refreshTrayMenu, showMainWindow } from './windows'
@@ -79,6 +79,7 @@ function start(): void {
     createTray()
     loadTasks()
     setProxy(settings.get('config_proxy'))
+    setRequestTimeout(getSegmentTimeout())
     // After the proxy is set: waiting tasks carry on; interrupted ones become Paused.
     restoreTasks(getTasks())
   })

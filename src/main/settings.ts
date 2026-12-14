@@ -1,6 +1,15 @@
 import Store from 'electron-store'
 import type { LanguageSetting } from '../shared/i18n'
-import { CONCURRENT_DOWNLOADS, CONNECTIONS_PER_DOWNLOAD, isConcurrentDownloads, isConnectionsPerDownload } from '../shared/types'
+import {
+  CONCURRENT_DOWNLOADS,
+  CONNECTIONS_PER_DOWNLOAD,
+  SEGMENT_RETRIES,
+  SEGMENT_TIMEOUT,
+  isConcurrentDownloads,
+  isConnectionsPerDownload,
+  isSegmentRetries,
+  isSegmentTimeout
+} from '../shared/types'
 
 export interface Settings {
   /** Folder downloads and merged videos are saved to. */
@@ -13,6 +22,10 @@ export interface Settings {
   maxConcurrentDownloads: number
   /** How many segments each on-demand download fetches at the same time. */
   connectionsPerDownload: number
+  /** Seconds without any data after which a request is abandoned and the segment retried. */
+  segmentTimeout: number
+  /** How many times a failing segment is retried before the download stops as failed. */
+  segmentRetries: number
 }
 
 /**
@@ -25,7 +38,9 @@ export const settings = new Store<Settings>({
     config_proxy: '',
     language: 'system',
     maxConcurrentDownloads: CONCURRENT_DOWNLOADS.default,
-    connectionsPerDownload: CONNECTIONS_PER_DOWNLOAD.default
+    connectionsPerDownload: CONNECTIONS_PER_DOWNLOAD.default,
+    segmentTimeout: SEGMENT_TIMEOUT.default,
+    segmentRetries: SEGMENT_RETRIES.default
   }
 })
 
@@ -39,4 +54,16 @@ export function getMaxConcurrentDownloads(): number {
 export function getConnectionsPerDownload(): number {
   const value = settings.get('connectionsPerDownload')
   return isConnectionsPerDownload(value) ? value : CONNECTIONS_PER_DOWNLOAD.default
+}
+
+/** The saved segment timeout in seconds, or the default if config.json holds something out of range. */
+export function getSegmentTimeout(): number {
+  const value = settings.get('segmentTimeout')
+  return isSegmentTimeout(value) ? value : SEGMENT_TIMEOUT.default
+}
+
+/** The saved retries per segment, or the default if config.json holds something out of range. */
+export function getSegmentRetries(): number {
+  const value = settings.get('segmentRetries')
+  return isSegmentRetries(value) ? value : SEGMENT_RETRIES.default
 }

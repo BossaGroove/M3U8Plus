@@ -1,7 +1,17 @@
 import { ElMessage } from 'element-plus'
 import { reactive, ref } from 'vue'
 import { BASE_LOCALE } from '../../../shared/i18n'
-import { CONCURRENT_DOWNLOADS, CONNECTIONS_PER_DOWNLOAD, isConcurrentDownloads, isConnectionsPerDownload, type ConfigDirReply } from '../../../shared/types'
+import {
+  CONCURRENT_DOWNLOADS,
+  CONNECTIONS_PER_DOWNLOAD,
+  SEGMENT_RETRIES,
+  SEGMENT_TIMEOUT,
+  isConcurrentDownloads,
+  isConnectionsPerDownload,
+  isSegmentRetries,
+  isSegmentTimeout,
+  type ConfigDirReply
+} from '../../../shared/types'
 import { api } from '../api'
 import { setLocale, translate } from '../i18n'
 
@@ -16,7 +26,9 @@ const config = reactive<ConfigDirReply>({
   locale: BASE_LOCALE,
   systemLocale: BASE_LOCALE,
   maxConcurrentDownloads: CONCURRENT_DOWNLOADS.default,
-  connectionsPerDownload: CONNECTIONS_PER_DOWNLOAD.default
+  connectionsPerDownload: CONNECTIONS_PER_DOWNLOAD.default,
+  segmentTimeout: SEGMENT_TIMEOUT.default,
+  segmentRetries: SEGMENT_RETRIES.default
 })
 const version = ref('')
 const activeTab = ref<TabName>('download')
@@ -66,5 +78,19 @@ export function useConfig() {
     else config.connectionsPerDownload = (await api.invoke('config:get')).connectionsPerDownload
   }
 
-  return { config, version, activeTab, load, requireSaveDir, chooseSaveDir, saveProxy, saveLanguage, saveMaxDownloads, saveConnections }
+  /** Saves the segment timeout (seconds); a cleared or invalid box goes back to the saved value. */
+  async function saveSegmentTimeout(): Promise<void> {
+    const seconds: unknown = config.segmentTimeout
+    if (isSegmentTimeout(seconds)) config.segmentTimeout = await api.invoke('config:set-segment-timeout', seconds)
+    else config.segmentTimeout = (await api.invoke('config:get')).segmentTimeout
+  }
+
+  /** Saves the retries per segment; a cleared or invalid box goes back to the saved value. */
+  async function saveSegmentRetries(): Promise<void> {
+    const count: unknown = config.segmentRetries
+    if (isSegmentRetries(count)) config.segmentRetries = await api.invoke('config:set-segment-retries', count)
+    else config.segmentRetries = (await api.invoke('config:get')).segmentRetries
+  }
+
+  return { config, version, activeTab, load, requireSaveDir, chooseSaveDir, saveProxy, saveLanguage, saveMaxDownloads, saveConnections, saveSegmentTimeout, saveSegmentRetries }
 }

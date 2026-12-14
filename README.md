@@ -15,6 +15,7 @@ HLS video streams.
 | Download queue (choose how many downloads run at once) | ✓ |
 | Adjustable connections per download (segments fetched in parallel) | ✓ |
 | Pause and resume downloads, also after quitting the app | ✓ |
+| Stalled segments retried automatically (adjustable timeout and retries) | ✓ |
 | Merge TS segments into MP4 | ✓ |
 | HTTP proxy | ✓ |
 

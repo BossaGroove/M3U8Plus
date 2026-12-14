@@ -3,8 +3,17 @@ import { pipeline } from 'node:stream/promises'
 import got, { type Agents, type OptionsInit } from 'got'
 import { HttpProxyAgent, HttpsProxyAgent } from 'hpagent'
 
-// TODO(bug D20): 10-minute timeouts; a stalled segment blocks a worker that long.
-const timeout = { socket: 600_000, request: 600_000, response: 600_000 }
+/**
+ * "Segment Timeout": a request fails when no data arrives for this long, while
+ * connecting, waiting for the response, or during the body. There is no limit
+ * on the total time, so a slow segment that keeps receiving data is never cut
+ * off. (It used to be 10 minutes of silence plus a 10-minute total limit: D20.)
+ */
+let timeoutMs = 30_000
+
+export function setRequestTimeout(seconds: number): void {
+  timeoutMs = seconds * 1000
+}
 
 let agents: Agents | undefined
 
@@ -28,7 +37,7 @@ export function setProxy(proxy: string | undefined): void {
 function requestOptions(headers: Record<string, string>): OptionsInit {
   return {
     headers,
-    timeout,
+    timeout: { connect: timeoutMs, response: timeoutMs, socket: timeoutMs },
     ...(agents ? { agent: agents } : {}),
     // TODO(security D17): certificate checks are off, as in the original app.
     https: { rejectUnauthorized: false }

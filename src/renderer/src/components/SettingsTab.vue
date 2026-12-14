@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { FolderOpened, View } from '@element-plus/icons-vue'
 import { LOCALE_NAMES, LOCALES } from '../../../shared/i18n'
-import { CONCURRENT_DOWNLOADS, CONNECTIONS_PER_DOWNLOAD } from '../../../shared/types'
+import { CONCURRENT_DOWNLOADS, CONNECTIONS_PER_DOWNLOAD, SEGMENT_RETRIES, SEGMENT_TIMEOUT } from '../../../shared/types'
 import { api } from '../api'
 import { useConfig } from '../composables/useConfig'
 import { useT } from '../i18n'
 
 const t = useT()
-const { config, chooseSaveDir, saveProxy, saveLanguage, saveMaxDownloads, saveConnections } = useConfig()
+const { config, chooseSaveDir, saveProxy, saveLanguage, saveMaxDownloads, saveConnections, saveSegmentTimeout, saveSegmentRetries } = useConfig()
 </script>
 
 <template>
@@ -56,6 +56,36 @@ const { config, chooseSaveDir, saveProxy, saveLanguage, saveMaxDownloads, saveCo
           @change="saveConnections"
         />
         <span class="row-hint">{{ t('settings.connectionsHint') }}</span>
+      </div>
+    </div>
+    <div class="form-row">
+      <span class="row-label">{{ t('settings.segmentTimeout') }}</span>
+      <div class="row-body">
+        <el-input-number
+          v-model="config.segmentTimeout"
+          class="count-input segment-timeout"
+          :min="SEGMENT_TIMEOUT.min"
+          :max="SEGMENT_TIMEOUT.max"
+          :step="5"
+          @change="saveSegmentTimeout"
+        />
+        <span class="row-unit">{{ t('settings.seconds') }}</span>
+        <span class="row-hint">{{ t('settings.segmentTimeoutHint') }}</span>
+      </div>
+    </div>
+    <div class="form-row">
+      <span class="row-label">{{ t('settings.segmentRetries') }}</span>
+      <div class="row-body">
+        <el-input-number
+          v-model="config.segmentRetries"
+          class="count-input segment-retries"
+          :min="SEGMENT_RETRIES.min"
+          :max="SEGMENT_RETRIES.max"
+          :step="1"
+          step-strictly
+          @change="saveSegmentRetries"
+        />
+        <span class="row-hint">{{ t('settings.segmentRetriesHint') }}</span>
       </div>
     </div>
     <div class="form-row">

@@ -22,6 +22,8 @@ export type TaskStatusKey =
   | 'liveFailed'
   /** Waiting in the download queue. */
   | 'queued'
+  /** A segment kept failing: {segment} (1-based) after {attempts} attempts. Retry continues the download. */
+  | 'segmentFailedAt'
   /** Paused before its playlist was loaded (no progress to show). */
   | 'paused'
   /** Paused with {done, total} segments complete on disk; Resume fetches the rest. */
@@ -119,6 +121,10 @@ export interface ConfigDirReply {
   maxConcurrentDownloads: number
   /** How many segments each on-demand download fetches at the same time. */
   connectionsPerDownload: number
+  /** Seconds without any data after which a request is abandoned (and the segment retried). */
+  segmentTimeout: number
+  /** How many times a failing segment is retried before the download stops as failed. */
+  segmentRetries: number
 }
 
 interface IntRange {
@@ -139,6 +145,14 @@ export const isConcurrentDownloads = inRange(CONCURRENT_DOWNLOADS)
 /** Range of the "Connections per Download" setting; the default is the value the app always used. */
 export const CONNECTIONS_PER_DOWNLOAD = { min: 1, max: 32, default: 10 } as const
 export const isConnectionsPerDownload = inRange(CONNECTIONS_PER_DOWNLOAD)
+
+/** Range of the "Segment Timeout" setting, in seconds (no data for this long = the attempt failed). */
+export const SEGMENT_TIMEOUT = { min: 5, max: 300, default: 30 } as const
+export const isSegmentTimeout = inRange(SEGMENT_TIMEOUT)
+
+/** Range of the "Retries per Segment" setting (0 = one attempt only). */
+export const SEGMENT_RETRIES = { min: 0, max: 50, default: 10 } as const
+export const isSegmentRetries = inRange(SEGMENT_RETRIES)
 
 export interface LanguageReply {
   language: LanguageSetting

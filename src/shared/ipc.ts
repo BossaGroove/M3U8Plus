@@ -40,6 +40,10 @@ export interface InvokeChannels {
   'config:set-max-downloads': [[count: number], number]
   /** Saves the connections per download (CONNECTIONS_PER_DOWNLOAD range); running downloads switch to it at once. */
   'config:set-connections': [[count: number], number]
+  /** Saves the segment timeout in seconds (SEGMENT_TIMEOUT range); applies to requests started from now on. */
+  'config:set-segment-timeout': [[seconds: number], number]
+  /** Saves the retries per segment (SEGMENT_RETRIES range); running downloads use it for their next failure. */
+  'config:set-segment-retries': [[count: number], number]
   /** Folder picker for the save folder; returns the new config, or null when cancelled. */
   'dialog:choose-save-dir': [[], ConfigDirReply | null]
   /** File picker for a local .m3u8; returns a file:/// URL, or null when cancelled. */
@@ -86,6 +90,8 @@ export const INVOKE_CHANNELS: readonly InvokeChannel[] = [
   'config:set-language',
   'config:set-max-downloads',
   'config:set-connections',
+  'config:set-segment-timeout',
+  'config:set-segment-retries',
   'dialog:choose-save-dir',
   'dialog:choose-m3u8',
   'dialog:choose-ts',
