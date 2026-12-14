@@ -10,12 +10,11 @@ export function formatDateTime(date = new Date()): string {
 	)
 }
 
-/** Seconds to "HH:MM:SS". */
+/** Seconds to "HH:MM:SS" (hours keep counting past 99; they used to wrap at 60, D19). */
 export function formatTime(duration: number): string {
 	const sec = Math.floor(duration % 60)
 	const min = Math.floor((duration / 60) % 60)
-	// TODO(bug D19): hours wrap at 60 (kept from the original implementation).
-	const hour = Math.floor((duration / 3600) % 60)
+	const hour = Math.floor(duration / 3600)
 	return `${pad2(hour)}:${pad2(min)}:${pad2(sec)}`
 }
 

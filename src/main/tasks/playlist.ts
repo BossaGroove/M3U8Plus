@@ -1,15 +1,12 @@
 import fs from 'node:fs'
-import path from 'node:path'
 import { Parser, type Manifest } from 'm3u8-parser'
 import type { CookieJar } from 'tough-cookie'
+import { isFileUrl, pathFromFileUrl, resolveFileUri } from '../../shared/fileUrl'
 import { pickVariant, type Quality } from '../../shared/quality'
 import type { PlaylistVariant, TaskStatus } from '../../shared/types'
 import { errorCode, errorStatus, fetchText } from '../http'
 import { logger } from '../logger'
 
-export const isFileUrl = (url: string): boolean => /^file:\/\/\//.test(url)
-// TODO(bug D18): string stripping instead of fileURLToPath; relies on the UI's four-slash file:/// URLs on macOS.
-export const fileUrlToPath = (url: string): string => url.replace(/^file:\/\/\//, '')
 
 /** Guards against master playlists that (directly or indirectly) point at themselves. */
 const MAX_VARIANT_HOPS = 5
@@ -91,10 +88,10 @@ export interface LoadedPlaylist {
 	preferred?: string
 }
 
-/** A variant URI made absolute against its master playlist (keeps the app's file:/// form for local files). */
+/** A variant URI made absolute against its master playlist (a proper file URL for local files). */
 function resolveVariant(uri: string, masterUrl: string): string {
 	if (/^[a-z][a-z\d+.-]*:/i.test(uri)) return uri
-	if (isFileUrl(masterUrl)) return `file:///${path.join(path.dirname(fileUrlToPath(masterUrl)), uri)}`
+	if (isFileUrl(masterUrl)) return resolveFileUri(uri, masterUrl)
 	return new URL(uri, masterUrl).toString()
 }
 
@@ -137,7 +134,7 @@ async function fetchPlaylist(url: string, headers: Record<string, string>, jar?:
  */
 export async function loadPlaylist(src: string, headers: Record<string, string>, options: LoadOptions): Promise<LoadedPlaylist> {
 	if (isFileUrl(src)) {
-		const manifest = parsePlaylist(fs.readFileSync(fileUrlToPath(src), 'utf8'))
+		const manifest = parsePlaylist(fs.readFileSync(pathFromFileUrl(src), 'utf8'))
 		if (manifest.segments.length || !manifest.playlists?.length) return { url: src, manifest }
 		const variants = manifest.playlists.map((playlist) => ({ uri: resolveVariant(playlist.uri, src), attributes: playlist.attributes as Record<string, unknown> }))
 		return { url: src, manifest, variants, preferred: pickVariant(variants, options.quality)?.uri }

@@ -3,6 +3,7 @@ import { FolderOpened, Link } from '@element-plus/icons-vue'
 import { ElMessage, ElNotification } from 'element-plus'
 import { computed, ref, watch } from 'vue'
 import { isCustomKey, normalizeCustomKey } from '../../../shared/customKey'
+import { fileUrlFromPath, isFileUrl } from '../../../shared/fileUrl'
 import { fileNameProblem, normalizeFileName } from '../../../shared/fileName'
 import type { PlaylistVariant, Problem, TaskAddReply } from '../../../shared/types'
 import { api } from '../api'
@@ -56,7 +57,7 @@ async function chooseFile(): Promise<void> {
 function onDrop(event: DragEvent): void {
 	const file = event.dataTransfer?.files[0]
 	if (!file) return
-	m3u8Url.value = `file:///${api.getPathForFile(file)}`
+	m3u8Url.value = fileUrlFromPath(api.getPathForFile(file))
 }
 
 function playlistLabel(playlist: PlaylistVariant): string {
@@ -150,7 +151,7 @@ async function submit(): Promise<void> {
 			<el-form-item :label="t('newTask.fileName')" :error="nameError" class="file-name">
 				<el-input v-model="fileName" :placeholder="t('newTask.fileNamePlaceholder')" @input="nameProblem = null" />
 			</el-form-item>
-			<el-form-item v-if="m3u8Url.startsWith('file:///')" :label="t('newTask.urlPrefix')">
+			<el-form-item v-if="isFileUrl(m3u8Url)" :label="t('newTask.urlPrefix')">
 				<el-tooltip effect="light" placement="top-start">
 					<template #content>
 						<p class="help-line">{{ t('newTask.urlPrefixHelp1') }}</p>

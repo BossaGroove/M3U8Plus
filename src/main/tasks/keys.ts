@@ -1,7 +1,7 @@
 import fs from 'node:fs'
 import type { CookieJar } from 'tough-cookie'
 import { fetchBuffer } from '../http'
-import { fileUrlToPath, isFileUrl } from './playlist'
+import { isFileUrl, pathFromFileUrl } from '../../shared/fileUrl'
 
 /** Key data that can't be an AES-128 key: the download can never succeed with it. */
 export class KeyFormatError extends Error {
@@ -53,7 +53,7 @@ export class KeyStore {
 
 	private async load(uri: string, signal?: AbortSignal): Promise<Buffer> {
 		if (/^data:/i.test(uri)) return dataUri(uri)
-		if (isFileUrl(uri)) return fs.readFileSync(fileUrlToPath(uri))
+		if (isFileUrl(uri)) return fs.readFileSync(pathFromFileUrl(uri))
 		return fetchBuffer(uri, this.headers, this.jar, signal)
 	}
 }

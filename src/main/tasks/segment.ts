@@ -7,7 +7,7 @@ import { downloadToFile, errorCode, isCertificateError } from '../http'
 import { logger } from '../logger'
 import { joinUri, originOf, parentUriOf, segmentFileName } from '../util'
 import { KeyFormatError, type KeyStore } from './keys'
-import { fileUrlToPath, isFileUrl } from './playlist'
+import { fileUrlFromPath, isFileUrl, pathFromFileUrl, resolveFileUri } from '../../shared/fileUrl'
 
 export interface SegmentJobOptions {
 	/** Position in the playlist (0-based): names the file. */
@@ -83,7 +83,7 @@ export class SegmentJob {
 			try {
 				if (isFileUrl(uriTs)) {
 					const temp = `${dlPath}.copy`
-					fs.copyFileSync(fileUrlToPath(uriTs), temp)
+					fs.copyFileSync(pathFromFileUrl(uriTs), temp)
 					fs.renameSync(temp, dlPath)
 				} else {
 					await downloadToFile(uriTs, dlPath, headers, signal, this.opts.jar, this.opts.onBytes)
@@ -153,9 +153,8 @@ export class SegmentJob {
 		}
 		if (/^http/.test(url)) return joinUri(parentUri, uri)
 		if (isFileUrl(url) && !urlPrefix) {
-			const fileDir = url.replace('file:///', '').replace(/[^\\/]+$/, '')
-			const local = path.join(fileDir, uri)
-			return fs.existsSync(local) ? 'file:///' + local : undefined
+			const local = pathFromFileUrl(resolveFileUri(uri, url))
+			return fs.existsSync(local) ? fileUrlFromPath(local) : undefined
 		}
 		if (isFileUrl(url) && urlPrefix) return joinUri(urlPrefix, uri)
 		return ''
@@ -187,19 +186,18 @@ export class SegmentJob {
 			const origin = originOf(url)
 			keyUri = origin ? origin + keyUri : parentUri + keyUri
 		} else if (isFileUrl(url) && !urlPrefix && !/^http/.test(keyUri)) {
-			const fileDir = url.replace('file:///', '').replace(/[^\\/]+$/, '')
-			let local = path.join(fileDir, keyUri)
+			let local = pathFromFileUrl(resolveFileUri(keyUri, url))
 			if (!fs.existsSync(local)) {
-				// Try the bare file name, without folders or a query string.
+				// Try the bare file name next to the playlist, without folders or a query string.
 				const name = keyUri.match(/([^\\/?]+)(\?|$)/i)?.[1]
-				if (name) local = path.join(fileDir, name)
+				if (name) local = path.join(path.dirname(pathFromFileUrl(url)), name)
 				if (!fs.existsSync(local)) throw new MissingKeyFile(local)
 			}
-			keyUri = 'file:///' + local
+			keyUri = fileUrlFromPath(local)
 		} else if (isFileUrl(url) && urlPrefix && !/^http/.test(keyUri)) {
 			keyUri = joinUri(urlPrefix, keyUri)
 		}
-		if (isFileUrl(keyUri) && !fs.existsSync(fileUrlToPath(keyUri))) throw new MissingKeyFile(fileUrlToPath(keyUri))
+		if (isFileUrl(keyUri) && !fs.existsSync(pathFromFileUrl(keyUri))) throw new MissingKeyFile(pathFromFileUrl(keyUri))
 		return keyUri
 	}
 

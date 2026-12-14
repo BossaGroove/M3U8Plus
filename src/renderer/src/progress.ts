@@ -40,8 +40,11 @@ function timeLeftText(t: Translate, seconds: number | undefined): string {
 	if (seconds === undefined) return ''
 	let time: string
 	if (seconds < 60) time = t('task.progress.seconds', { n: Math.max(1, Math.round(seconds)) })
-	else if (seconds < 3600) time = t('task.progress.minutes', { n: Math.ceil(seconds / 60) })
-	else time = t('task.progress.hoursMinutes', { h: Math.floor(seconds / 3600), m: Math.round((seconds % 3600) / 60) })
+	else {
+		// Round to whole minutes first, so 1 h 59.5 min reads "2 h 0 min", never "1 h 60 min".
+		const minutes = Math.ceil(seconds / 60)
+		time = minutes < 60 ? t('task.progress.minutes', { n: minutes }) : t('task.progress.hoursMinutes', { h: Math.floor(minutes / 60), m: minutes % 60 })
+	}
 	return t('task.progress.left', { time })
 }
 

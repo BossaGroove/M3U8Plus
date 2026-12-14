@@ -5,6 +5,7 @@ import { CookieJar } from 'tough-cookie'
 import type { InvokeArgs, InvokeChannel, InvokeResult } from '../shared/ipc'
 import { isConcurrentDownloads, isConnectionsPerDownload, isSegmentRetries, isSegmentTimeout, isTheme, type VideoTask, type ConfigDirReply, type DownloadInput, type MergeTsRequest, type Problem, type SourceEntry, type TaskAddBatchRequest, type TaskAddReply, type TaskAddRequest } from '../shared/types'
 import { checkEntries } from '../shared/batch'
+import { fileUrlFromPath } from '../shared/fileUrl'
 import { isCustomKey, normalizeCustomKey } from '../shared/customKey'
 import { fileNameProblem, normalizeFileName } from '../shared/fileName'
 import { isLanguageSetting, type LanguageSetting, type Locale } from '../shared/i18n'
@@ -337,7 +338,7 @@ export function registerIpcHandlers(onLanguageChange: (language: LanguageSetting
 
 	handle('dialog:choose-m3u8', async () => {
 		const result = await openDialog({ title: t('native.dialog.chooseM3u8'), properties: ['openFile'] })
-		return !result.canceled && result.filePaths.length === 1 ? `file:///${result.filePaths[0]}` : null
+		return !result.canceled && result.filePaths.length === 1 ? fileUrlFromPath(result.filePaths[0]) : null
 	})
 
 	handle('dialog:choose-ts', async () => {
