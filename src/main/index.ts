@@ -12,6 +12,7 @@ import { getSegmentTimeout, getTheme, settings } from './settings'
 import { getTasks, loadTasks } from './tasks/state'
 import { restoreTasks } from './tasks/vod'
 import { applyTheme, broadcast, createMainWindow, focusMainWindow, getMainWindow, showMainWindow } from './windows'
+import { applyTestBackground } from './testMode'
 
 // Only one copy of the app may run; a second launch focuses the first one.
 if (!app.requestSingleInstanceLock()) {
@@ -71,6 +72,7 @@ function start(): void {
 	registerIpcHandlers(changeLanguage)
 
 	void app.whenReady().then(() => {
+		applyTestBackground()
 		// Before any window or menu exists, so everything starts in the right language.
 		const locale = applyLanguage(settings.get('language'))
 		logger.info(`language: ${settings.get('language')} -> ${locale} (system: ${app.getPreferredSystemLanguages().join(', ')})`)

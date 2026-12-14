@@ -6,6 +6,7 @@ import { currentLocale } from './i18n'
 import { logger } from './logger'
 import { mediaUrlFor } from './media'
 import { getTheme } from './settings'
+import { present, testBackground, testWindowOptions } from './testMode'
 
 let mainWindow: BrowserWindow | null = null
 let playerWindow: BrowserWindow | null = null
@@ -111,11 +112,13 @@ export function createMainWindow(): void {
 		...windowControls(44),
 		backgroundColor: PAGE_BACKGROUND[getTheme()],
 		icon: appFile('resource', 'icon', 'logo.png'),
-		webPreferences: secureWebPreferences
+		webPreferences: secureWebPreferences,
+		...testWindowOptions()
 	})
 	mainWindow.setMenu(null)
 	lockNavigation(mainWindow.webContents)
 	loadPage(mainWindow, 'index.html')
+	if (testBackground) present(mainWindow)
 
 	// macOS: the red button (or Cmd+W) hides the window instead; the app keeps running
 	// (downloads continue) and clicking the Dock icon brings it back. Cmd+Q quits.
@@ -136,14 +139,13 @@ export function createMainWindow(): void {
 }
 
 export function showMainWindow(): void {
-	mainWindow?.show()
+	if (mainWindow) present(mainWindow)
 }
 
 /** App menu → Settings… (Cmd+,): brings the main window forward on its Settings tab. */
 export function showSettings(): void {
 	if (!mainWindow) createMainWindow()
-	mainWindow?.show()
-	mainWindow?.focus()
+	if (mainWindow) present(mainWindow, true)
 	sendToRenderer('show-settings')
 }
 
@@ -155,11 +157,9 @@ export function focusMainWindow(): void {
 		return
 	}
 	if (mainWindow.isMinimized()) mainWindow.restore()
-	else if (mainWindow.isVisible()) mainWindow.focus()
-	else {
-		mainWindow.show()
-		mainWindow.focus()
-	}
+	else if (mainWindow.isVisible()) {
+		if (!testBackground) mainWindow.focus()
+	} else present(mainWindow, true)
 }
 
 export function createPlayerWindow(videoPath: string): void {
@@ -171,8 +171,10 @@ export function createPlayerWindow(videoPath: string): void {
 			backgroundColor: '#000000',
 			icon: appFile('resource', 'icon', 'logo.png'),
 			parent: mainWindow ?? undefined,
-			webPreferences: secureWebPreferences
+			webPreferences: secureWebPreferences,
+			...testWindowOptions()
 		})
+		if (testBackground) present(playerWindow)
 		playerWindow.setMenu(null)
 		lockNavigation(playerWindow.webContents)
 		playerWindow.on('closed', () => {
