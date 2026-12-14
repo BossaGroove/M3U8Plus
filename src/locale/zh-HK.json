@@ -140,6 +140,11 @@
 		"openLogs": "開啟記錄資料夾",
 		"language": "語言",
 		"followSystem": "跟隨系統",
+		"theme": "主題",
+		"themes": {
+			"light": "淺色",
+			"dark": "深色"
+		},
 		"saveDirRequired": "請先設定儲存位置，再開始下載影片"
 	},
 	"player": {

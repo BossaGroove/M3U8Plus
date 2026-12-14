@@ -14,6 +14,31 @@
 	--el-color-primary-light-9: #E8EEF2;
 	--el-color-primary-dark-2: #104062;
 	--el-color-primary-rgb: 20, 80, 122;
+	/* Text in the theme colour on the page (the active tab). */
+	--brand-text: #14507A;
+}
+
+/* Dark theme (Settings → Theme): Element Plus's dark palette (element-plus/theme-chalk/dark) plus these. */
+html.dark {
+	--page: #141414;
+	--panel: #1d1e1f;
+	/* The navy stays the theme colour; its steps mix towards the dark background, as Element Plus does in dark mode. */
+	--el-color-primary: #14507A;
+	--el-color-primary-light-3: #143E5B;
+	--el-color-primary-light-5: #143247;
+	--el-color-primary-light-7: #142633;
+	--el-color-primary-light-8: #142028;
+	--el-color-primary-light-9: #141A1E;
+	--el-color-primary-dark-2: #437395;
+	/* Navy text would vanish on a dark page: a light tint of it instead. */
+	--brand-text: #8AB6DA;
+	--el-checkbox-checked-text-color: var(--brand-text);
+}
+
+/* Dark theme: Element Plus draws these labels in the primary colour, which is too dim as text on dark. */
+html.dark .el-radio__input.is-checked + .el-radio__label,
+html.dark .el-select-dropdown__item.is-selected {
+	color: var(--brand-text);
 }
 
 *,
@@ -92,7 +117,7 @@ html[data-platform='win32'] .app-header {
 }
 
 .main-tabs.el-tabs--border-card > .el-tabs__header .el-tabs__item.is-active {
-	color: var(--brand);
+	color: var(--brand-text);
 	background: var(--page);
 }
 
@@ -102,7 +127,7 @@ html[data-platform='win32'] .app-header {
 }
 
 .main-tabs.el-tabs--border-card > .el-tabs__header .el-tabs__item.is-active:hover {
-	color: var(--brand);
+	color: var(--brand-text);
 	opacity: 1;
 }
 
@@ -149,7 +174,7 @@ html[data-platform='win32'] .app-header {
 	min-height: 64px;
 	margin: 0 0 10px;
 	padding: 5px;
-	border-bottom: 1px solid #ececec;
+	border-bottom: 1px solid var(--el-border-color-lighter);
 }
 
 .task-list .m3u8-icon {
@@ -171,7 +196,7 @@ html[data-platform='win32'] .app-header {
 	background: transparent;
 	font: inherit;
 	font-size: 14px;
-	color: #303133;
+	color: var(--el-text-color-primary);
 	text-overflow: ellipsis;
 	outline: none;
 }
@@ -181,7 +206,7 @@ html[data-platform='win32'] .app-header {
 	gap: 24px;
 	min-width: 0;
 	font-size: 14px;
-	color: #606266;
+	color: var(--el-text-color-regular);
 	white-space: nowrap;
 }
 
@@ -304,14 +329,14 @@ html[data-platform='win32'] .app-header {
 .settings-tab .row-help {
 	margin-left: 4px;
 	vertical-align: -2px;
-	color: #c0c4cc;
+	color: var(--el-text-color-placeholder);
 	cursor: help;
 	outline: none;
 }
 
 .settings-tab .row-help:hover,
 .settings-tab .row-help:focus-visible {
-	color: var(--el-color-primary);
+	color: var(--brand-text);
 }
 
 .settings-tip {
@@ -339,7 +364,7 @@ html[data-platform='win32'] .app-header {
 	flex: none;
 	width: 110px;
 	text-align: right;
-	color: #606266;
+	color: var(--el-text-color-regular);
 	font-size: 14px;
 }
 
@@ -355,7 +380,7 @@ html[data-platform='win32'] .app-header {
 
 .form-row.actions .count {
 	margin-left: auto;
-	color: #606266;
+	color: var(--el-text-color-regular);
 	font-size: 14px;
 }
 

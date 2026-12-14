@@ -140,6 +140,11 @@
 		"openLogs": "Protokollordner öffnen",
 		"language": "Sprache",
 		"followSystem": "Systemsprache",
+		"theme": "Erscheinungsbild",
+		"themes": {
+			"light": "Hell",
+			"dark": "Dunkel"
+		},
 		"saveDirRequired": "Bitte vor dem Download einen Speicherort festlegen"
 	},
 	"player": {

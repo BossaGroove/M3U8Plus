@@ -140,6 +140,11 @@
 		"openLogs": "ログフォルダを開く",
 		"language": "言語",
 		"followSystem": "システムに合わせる",
+		"theme": "テーマ",
+		"themes": {
+			"light": "ライト",
+			"dark": "ダーク"
+		},
 		"saveDirRequired": "動画をダウンロードする前に保存先を設定してください"
 	},
 	"player": {

@@ -12,6 +12,7 @@ import {
 	isSegmentTimeout,
 	type ConfigDirReply
 } from '../../../shared/types'
+import { applyTheme } from '../theme'
 import { api } from '../api'
 import { setLocale, translate } from '../i18n'
 
@@ -25,6 +26,7 @@ const config = reactive<ConfigDirReply>({
 	language: 'system',
 	locale: BASE_LOCALE,
 	systemLocale: BASE_LOCALE,
+	theme: 'light',
 	maxConcurrentDownloads: CONCURRENT_DOWNLOADS.default,
 	connectionsPerDownload: CONNECTIONS_PER_DOWNLOAD.default,
 	segmentTimeout: SEGMENT_TIMEOUT.default,
@@ -69,6 +71,12 @@ export function useConfig() {
 		setLocale(reply.locale)
 	}
 
+	/** Saves the theme; this page switches at once, the main process applies it everywhere else. */
+	async function saveTheme(): Promise<void> {
+		applyTheme(config.theme)
+		config.theme = await api.invoke('config:set-theme', config.theme)
+	}
+
 	/** Saves the number of simultaneous downloads; a cleared or invalid box goes back to the saved value. */
 	async function saveMaxDownloads(): Promise<void> {
 		const count: unknown = config.maxConcurrentDownloads
@@ -97,5 +105,5 @@ export function useConfig() {
 		else config.segmentRetries = (await api.invoke('config:get')).segmentRetries
 	}
 
-	return { config, version, activeTab, load, requireSaveDir, chooseSaveDir, saveProxy, saveLanguage, saveMaxDownloads, saveConnections, saveSegmentTimeout, saveSegmentRetries }
+	return { config, version, activeTab, load, requireSaveDir, chooseSaveDir, saveProxy, saveLanguage, saveTheme, saveMaxDownloads, saveConnections, saveSegmentTimeout, saveSegmentRetries }
 }

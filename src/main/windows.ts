@@ -1,9 +1,11 @@
 import path from 'node:path'
-import { app, BrowserWindow, shell, type BrowserWindowConstructorOptions, type WebContents } from 'electron'
+import { app, BrowserWindow, nativeTheme, shell, type BrowserWindowConstructorOptions, type WebContents } from 'electron'
 import type { EventChannel, EventChannels } from '../shared/ipc'
+import type { Theme } from '../shared/types'
 import { currentLocale } from './i18n'
 import { logger } from './logger'
 import { mediaUrlFor } from './media'
+import { getTheme } from './settings'
 
 let mainWindow: BrowserWindow | null = null
 let playerWindow: BrowserWindow | null = null
@@ -37,6 +39,20 @@ function windowControls(height: number): BrowserWindowConstructorOptions {
 	return { titleBarStyle: 'hidden', titleBarOverlay: { color: TITLE_BAR_COLOR, symbolColor: '#ffffff', height } }
 }
 
+/** Page background per theme, so a window never flashes the other theme while it loads. */
+const PAGE_BACKGROUND: Record<Theme, string> = { light: '#f3f3f3', dark: '#141414' }
+
+/**
+ * Applies the theme to the native UI (About panel, menus, right-click menus,
+ * dialogs follow it instead of the system setting), to the main window's
+ * background and to every open page.
+ */
+export function applyTheme(theme: Theme): void {
+	nativeTheme.themeSource = theme
+	mainWindow?.setBackgroundColor(PAGE_BACKGROUND[theme])
+	broadcast('theme-changed', theme)
+}
+
 /** Set once the app is quitting, so closing the main window really closes it. */
 let quitting = false
 app.on('before-quit', () => {
@@ -44,9 +60,9 @@ app.on('before-quit', () => {
 })
 
 function loadPage(window: BrowserWindow, page: string, extraQuery?: Record<string, string>): void {
-	// The page reads `lang` at startup, so it renders in the right language from the first paint;
+	// The page reads `lang` and `theme` at startup, so its first paint is already right;
 	// `platform` tells it which side the native window controls are on.
-	const query = { lang: currentLocale(), platform: process.platform, ...extraQuery }
+	const query = { lang: currentLocale(), theme: getTheme(), platform: process.platform, ...extraQuery }
 	if (devServerUrl) {
 		const url = new URL(page, devServerUrl.endsWith('/') ? devServerUrl : devServerUrl + '/')
 		for (const [key, value] of Object.entries(query)) url.searchParams.set(key, value)
@@ -93,6 +109,7 @@ export function createMainWindow(): void {
 		minWidth: 900,
 		minHeight: 480,
 		...windowControls(44),
+		backgroundColor: PAGE_BACKGROUND[getTheme()],
 		icon: appFile('resource', 'icon', 'logo.png'),
 		webPreferences: secureWebPreferences
 	})

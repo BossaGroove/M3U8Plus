@@ -2,14 +2,14 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { app, dialog, ipcMain, shell, type IpcMainInvokeEvent, type OpenDialogOptions, type OpenDialogReturnValue } from 'electron'
 import type { InvokeArgs, InvokeChannel, InvokeResult } from '../shared/ipc'
-import { isConcurrentDownloads, isConnectionsPerDownload, isSegmentRetries, isSegmentTimeout, type VideoTask, type ConfigDirReply, type DownloadInput, type MergeTsRequest, type TaskAddMultiRequest, type TaskAddRequest } from '../shared/types'
+import { isConcurrentDownloads, isConnectionsPerDownload, isSegmentRetries, isSegmentTimeout, isTheme, type VideoTask, type ConfigDirReply, type DownloadInput, type MergeTsRequest, type TaskAddMultiRequest, type TaskAddRequest } from '../shared/types'
 import { isLanguageSetting, type LanguageSetting, type Locale } from '../shared/i18n'
 import { ACTIVE_LIVE_STATUSES, ACTIVE_VOD_STATUSES, FAILED_VOD_STATUSES, PAUSED_STATUSES } from '../shared/tasks'
 import { resolveFfmpegPath } from './ffmpeg'
 import { setProxy, setRequestTimeout } from './http'
 import { currentLocale, systemLocale, t } from './i18n'
 import { logDir, logger } from './logger'
-import { getConnectionsPerDownload, getMaxConcurrentDownloads, getSegmentRetries, getSegmentTimeout, settings } from './settings'
+import { getConnectionsPerDownload, getMaxConcurrentDownloads, getSegmentRetries, getSegmentTimeout, getTheme, settings } from './settings'
 import { addDefaultOriginReferer, parseHeaders } from './tasks/headers'
 import { startDownloadLive } from './tasks/live'
 import { mergeTsFiles } from './tasks/merge'
@@ -18,7 +18,7 @@ import { clearQueue, pumpQueue } from './tasks/queue'
 import { clearTasks, getTasks, removeTask, running } from './tasks/state'
 import { applyConnectionsPerDownload, cancelAllDownloads, cancelDownload, deleteTaskFiles, pauseDownload, queueDownload, resumeDownload } from './tasks/vod'
 import { formatTime } from './util'
-import { createPlayerWindow, getMainWindow } from './windows'
+import { applyTheme, createPlayerWindow, getMainWindow } from './windows'
 
 type Handler<C extends InvokeChannel> = (
 	event: IpcMainInvokeEvent,
@@ -97,6 +97,7 @@ function currentConfig(): ConfigDirReply {
 		language: settings.get('language'),
 		locale: currentLocale(),
 		systemLocale: systemLocale(),
+		theme: getTheme(),
 		maxConcurrentDownloads: getMaxConcurrentDownloads(),
 		connectionsPerDownload: getConnectionsPerDownload(),
 		segmentTimeout: getSegmentTimeout(),
@@ -216,6 +217,13 @@ export function registerIpcHandlers(onLanguageChange: (language: LanguageSetting
 		assertString(proxy, 'proxy')
 		settings.set('config_proxy', proxy)
 		setProxy(proxy)
+	})
+
+	handle('config:set-theme', (_event, theme) => {
+		if (!isTheme(theme)) throw new TypeError(`unknown theme: ${String(theme)}`)
+		settings.set('theme', theme)
+		applyTheme(theme)
+		return theme
 	})
 
 	handle('config:set-max-downloads', (_event, count) => {

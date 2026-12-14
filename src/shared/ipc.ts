@@ -7,6 +7,7 @@ import type {
 	TaskAddMultiRequest,
 	TaskAddReply,
 	TaskAddRequest,
+	Theme,
 	VideoTask
 } from './types'
 
@@ -36,6 +37,8 @@ export interface InvokeChannels {
 	/** Saves the language choice, applies it everywhere (also broadcast as locale-changed). */
 	'config:set-language': [[language: LanguageSetting], LanguageReply]
 	/** Saves the number of simultaneous downloads (CONCURRENT_DOWNLOADS range) and starts waiting tasks if slots opened. */
+	/** Saves the theme and applies it to every window and the native UI (also broadcast as theme-changed). */
+	'config:set-theme': [[theme: Theme], Theme]
 	'config:set-max-downloads': [[count: number], number]
 	/** Saves the connections per download (CONNECTIONS_PER_DOWNLOAD range); running downloads switch to it at once. */
 	'config:set-connections': [[count: number], number]
@@ -67,6 +70,8 @@ export interface EventChannels {
 	'locale-changed': [locale: Locale]
 	/** App menu → Settings…: the main window switches to its Settings tab. */
 	'show-settings': []
+	/** Sent to every window when the theme changes. */
+	'theme-changed': [theme: Theme]
 }
 
 export type InvokeChannel = keyof InvokeChannels
@@ -88,6 +93,7 @@ export const INVOKE_CHANNELS: readonly InvokeChannel[] = [
 	'config:get',
 	'config:set-proxy',
 	'config:set-language',
+	'config:set-theme',
 	'config:set-max-downloads',
 	'config:set-connections',
 	'config:set-segment-timeout',
@@ -107,7 +113,8 @@ export const EVENT_CHANNELS: readonly EventChannel[] = [
 	'task-notify-end',
 	'start-merge-ts-status',
 	'locale-changed',
-	'show-settings'
+	'show-settings',
+	'theme-changed'
 ]
 
 /** What the preload script exposes to the UI as `window.api`. */

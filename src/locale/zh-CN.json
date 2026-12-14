@@ -140,6 +140,11 @@
 		"openLogs": "查看日志目录",
 		"language": "语言",
 		"followSystem": "跟随系统",
+		"theme": "主题",
+		"themes": {
+			"light": "浅色",
+			"dark": "深色"
+		},
 		"saveDirRequired": "请先设置存储路径，再开始下载视频"
 	},
 	"player": {

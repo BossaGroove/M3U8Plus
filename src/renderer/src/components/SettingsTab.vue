@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { FolderOpened, View } from '@element-plus/icons-vue'
 import { LOCALE_NAMES, LOCALES } from '../../../shared/i18n'
-import { CONCURRENT_DOWNLOADS, CONNECTIONS_PER_DOWNLOAD, SEGMENT_RETRIES, SEGMENT_TIMEOUT } from '../../../shared/types'
+import { CONCURRENT_DOWNLOADS, CONNECTIONS_PER_DOWNLOAD, SEGMENT_RETRIES, SEGMENT_TIMEOUT, THEMES } from '../../../shared/types'
 import { api } from '../api'
 import { useConfig } from '../composables/useConfig'
 import { useT } from '../i18n'
 import SettingLabel from './SettingLabel.vue'
 
 const t = useT()
-const { config, chooseSaveDir, saveProxy, saveLanguage, saveMaxDownloads, saveConnections, saveSegmentTimeout, saveSegmentRetries } = useConfig()
+const { config, chooseSaveDir, saveProxy, saveLanguage, saveTheme, saveMaxDownloads, saveConnections, saveSegmentTimeout, saveSegmentRetries } = useConfig()
 </script>
 
 <template>
@@ -20,6 +20,14 @@ const { config, chooseSaveDir, saveProxy, saveLanguage, saveMaxDownloads, saveCo
 					<el-option value="system" :label="`${t('settings.followSystem')} (${LOCALE_NAMES[config.systemLocale]})`" />
 					<el-option v-for="locale in LOCALES" :key="locale" :value="locale" :label="LOCALE_NAMES[locale]" />
 				</el-select>
+			</div>
+		</div>
+		<div class="form-row">
+			<SettingLabel :label="t('settings.theme')" />
+			<div class="row-body">
+				<el-radio-group v-model="config.theme" class="theme-select" @change="saveTheme">
+					<el-radio-button v-for="theme in THEMES" :key="theme" :value="theme">{{ t(`settings.themes.${theme}`) }}</el-radio-button>
+				</el-radio-group>
 			</div>
 		</div>
 		<div class="form-row">

@@ -140,6 +140,11 @@
 		"openLogs": "Open Log Folder",
 		"language": "Language",
 		"followSystem": "System default",
+		"theme": "Theme",
+		"themes": {
+			"light": "Light",
+			"dark": "Dark"
+		},
 		"saveDirRequired": "Set a save folder before downloading videos"
 	},
 	"player": {

@@ -8,10 +8,10 @@ import { registerIpcHandlers } from './ipc'
 import { logger } from './logger'
 import { installAppMenu } from './menu'
 import { handleMediaScheme, registerMediaScheme } from './media'
-import { getSegmentTimeout, settings } from './settings'
+import { getSegmentTimeout, getTheme, settings } from './settings'
 import { getTasks, loadTasks } from './tasks/state'
 import { restoreTasks } from './tasks/vod'
-import { broadcast, createMainWindow, focusMainWindow, getMainWindow, showMainWindow } from './windows'
+import { applyTheme, broadcast, createMainWindow, focusMainWindow, getMainWindow, showMainWindow } from './windows'
 
 // Only one copy of the app may run; a second launch focuses the first one.
 if (!app.requestSingleInstanceLock()) {
@@ -76,6 +76,8 @@ function start(): void {
 		logger.info(`language: ${settings.get('language')} -> ${locale} (system: ${app.getPreferredSystemLanguages().join(', ')})`)
 		installContextMenu()
 		installAppMenu()
+		// Before any window exists: native UI and pages start in the saved theme.
+		applyTheme(getTheme())
 		handleMediaScheme()
 		createMainWindow()
 		loadTasks()

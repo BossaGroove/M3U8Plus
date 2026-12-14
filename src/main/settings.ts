@@ -8,7 +8,9 @@ import {
 	isConcurrentDownloads,
 	isConnectionsPerDownload,
 	isSegmentRetries,
-	isSegmentTimeout
+	isSegmentTimeout,
+	isTheme,
+	type Theme
 } from '../shared/types'
 
 export interface Settings {
@@ -18,6 +20,8 @@ export interface Settings {
 	config_proxy: string
 	/** UI language: a locale, or "system" to follow the OS. */
 	language: LanguageSetting
+	/** Light or dark theme (no "follow the system" option). */
+	theme: Theme
 	/** How many on-demand downloads run at the same time; the rest wait in the queue. */
 	maxConcurrentDownloads: number
 	/** How many segments each on-demand download fetches at the same time. */
@@ -37,12 +41,19 @@ export const settings = new Store<Settings>({
 		SaveVideoDir: '',
 		config_proxy: '',
 		language: 'system',
+		theme: 'light',
 		maxConcurrentDownloads: CONCURRENT_DOWNLOADS.default,
 		connectionsPerDownload: CONNECTIONS_PER_DOWNLOAD.default,
 		segmentTimeout: SEGMENT_TIMEOUT.default,
 		segmentRetries: SEGMENT_RETRIES.default
 	}
 })
+
+/** The saved theme, or light if config.json holds something else. */
+export function getTheme(): Theme {
+	const value = settings.get('theme')
+	return isTheme(value) ? value : 'light'
+}
 
 /** The saved limit, or the default if config.json holds something out of range. */
 export function getMaxConcurrentDownloads(): number {

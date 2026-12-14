@@ -117,6 +117,8 @@ export interface ConfigDirReply {
 	locale: Locale
 	/** What "system" resolves to on this machine. */
 	systemLocale: Locale
+	/** Light or dark theme. */
+	theme: Theme
 	/** How many on-demand downloads run at the same time. */
 	maxConcurrentDownloads: number
 	/** How many segments each on-demand download fetches at the same time. */
@@ -137,6 +139,11 @@ const inRange =
 	(range: IntRange) =>
 	(value: unknown): value is number =>
 		Number.isInteger(value) && (value as number) >= range.min && (value as number) <= range.max
+
+/** The app's colour themes (Settings → Theme); there is no "follow the system" option. */
+export const THEMES = ['light', 'dark'] as const
+export type Theme = (typeof THEMES)[number]
+export const isTheme = (value: unknown): value is Theme => THEMES.includes(value as Theme)
 
 /** Range of the "Simultaneous Downloads" setting. */
 export const CONCURRENT_DOWNLOADS = { min: 1, max: 10, default: 1 } as const
