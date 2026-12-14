@@ -14,6 +14,8 @@ import { describeProblem } from '../problems'
 import SettingLabel from './SettingLabel.vue'
 
 const visible = defineModel<boolean>({ required: true })
+/** Put in Source when the dialog opens (a URL pasted on the Downloads tab); empty otherwise. */
+const props = defineProps<{ source?: string }>()
 const t = useT()
 const { sharedForm } = useTasks()
 
@@ -46,7 +48,7 @@ watch(visible, (open) => {
 	fileName.value = ''
 	nameProblem.value = null
 	keyInvalid.value = false
-	m3u8Url.value = ''
+	m3u8Url.value = props.source ?? ''
 	onUrlChange()
 })
 

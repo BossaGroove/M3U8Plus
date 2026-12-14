@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Close, Delete, RefreshRight, Tickets, VideoPause, VideoPlay } from '@element-plus/icons-vue'
-import { computed, nextTick, onBeforeUnmount, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
+import { urlProblem } from '../../../shared/batch'
 import { canRetry, canStart, canStop, isFinished, isUnfinishedVod } from '../../../shared/tasks'
 import type { VideoTask } from '../../../shared/types'
 import { api } from '../api'
@@ -20,7 +21,7 @@ import TaskDetails from './TaskDetails.vue'
 const t = useT()
 const { tasks, selected, focused, selectedTasks, focusedTask, clearFinished, removeMany, act, selectOnly, toggle, selectRange, selectAll, clearSelection, onAdded } =
 	useTasks()
-const { requireSaveDir } = useConfig()
+const { activeTab, requireSaveDir } = useConfig()
 const finishedCount = computed(() => tasks.value.filter(isFinished).length)
 const startable = computed(() => selectedTasks.value.filter(canStart).length)
 const stoppable = computed(() => selectedTasks.value.filter(canStop).length)
@@ -29,13 +30,37 @@ const allSelected = computed(() => tasks.value.length > 0 && selected.value.leng
 const someSelected = computed(() => selected.value.length > 0 && !allSelected.value)
 
 const dialogVisible = ref(false)
+/** What New Download's Source starts with: a URL pasted on this tab, else empty. */
+const newTaskSource = ref('')
 /** The tasks whose Delete is being confirmed (some are unfinished downloads); empty when no dialog is open. */
 const pendingDelete = ref<VideoTask[]>([])
 const list = ref<HTMLElement | null>(null)
 
-function openNewTask(): void {
-	if (requireSaveDir()) dialogVisible.value = true
+function openNewTask(source = ''): void {
+	if (!requireSaveDir()) return
+	newTaskSource.value = source
+	dialogVisible.value = true
 }
+
+/**
+ * ⌘V on the Downloads tab with a URL on the clipboard: New Download opens with it as the source. Only when
+ * nothing editable has the focus (a text field pastes as usual) and no dialog is open; other text is ignored.
+ * The text comes with the paste itself, so the window never reads the clipboard on its own.
+ */
+function onPaste(event: ClipboardEvent): void {
+	if (activeTab.value !== 'download' || dialogVisible.value) return
+	const target = event.target instanceof Element ? event.target : null
+	const focused = document.activeElement
+	const editable = (el: Element | null): boolean => !!el && (el.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"]') !== null || (el as HTMLElement).isContentEditable)
+	if (editable(target) || editable(focused)) return
+	if ([...document.querySelectorAll<HTMLElement>('.el-overlay')].some((overlay) => overlay.style.display !== 'none')) return
+	const text = event.clipboardData?.getData('text/plain').trim() ?? ''
+	if (!text || /\s/.test(text) || urlProblem(text)) return
+	event.preventDefault()
+	openNewTask(text)
+}
+onMounted(() => document.addEventListener('paste', onPaste))
+onBeforeUnmount(() => document.removeEventListener('paste', onPaste))
 
 function onRowClick(task: VideoTask, event: MouseEvent): void {
 	if (event.shiftKey) selectRange(task.id)
@@ -103,7 +128,7 @@ onBeforeUnmount(stopWatchingAdds)
 <template>
 	<div class="task-tab">
 		<div class="toolbar">
-			<el-button type="primary" :icon="Tickets" @click="openNewTask">{{ t('taskList.newTask') }}</el-button>
+			<el-button type="primary" :icon="Tickets" @click="openNewTask()">{{ t('taskList.newTask') }}</el-button>
 			<el-button type="danger" class="clear-finished" :icon="Tickets" :disabled="finishedCount === 0" @click="clearFinished">
 				{{ t('taskList.clearFinished', { count: finishedCount }) }}
 			</el-button>
@@ -197,7 +222,7 @@ onBeforeUnmount(stopWatchingAdds)
 			</ul>
 		</div>
 		<TaskDetails v-if="focusedTask" :task="focusedTask" />
-		<NewTaskDialog v-model="dialogVisible" />
+		<NewTaskDialog v-model="dialogVisible" :source="newTaskSource" />
 		<DeleteTaskDialog :tasks="pendingDelete" @confirm="confirmDelete" @cancel="pendingDelete = []" />
 	</div>
 </template>

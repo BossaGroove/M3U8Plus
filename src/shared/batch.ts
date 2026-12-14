@@ -63,8 +63,8 @@ export function toSourcesLine(entry: Pick<SourceEntry, 'url' | 'fileName'>): str
 	return entry.fileName ? `${toCsvField(entry.url)},${toCsvField(entry.fileName)}` : toCsvField(entry.url)
 }
 
-/** Why a source URL can't be used: http(s) URLs (no blank space), or a file:/// path. */
-function urlProblem(url: string): ProblemKey | null {
+/** Why a source URL can't be used: http(s) URLs (no blank space), or a file:/// path. Also checks a pasted URL. */
+export function urlProblem(url: string): ProblemKey | null {
 	if (!url) return 'missingUrl'
 	if (/^https?:\/\//i.test(url)) {
 		if (/\s/.test(url)) return 'invalidUrl'
