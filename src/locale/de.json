@@ -39,7 +39,7 @@
 	"deleteDialog": {
 		"title": "Download löschen",
 		"message": "„{name}“ löschen? Der Download wird gestoppt.",
-		"deleteFiles": "Bereits heruntergeladene Segmente ebenfalls löschen",
+		"deleteFiles": "Heruntergeladene Segmente ebenfalls löschen",
 		"cancel": "Abbrechen",
 		"confirm": "Löschen",
 		"titleMany": "{count} Downloads löschen",

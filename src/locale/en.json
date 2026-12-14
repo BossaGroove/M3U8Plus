@@ -39,7 +39,7 @@
 	"deleteDialog": {
 		"title": "Delete Download",
 		"message": "Delete “{name}”? Its download stops.",
-		"deleteFiles": "Also delete the segments downloaded so far",
+		"deleteFiles": "Also delete the segments downloaded",
 		"cancel": "Cancel",
 		"confirm": "Delete",
 		"titleMany": "Delete {count} Downloads",
