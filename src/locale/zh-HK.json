@@ -15,29 +15,40 @@
 	"taskList": {
 		"newTask": "新增下載",
 		"clearFinished": "清除已完成任務（{count}）",
-		"name": "檔案名稱：",
-		"time": "時間：",
-		"status": "狀態：",
 		"openFolder": "開啟資料夾",
 		"delete": "刪除",
 		"play": "播放",
 		"stop": "停止",
-		"pause": "暫停",
-		"resume": "繼續",
 		"retry": "重試",
-		"empty": "你還沒有加入下載任務。在瀏覽器中找到 M3U8（HLS）影片串流後，就可以在這裡下載，快來試試吧。"
+		"empty": "你還沒有加入下載任務。在瀏覽器中找到 M3U8（HLS）影片串流後，就可以在這裡下載，快來試試吧。",
+		"start": "開始",
+		"selected": "已選取 {count} 項",
+		"clearSelection": "取消選取",
+		"selectAll": "全選",
+		"selectTask": "選取 {name}",
+		"live": "直播",
+		"columns": {
+			"name": "檔案名稱",
+			"progress": "進度",
+			"status": "狀態",
+			"speed": "速度",
+			"timeLeft": "剩餘時間",
+			"added": "加入時間"
+		}
 	},
 	"deleteDialog": {
 		"title": "刪除下載",
 		"message": "確定刪除「{name}」？下載會停止。",
 		"deleteFiles": "同時刪除已下載的片段",
 		"cancel": "取消",
-		"confirm": "刪除"
+		"confirm": "刪除",
+		"titleMany": "刪除 {count} 個下載",
+		"messageMany": "確定刪除 {count} 個下載？進行中的會停止。"
 	},
 	"task": {
 		"status": {
 			"initializing": "初始化中...",
-			"downloading": "{percent}%",
+			"downloading": "下載中",
 			"mergeStarting": "下載完成，合併中...",
 			"merging": "合併中 {percent}%",
 			"done": "已完成",
@@ -60,13 +71,14 @@
 			"legacyText": "{text}"
 		},
 		"progress": {
-			"separator": " · ",
 			"speedKB": "{value} KB/s",
 			"speedMB": "{value} MB/s",
-			"left": "剩餘 {time}",
 			"seconds": "{n} 秒",
 			"minutes": "{n} 分鐘",
-			"hoursMinutes": "{h} 小時 {m} 分鐘"
+			"hoursMinutes": "{h} 小時 {m} 分鐘",
+			"sizeKB": "{value} KB",
+			"sizeMB": "{value} MB",
+			"sizeGB": "{value} GB"
 		}
 	},
 	"newTask": {
@@ -262,5 +274,49 @@
 		"title": "無法讀取已儲存的資料",
 		"settings": "設定檔已損壞，現改用預設設定。損壞的檔案已保留：{file}",
 		"tasks": "任務清單已損壞，現以空白清單開始。損壞的檔案已保留：{file}"
+	},
+	"details": {
+		"title": "下載詳情",
+		"resize": "調整詳情高度",
+		"general": "一般",
+		"request": "請求",
+		"segmentMap": "片段",
+		"liveNoLength": "直播錄製：沒有固定長度",
+		"segmentsDone": "{done} / {total}",
+		"transfer": "傳輸",
+		"information": "資料",
+		"status": "狀態",
+		"downloaded": "已下載",
+		"speed": "速度",
+		"timeLeft": "剩餘時間",
+		"timeActive": "運行時間",
+		"connections": "連線",
+		"connectionsValue": "{active} / {max}",
+		"fileName": "檔案名稱",
+		"folder": "資料夾",
+		"quality": "畫質",
+		"qualityValue": "{width}×{height} · {mbps} Mbps",
+		"resolution": "{width}×{height}",
+		"bandwidth": "{mbps} Mbps",
+		"added": "加入時間",
+		"completed": "完成時間",
+		"duration": "長度",
+		"encryption": "加密",
+		"encryptedPlaylist": "AES-128（播放清單金鑰）",
+		"encryptedCustom": "AES-128（自訂金鑰）",
+		"notEncrypted": "無",
+		"retries": "重試次數",
+		"segments": "片段",
+		"playlistUrl": "播放清單網址",
+		"masterUrl": "主播放清單",
+		"urlPrefix": "網址前綴",
+		"headers": "請求標頭",
+		"customKey": "自訂金鑰",
+		"deleteSegments": "合併後刪除片段",
+		"set": "已設定",
+		"noneSet": "無",
+		"yes": "是",
+		"no": "否",
+		"unknown": "—"
 	}
 }

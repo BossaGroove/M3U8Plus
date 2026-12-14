@@ -10,7 +10,7 @@ import { isCustomKey, normalizeCustomKey } from '../shared/customKey'
 import { fileNameProblem, normalizeFileName } from '../shared/fileName'
 import { isLanguageSetting, type LanguageSetting, type Locale } from '../shared/i18n'
 import { isQuality } from '../shared/quality'
-import { ACTIVE_LIVE_STATUSES, ACTIVE_VOD_STATUSES, FAILED_VOD_STATUSES, PAUSED_STATUSES, isFinished } from '../shared/tasks'
+import { canRetry, canStart, canStop, isFinished } from '../shared/tasks'
 import { resolveFfmpegPath } from './ffmpeg'
 import { isCertificateCode, setAllowInvalidCertificates, setProxy, setRequestTimeout } from './http'
 import { currentLocale, systemLocale, t } from './i18n'
@@ -21,10 +21,11 @@ import { getConnectionsPerDownload, getDefaultQuality, getMaxConcurrentDownloads
 import { addDefaultOriginReferer, parseHeaders } from './tasks/headers'
 import { startDownloadLive } from './tasks/live'
 import { mergeTsFiles } from './tasks/merge'
-import { EncryptionError, loadPlaylist, PlaylistError } from './tasks/playlist'
+import { EncryptionError, loadPlaylist, PlaylistError, variantQuality } from './tasks/playlist'
 import { pumpQueue } from './tasks/queue'
 import { getTasks, removeTask, removeTasks, running } from './tasks/state'
 import { nameClash } from './tasks/taskDir'
+import { taskDetails } from './tasks/details'
 import { applyConnectionsPerDownload, cancelDownload, deleteTaskFiles, isDownloadActive, pauseDownload, queueDownload, resumeDownload } from './tasks/vod'
 import { formatTime } from './util'
 import { applyTheme, createPlayerWindow, getMainWindow } from './windows'
@@ -115,6 +116,34 @@ function showDirInExplorer(dir: string): void {
 	})
 }
 
+/** Stops a task and removes it; `deleteFiles` also deletes an on-demand task's files. */
+async function deleteTask(task: VideoTask, deleteFiles: boolean): Promise<void> {
+	// Stop first, so nothing writes into the folder once the record is gone.
+	if (task.isLiving) running.set(task.id, false)
+	else await cancelDownload(task.id)
+	removeTask(task)
+	if (deleteFiles && !task.isLiving) deleteTaskFiles(task)
+}
+
+/** Start: a paused on-demand task carries on; Retry: a failed one does. False if the task isn't in that state. */
+function startTask(task: VideoTask, action: 'start' | 'retry'): boolean {
+	return (action === 'start' ? canStart(task) : canRetry(task)) && resumeDownload(task)
+}
+
+/** Stop: an on-demand task waiting or downloading pauses (its segments stay); a live recording ends. */
+function stopTask(task: VideoTask): boolean {
+	if (!canStop(task)) return false
+	if (!task.isLiving) return pauseDownload(task)
+	if (!running.get(task.id)) return false
+	running.set(task.id, false)
+	return true
+}
+
+/** A list of task ids (numbers), as the selection sends them. */
+function assertIds(ids: unknown): asserts ids is number[] {
+	if (!Array.isArray(ids) || ids.length > 100_000 || !ids.every((id) => typeof id === 'number' && Number.isFinite(id))) throw new TypeError('ids must be a list of task ids')
+}
+
 function findTask(id: unknown): VideoTask | undefined {
 	return getTasks().find((task) => task.id === Number(id))
 }
@@ -177,6 +206,8 @@ export function registerIpcHandlers(onLanguageChange: (language: LanguageSetting
 		const input: DownloadInput = {
 			url,
 			...(masterUrl ? { masterUrl } : {}),
+			// The variant is chosen here, so the download itself never sees the master playlist's attributes.
+			...(loaded.variant ? { quality: variantQuality(loaded.variant) } : {}),
 			headers,
 			myKeyIV,
 			fileName,
@@ -214,11 +245,11 @@ export function registerIpcHandlers(onLanguageChange: (language: LanguageSetting
 		if (problems.length || entries.length === 0) return { code: -1, problems: problems.sort((a, b) => (a.line ?? 0) - (b.line ?? 0)) }
 
 		const headers = parseHeaders(request.headers)
-		entries.forEach((entry, iidx) => {
+		entries.forEach((entry) => {
 			// Each entry gets its own copy, so Origin / Referer come from its own URL (bug D14).
 			const own = { ...headers }
 			addDefaultOriginReferer(entry.url, own)
-			queueDownload({ url: entry.url, headers: own, myKeyIV: '', fileName: entry.fileName, taskIsDelTs: request.taskIsDelTs === true, url_prefix: '' }, iidx)
+			queueDownload({ url: entry.url, headers: own, myKeyIV: '', fileName: entry.fileName, taskIsDelTs: request.taskIsDelTs === true, url_prefix: '' })
 		})
 		return { code: 0, messageKey: 'batchAdded', params: { count: entries.length } }
 	})
@@ -227,32 +258,48 @@ export function registerIpcHandlers(onLanguageChange: (language: LanguageSetting
 		assertBoolean(deleteFiles, 'deleteFiles')
 		const task = findTask(id)
 		if (!task) return null
-		// Stop first, so nothing writes into the folder once the record is gone.
-		if (task.isLiving) running.set(task.id, false)
-		else await cancelDownload(task.id)
-		removeTask(task)
-		if (deleteFiles && !task.isLiving) deleteTaskFiles(task)
+		await deleteTask(task, deleteFiles)
 		return task
+	})
+
+	// The selection's Delete: every task in one go; returns the ids removed.
+	handle('tasks:delete-many', async (_event, ids, deleteFiles) => {
+		assertIds(ids)
+		assertBoolean(deleteFiles, 'deleteFiles')
+		const chosen = getTasks().filter((task) => ids.includes(task.id))
+		for (const task of chosen) await deleteTask(task, deleteFiles)
+		return chosen.map((task) => task.id)
 	})
 
 	handle('tasks:pause', (_event, id) => {
 		const task = findTask(id)
-		if (!task || task.isLiving || !ACTIVE_VOD_STATUSES.includes(task.status.key)) return null
-		return pauseDownload(task) ? task : null
+		return task && !task.isLiving && stopTask(task) ? task : null
 	})
 
 	handle('tasks:resume', (_event, id) => {
 		const task = findTask(id)
-		if (!task || task.isLiving) return null
-		if (!PAUSED_STATUSES.includes(task.status.key) && !FAILED_VOD_STATUSES.includes(task.status.key)) return null
-		return resumeDownload(task) ? task : null
+		if (!task) return null
+		return startTask(task, canStart(task) ? 'start' : 'retry') ? task : null
 	})
 
 	handle('tasks:stop', (_event, id) => {
 		const task = findTask(id)
-		if (!task || !task.isLiving || !ACTIVE_LIVE_STATUSES.includes(task.status.key) || !running.get(task.id)) return null
-		running.set(task.id, false)
-		return task
+		return task?.isLiving && stopTask(task) ? task : null
+	})
+
+	// The selection's Start / Stop / Retry: applied to the tasks it suits, the rest are left alone. Returns the
+	// ids acted on. Resumed tasks go to the front of the queue in list order (see enqueue).
+	handle('tasks:act', (_event, ids, action) => {
+		assertIds(ids)
+		if (action !== 'start' && action !== 'stop' && action !== 'retry') throw new TypeError('action must be start, stop or retry')
+		const chosen = getTasks().filter((task) => ids.includes(task.id))
+		const acted = chosen.filter((task) => (action === 'stop' ? stopTask(task) : startTask(task, action)))
+		return acted.map((task) => task.id)
+	})
+
+	handle('tasks:details', (_event, id) => {
+		const task = findTask(id)
+		return task ? taskDetails(task) : null
 	})
 
 	// Only tasks that finished with their video. Anything still recording, downloading or queued is

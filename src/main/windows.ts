@@ -105,8 +105,9 @@ export function sendToRenderer<C extends EventChannel>(channel: C, ...args: Even
 
 export function createMainWindow(): void {
 	mainWindow = new BrowserWindow({
-		width: 1024,
-		height: 600,
+		// Room for the task list and its details panel; fits a 1280×800 screen.
+		width: 1100,
+		height: 740,
 		minWidth: 900,
 		minHeight: 480,
 		...windowControls(44),

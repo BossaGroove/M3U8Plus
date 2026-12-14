@@ -17,6 +17,11 @@ interface Entry {
 
 const waiting: Entry[] = []
 let active = 0
+/**
+ * How many entries at the front were put there in this turn of the event loop: tasks resumed together (the
+ * selection's Start) go to the front in the order they come, not each ahead of the one before.
+ */
+let frontBatch = 0
 
 /**
  * Puts a task in the queue, at the back (new tasks) or the front (a resumed task
@@ -24,8 +29,10 @@ let active = 0
  */
 export function enqueue(task: VideoTask, run: () => Promise<void>, front = false): boolean {
 	const entry: Entry = { task, run }
-	if (front) waiting.unshift(entry)
-	else waiting.push(entry)
+	if (front) {
+		waiting.splice(Math.min(frontBatch, waiting.length), 0, entry)
+		if (frontBatch++ === 0) setImmediate(() => (frontBatch = 0))
+	} else waiting.push(entry)
 	pumpQueue()
 	return !waiting.includes(entry)
 }
@@ -49,6 +56,7 @@ export function pumpQueue(): void {
 	const limit = getMaxConcurrentDownloads()
 	while (active < limit && waiting.length) {
 		const entry = waiting.shift()!
+		if (frontBatch > 0) frontBatch--
 		active++
 		Promise.resolve()
 			.then(entry.run)

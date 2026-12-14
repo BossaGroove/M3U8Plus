@@ -15,29 +15,40 @@
 	"taskList": {
 		"newTask": "New Download",
 		"clearFinished": "Clear Finished Tasks ({count})",
-		"name": "File name:",
-		"time": "Time:",
-		"status": "Status:",
 		"openFolder": "Open Folder",
 		"delete": "Delete",
 		"play": "Play",
 		"stop": "Stop",
-		"pause": "Pause",
-		"resume": "Resume",
 		"retry": "Retry",
-		"empty": "No downloads yet. Once you find an M3U8 (HLS) stream in your browser, add it here to download it."
+		"empty": "No downloads yet. Once you find an M3U8 (HLS) stream in your browser, add it here to download it.",
+		"start": "Start",
+		"selected": "{count} selected",
+		"clearSelection": "Clear selection",
+		"selectAll": "Select all",
+		"selectTask": "Select {name}",
+		"live": "Live",
+		"columns": {
+			"name": "File Name",
+			"progress": "Progress",
+			"status": "Status",
+			"speed": "Speed",
+			"timeLeft": "Time Left",
+			"added": "Added"
+		}
 	},
 	"deleteDialog": {
 		"title": "Delete Download",
 		"message": "Delete “{name}”? Its download stops.",
 		"deleteFiles": "Also delete the segments downloaded so far",
 		"cancel": "Cancel",
-		"confirm": "Delete"
+		"confirm": "Delete",
+		"titleMany": "Delete {count} Downloads",
+		"messageMany": "Delete {count} downloads? Running ones stop."
 	},
 	"task": {
 		"status": {
 			"initializing": "Initializing...",
-			"downloading": "{percent}%",
+			"downloading": "Downloading",
 			"mergeStarting": "Downloaded, merging...",
 			"merging": "Merging {percent}%",
 			"done": "Done",
@@ -60,13 +71,14 @@
 			"legacyText": "{text}"
 		},
 		"progress": {
-			"separator": " · ",
 			"speedKB": "{value} KB/s",
 			"speedMB": "{value} MB/s",
-			"left": "{time} left",
 			"seconds": "{n} s",
 			"minutes": "{n} min",
-			"hoursMinutes": "{h} h {m} min"
+			"hoursMinutes": "{h} h {m} min",
+			"sizeKB": "{value} KB",
+			"sizeMB": "{value} MB",
+			"sizeGB": "{value} GB"
 		}
 	},
 	"newTask": {
@@ -262,5 +274,49 @@
 		"title": "Saved Data Couldn't Be Read",
 		"settings": "Your settings were damaged, so the defaults are used. The damaged file was kept: {file}",
 		"tasks": "The task list was damaged, so it starts empty. The damaged file was kept: {file}"
+	},
+	"details": {
+		"title": "Download details",
+		"resize": "Resize the details",
+		"general": "General",
+		"request": "Request",
+		"segmentMap": "Segments",
+		"liveNoLength": "Live recording: no fixed length",
+		"segmentsDone": "{done} / {total}",
+		"transfer": "Transfer",
+		"information": "Information",
+		"status": "Status",
+		"downloaded": "Downloaded",
+		"speed": "Speed",
+		"timeLeft": "Time Left",
+		"timeActive": "Time Active",
+		"connections": "Connections",
+		"connectionsValue": "{active} / {max}",
+		"fileName": "File Name",
+		"folder": "Folder",
+		"quality": "Quality",
+		"qualityValue": "{width}×{height} · {mbps} Mbps",
+		"resolution": "{width}×{height}",
+		"bandwidth": "{mbps} Mbps",
+		"added": "Added",
+		"completed": "Completed",
+		"duration": "Duration",
+		"encryption": "Encryption",
+		"encryptedPlaylist": "AES-128 (playlist key)",
+		"encryptedCustom": "AES-128 (custom key)",
+		"notEncrypted": "None",
+		"retries": "Retries",
+		"segments": "Segments",
+		"playlistUrl": "Playlist URL",
+		"masterUrl": "Master Playlist",
+		"urlPrefix": "URL Prefix",
+		"headers": "Headers",
+		"customKey": "Custom Key",
+		"deleteSegments": "Delete Segments After Merging",
+		"set": "Set",
+		"noneSet": "None",
+		"yes": "Yes",
+		"no": "No",
+		"unknown": "—"
 	}
 }

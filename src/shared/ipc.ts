@@ -1,6 +1,6 @@
 import type { Quality } from './quality'
 import type { LanguageSetting, Locale } from './i18n'
-import type { ConfigDirReply, LanguageReply, MergeTsRequest, MergeTsStatus, RecoveredFile, TaskAddBatchReply, TaskAddBatchRequest, TaskAddReply, TaskAddRequest, Theme, VideoTask } from './types'
+import type { BulkAction, ConfigDirReply, LanguageReply, MergeTsRequest, MergeTsStatus, RecoveredFile, TaskAddBatchReply, TaskAddBatchRequest, TaskAddReply, TaskAddRequest, TaskDetails, Theme, VideoTask } from './types'
 
 /**
  * Request/response calls from the UI to the main process (ipcRenderer.invoke ->
@@ -23,6 +23,12 @@ export interface InvokeChannels {
 	'tasks:stop': [[id: number], VideoTask | null]
 	/** Removes the finished tasks from the list (files stay); returns their ids. */
 	'tasks:clear-finished': [[], number[]]
+	/** The selection's Delete: stops and removes these tasks; returns the ids removed. */
+	'tasks:delete-many': [[ids: number[], deleteFiles: boolean], number[]]
+	/** The selection's Start / Stop / Retry, applied to the tasks it suits; returns the ids acted on. */
+	'tasks:act': [[ids: number[], action: BulkAction], number[]]
+	/** The details panel's changing values for one task, or null if it's gone. */
+	'tasks:details': [[id: number], TaskDetails | null]
 	'config:get': [[], ConfigDirReply]
 	'config:set-proxy': [[proxy: string], void]
 	'config:set-allow-invalid-certificates': [[allow: boolean], boolean]
@@ -84,6 +90,9 @@ export const INVOKE_CHANNELS: readonly InvokeChannel[] = [
 	'tasks:resume',
 	'tasks:stop',
 	'tasks:clear-finished',
+	'tasks:delete-many',
+	'tasks:act',
+	'tasks:details',
 	'config:get',
 	'config:set-proxy',
 	'config:set-allow-invalid-certificates',

@@ -1,25 +1,42 @@
-import { ref } from 'vue'
-import type { TaskAction } from '../../../shared/tasks'
-import type { VideoTask } from '../../../shared/types'
+import { computed, ref, watch } from 'vue'
+import type { BulkAction, VideoTask } from '../../../shared/types'
 import { api } from '../api'
 
 // Module-level state: the task list is shared by every component that calls useTasks().
-// Each task's status comes from the main process, so the action button always matches its real state.
+// Each task's status comes from the main process, so what the window shows always matches its real state.
+// The list is in the order tasks were added: oldest first, newest at the end.
 const tasks = ref<VideoTask[]>([])
 let subscribed = false
+
+/** Selected task ids, and the one clicked last (the details panel shows it; ⇧-click selects from it). */
+const selected = ref<number[]>([])
+const focused = ref<number | null>(null)
 
 function replace(task: VideoTask): void {
 	const index = tasks.value.findIndex((t) => t.id === task.id)
 	if (index >= 0) tasks.value[index] = task
 }
 
+// Tasks that are gone drop out of the selection.
+watch(tasks, (list) => {
+	const ids = new Set(list.map((task) => task.id))
+	if (selected.value.some((id) => !ids.has(id))) selected.value = selected.value.filter((id) => ids.has(id))
+	if (focused.value !== null && !ids.has(focused.value)) focused.value = selected.value[selected.value.length - 1] ?? null
+})
+
 /** Headers and "delete TS after merge" are shared by the new-task dialog and the batch tab. */
 const sharedForm = ref({ headers: '', taskIsDelTs: true })
+
+/** Called with each task added while the window is open (the list scrolls it into view). */
+const addedListeners = new Set<(task: VideoTask) => void>()
 
 export function useTasks() {
 	if (!subscribed) {
 		subscribed = true
-		api.on('task-notify-create', (task) => tasks.value.unshift(task))
+		api.on('task-notify-create', (task) => {
+			tasks.value.push(task)
+			for (const listener of addedListeners) listener(task)
+		})
 		api.on('task-notify-update', replace)
 		api.on('task-notify-end', replace)
 	}
@@ -34,20 +51,77 @@ export function useTasks() {
 		tasks.value = tasks.value.filter((task) => !removed.has(task.id))
 	}
 
-	/** Stops the task and removes it; `deleteFiles` also deletes an on-demand task's downloaded segments. */
-	async function remove(id: number, deleteFiles = false): Promise<void> {
-		const removed = await api.invoke('tasks:delete', id, deleteFiles)
-		if (!removed) return
-		const index = tasks.value.findIndex((t) => t.id === removed.id)
-		if (index >= 0) tasks.value.splice(index, 1)
+	/** Stops these tasks and removes them; `deleteFiles` also deletes unfinished on-demand tasks' segments. */
+	async function removeMany(ids: number[], deleteFiles = false): Promise<void> {
+		const removed = new Set(await api.invoke('tasks:delete-many', ids, deleteFiles))
+		tasks.value = tasks.value.filter((task) => !removed.has(task.id))
 	}
 
-	/** Runs the task's action button: Pause / Resume / Retry (on-demand) or Stop (live). Status updates arrive as events. */
-	async function act(task: VideoTask, action: TaskAction): Promise<void> {
-		if (action === 'pause') await api.invoke('tasks:pause', task.id)
-		else if (action === 'stop') await api.invoke('tasks:stop', task.id)
-		else await api.invoke('tasks:resume', task.id)
+	/** Start / Stop / Retry on the selected tasks it suits. Status updates arrive as events. */
+	async function act(action: BulkAction): Promise<void> {
+		await api.invoke('tasks:act', [...selectedTasks.value.map((task) => task.id)], action)
 	}
 
-	return { tasks, sharedForm, load, clearFinished, remove, act }
+	const selectedTasks = computed(() => tasks.value.filter((task) => selected.value.includes(task.id)))
+	const focusedTask = computed(() => tasks.value.find((task) => task.id === focused.value && selected.value.includes(task.id)) ?? null)
+
+	/** A click on a row: only that task is selected. */
+	function selectOnly(id: number): void {
+		selected.value = [id]
+		focused.value = id
+	}
+
+	/** The checkbox or ⌘-click: adds or removes one task. */
+	function toggle(id: number): void {
+		if (selected.value.includes(id)) {
+			selected.value = selected.value.filter((x) => x !== id)
+			if (focused.value === id) focused.value = selected.value[selected.value.length - 1] ?? null
+		} else {
+			selected.value = [...selected.value, id]
+			focused.value = id
+		}
+	}
+
+	/** ⇧-click: every task from the last clicked one to this one. */
+	function selectRange(id: number): void {
+		const ids = tasks.value.map((task) => task.id)
+		const from = focused.value === null ? -1 : ids.indexOf(focused.value)
+		if (from < 0) return selectOnly(id)
+		const to = ids.indexOf(id)
+		selected.value = ids.slice(Math.min(from, to), Math.max(from, to) + 1)
+	}
+
+	function selectAll(): void {
+		selected.value = tasks.value.map((task) => task.id)
+		if (focused.value === null || !selected.value.includes(focused.value)) focused.value = selected.value[0] ?? null
+	}
+
+	function clearSelection(): void {
+		selected.value = []
+		focused.value = null
+	}
+
+	function onAdded(listener: (task: VideoTask) => void): () => void {
+		addedListeners.add(listener)
+		return () => addedListeners.delete(listener)
+	}
+
+	return {
+		tasks,
+		sharedForm,
+		selected,
+		focused,
+		selectedTasks,
+		focusedTask,
+		load,
+		clearFinished,
+		removeMany,
+		act,
+		selectOnly,
+		toggle,
+		selectRange,
+		selectAll,
+		clearSelection,
+		onAdded
+	}
 }

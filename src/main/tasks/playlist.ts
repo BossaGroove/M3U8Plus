@@ -3,7 +3,7 @@ import { Parser, type Manifest } from 'm3u8-parser'
 import type { CookieJar } from 'tough-cookie'
 import { isFileUrl, pathFromFileUrl, resolveFileUri } from '../../shared/fileUrl'
 import { pickVariant, type Quality } from '../../shared/quality'
-import type { PlaylistVariant, TaskStatus } from '../../shared/types'
+import type { PlaylistVariant, TaskStatus, VideoTask } from '../../shared/types'
 import { errorCode, errorStatus, fetchText } from '../http'
 import { logger } from '../logger'
 
@@ -86,6 +86,14 @@ export interface LoadedPlaylist {
 	/** A local master playlist's variants (absolute URIs) and the one the quality setting picks. */
 	variants?: PlaylistVariant[]
 	preferred?: string
+	/** The variant a master playlist fetched over HTTP was followed to. */
+	variant?: PlaylistVariant
+}
+
+/** What the details panel shows of a chosen variant: its resolution and bandwidth, as far as the master lists them. */
+export function variantQuality(variant: PlaylistVariant): NonNullable<VideoTask['quality']> {
+	const { RESOLUTION: resolution, BANDWIDTH: bandwidth } = variant.attributes as { RESOLUTION?: { width?: number; height?: number }; BANDWIDTH?: number }
+	return { ...(resolution?.width ? { width: resolution.width, height: resolution.height } : {}), ...(typeof bandwidth === 'number' ? { bandwidth } : {}) }
 }
 
 /** A variant URI made absolute against its master playlist (a proper file URL for local files). */
@@ -150,14 +158,16 @@ export async function loadPlaylist(src: string, headers: Record<string, string>,
 	let { body, url } = await fetchPlaylist(src, headers, options.jar)
 	let manifest = parsePlaylist(body)
 	let masterUrl: string | undefined
+	let chosen: PlaylistVariant | undefined
 	for (let hops = 0; !manifest.segments.length && manifest.playlists?.length && hops < MAX_VARIANT_HOPS; hops++) {
 		const variant = pickVariant(manifest.playlists as PlaylistVariant[], options.quality)
 		if (!variant) break
+		chosen = variant
 		masterUrl ??= src
 		const next = resolveVariant(variant.uri, url)
 		logger.info(`variant ${variant.uri} (quality ${options.quality}) -> ${next}`)
 		;({ body, url } = await fetchPlaylist(next, headers, options.jar))
 		manifest = parsePlaylist(body)
 	}
-	return { url, manifest, ...(masterUrl ? { masterUrl } : {}) }
+	return { url, manifest, ...(masterUrl ? { masterUrl } : {}), ...(chosen ? { variant: chosen } : {}) }
 }

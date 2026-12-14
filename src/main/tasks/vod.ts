@@ -11,10 +11,10 @@ import { formatDateTime, segmentFileName } from '../util'
 import { sendToRenderer } from '../windows'
 import { KeyStore } from './keys'
 import { RateMeter, VideoProgress } from './progress'
-import { EncryptionError, loadPlaylist, PlaylistError } from './playlist'
+import { EncryptionError, loadPlaylist, PlaylistError, variantQuality } from './playlist'
 import { dequeue, enqueue, isQueued } from './queue'
 import { SegmentJob } from './segment'
-import { addTask, saveTasks } from './state'
+import { addTask, nextTaskId, saveTasks } from './state'
 import { taskDir, videoName } from './taskDir'
 
 /** An on-demand download that holds a queue slot. */
@@ -31,6 +31,18 @@ interface ActiveDownload {
 	finished: Promise<void>
 	/** Percent done by video time, once the playlist is loaded (a pause keeps it). */
 	percent?: () => number
+	/** When the run started (Date.now()), for the time active. */
+	startedAt: number
+	/** Segments (indexes) being downloaded right now, for the details panel's segment map. */
+	inFlight: Set<number>
+}
+
+/** A running download as the details panel shows it, or undefined when the task isn't running. */
+export function runInfo(id: number): { startedAt: number; inFlight: ReadonlySet<number>; connections?: { active: number; max: number } } | undefined {
+	const download = active.get(id)
+	if (!download) return undefined
+	const queue = download.segments
+	return { startedAt: download.startedAt, inFlight: download.inFlight, ...(queue ? { connections: { active: queue.pending, max: queue.concurrency } } : {}) }
 }
 
 const active = new Map<number, ActiveDownload>()
@@ -48,13 +60,11 @@ export function applyConnectionsPerDownload(): void {
 }
 
 /**
- * Adds an on-demand (VOD) download to the task list and the download queue
+ * Adds an on-demand (VOD) download at the end of the task list and the download queue
  * (see queue.ts). Returns true if it started right away, false if it waits.
- *
- * `iidx` offsets the id so tasks created in the same millisecond (batch add) stay unique.
  */
-export function queueDownload(input: DownloadInput, iidx?: number): boolean {
-	const id = iidx != null ? Date.now() + iidx : Date.now()
+export function queueDownload(input: DownloadInput): boolean {
+	const id = nextTaskId()
 	const taskName = input.fileName || `${id}`
 	const dir = taskDir(taskName)
 	logger.info(dir)
@@ -76,7 +86,9 @@ export function queueDownload(input: DownloadInput, iidx?: number): boolean {
 		taskIsDelTs: input.taskIsDelTs,
 		success: true,
 		videopath: '',
-		...(input.masterUrl ? { masterUrl: input.masterUrl } : {})
+		retries: 0,
+		...(input.masterUrl ? { masterUrl: input.masterUrl } : {}),
+		...(input.quality ? { quality: input.quality } : {})
 	}
 	addTask(video)
 	sendToRenderer('task-notify-create', video)
@@ -222,13 +234,18 @@ async function run(video: VideoTask): Promise<void> {
 		controller: new AbortController(),
 		stopping: false,
 		quiet: false,
-		finished: new Promise<void>((resolve) => (settle = resolve))
+		finished: new Promise<void>((resolve) => (settle = resolve)),
+		startedAt: Date.now(),
+		inFlight: new Set()
 	}
 	active.set(video.id, download)
 	try {
 		await downloadAndMerge(video, download)
 	} finally {
 		active.delete(video.id)
+		video.activeSeconds = Math.round((video.activeSeconds ?? 0) + (Date.now() - download.startedAt) / 1000)
+		// Not after a delete: the record is gone and saving can't bring it back, but there's nothing to save either.
+		if (!download.quiet) saveTasks()
 		settle()
 	}
 }
@@ -283,6 +300,10 @@ async function downloadAndMerge(video: VideoTask, download: ActiveDownload): Pro
 	if (loaded.masterUrl) video.masterUrl = loaded.masterUrl
 	video.url = url
 	video.segment_total = countSeg
+	video.duration = Math.round(segments.reduce((sum, segment) => sum + (Number.isFinite(segment.duration) ? segment.duration : 0), 0))
+	video.encrypted = segments.some((segment) => segment.key !== undefined)
+	// A resumed run loads its variant directly, so the quality noted the first time stays.
+	if (loaded.variant) video.quality = variantQuality(loaded.variant)
 	// Progress by video time, speed over the last seconds, and time left from the bytes per second of video so far.
 	const progress = new VideoProgress(segments.map((segment) => segment.duration))
 	const meter = new RateMeter()
@@ -335,7 +356,8 @@ async function downloadAndMerge(video: VideoTask, download: ActiveDownload): Pro
 		saveTasks()
 	}
 	const runJob = async (job: SegmentJob, idx: number, uri: string): Promise<void> => {
-		const result = await job.run()
+		download.inFlight.add(idx)
+		const result = await job.run().finally(() => download.inFlight.delete(idx))
 		if (result === 'keyInvalid') return stopWith({ key: 'keyInvalid' })
 		if (result === 'certificateInvalid') return stopWith({ key: 'certificateInvalid', params: { code: job.certificateCode } })
 		if (result === 'done') {
@@ -348,6 +370,7 @@ async function downloadAndMerge(video: VideoTask, download: ActiveDownload): Pro
 		if (result === 'aborted' || download.stopping || !video.success) return
 		// "Retries per Segment" is read at each failure, so a change applies to running downloads.
 		if (result === 'retry' && job.attempts <= getSegmentRetries()) {
+			video.retries = (video.retries ?? 0) + 1
 			const timer = setTimeout(() => {
 				retryTimers.delete(timer)
 				if (!signal.aborted) void queue.add(() => runJob(job, idx, uri))
@@ -445,7 +468,9 @@ async function downloadAndMerge(video: VideoTask, download: ActiveDownload): Pro
 	if (fs.existsSync(outPath)) {
 		fs.renameSync(outPath, finalPath)
 		video.videopath = finalPath
+		video.bytes = fs.statSync(finalPath).size
 	}
+	video.completedAt = formatDateTime()
 	video.status = { key: 'done' }
 	sendToRenderer('task-notify-end', video)
 	// Saved before cleaning up: the cleanup used to throw on a file left in the folder (aes.key), and the

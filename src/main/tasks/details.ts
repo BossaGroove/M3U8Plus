@@ -1,0 +1,55 @@
+import fs from 'node:fs'
+import path from 'node:path'
+import type { TaskDetails, VideoTask } from '../../shared/types'
+import { segmentFileName } from '../util'
+import { recordingSince } from './live'
+import { runInfo } from './vod'
+
+const FINISHED = ['done', 'doneNoFfmpeg', 'merging', 'mergeStarting']
+
+/**
+ * What the details panel shows that changes while a task runs: the segment map (from the files in the task's
+ * folder, the segments in flight, the one that failed), bytes so far and the time active. Asked for about once
+ * a second while the panel is open, for the one task it shows.
+ */
+export function taskDetails(task: VideoTask): TaskDetails {
+	const run = task.isLiving ? undefined : runInfo(task.id)
+	const since = task.isLiving ? recordingSince(task.id) : run?.startedAt
+	const activeSeconds = Math.round((task.activeSeconds ?? 0) + (since === undefined ? 0 : (Date.now() - since) / 1000))
+	if (task.isLiving) return { segments: '', bytes: task.bytes ?? 0, activeSeconds }
+
+	const total = task.segment_total
+	if (!total) return { segments: '', bytes: 0, activeSeconds }
+	if (FINISHED.includes(task.status.key)) return { segments: 'd'.repeat(total), bytes: task.bytes ?? folderBytes(task.dir), activeSeconds }
+
+	const sizes = segmentSizes(task.dir)
+	const failed = task.status.key === 'segmentFailedAt' ? Number(task.status.params?.segment) - 1 : -1
+	let segments = ''
+	let bytes = 0
+	for (let i = 0; i < total; i++) {
+		const size = sizes.get(segmentFileName(i))
+		if (size !== undefined) bytes += size
+		segments += size !== undefined ? 'd' : run?.inFlight.has(i) ? 'r' : i === failed ? 'f' : '-'
+	}
+	return { segments, bytes, activeSeconds, ...(run?.connections ? { connections: run.connections } : {}) }
+}
+
+/** Sizes of the finished segment files (NNNNNN.ts) in a task's folder, by name. */
+function segmentSizes(dir: string): Map<string, number> {
+	const sizes = new Map<string, number>()
+	try {
+		for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+			if (entry.isFile() && /^\d+\.ts$/.test(entry.name)) sizes.set(entry.name, fs.statSync(path.join(dir, entry.name)).size)
+		}
+	} catch {
+		// No folder (deleted, or not created yet): nothing downloaded.
+	}
+	return sizes
+}
+
+/** Bytes of the segments still in a task's folder (merging: the video isn't finished yet). */
+function folderBytes(dir: string): number {
+	let bytes = 0
+	for (const size of segmentSizes(dir).values()) bytes += size
+	return bytes
+}

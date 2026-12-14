@@ -7,7 +7,7 @@ import { errorCode, fetchText, isCertificateError } from '../http'
 import { logger } from '../logger'
 import { errorMessage, formatDateTime, segmentFileName, sleep } from '../util'
 import { sendToRenderer } from '../windows'
-import { addTask, running, saveTasks } from './state'
+import { addTask, nextTaskId, running, saveTasks } from './state'
 import { KeyStore } from './keys'
 import { EncryptionError, parsePlaylist } from './playlist'
 import { RateMeter } from './progress'
@@ -19,8 +19,14 @@ import { taskDir, videoName } from './taskDir'
  * downloads segments it hasn't seen yet and pipes them straight into ffmpeg,
  * until the task is stopped or the playlist stops returning segments.
  */
+/** When each running recording started (Date.now()), for the time active. */
+const recordingStartedAt = new Map<number, number>()
+
+/** When a running recording started, or undefined when it isn't running. */
+export const recordingSince = (id: number): number | undefined => recordingStartedAt.get(id)
+
 export async function startDownloadLive(input: DownloadInput, jar?: CookieJar): Promise<void> {
-	const id = Date.now()
+	const id = nextTaskId()
 	const { headers, myKeyIV, url } = input
 	const taskName = input.fileName || `${id}`
 	const dir = taskDir(taskName)
@@ -60,6 +66,7 @@ export async function startDownloadLive(input: DownloadInput, jar?: CookieJar): 
 	let ffmpeg: FfmpegProcess | null = null
 	let outputStarted = false
 	running.set(id, true)
+	recordingStartedAt.set(id, Date.now())
 
 	while (running.get(id)) {
 		try {
@@ -83,6 +90,7 @@ export async function startDownloadLive(input: DownloadInput, jar?: CookieJar): 
 				break
 			}
 			const segments = manifest.segments
+			video.encrypted ||= segments.some((segment) => segment.key !== undefined)
 			logger.info(`live playlist: ${segments.length} segments`)
 			if (!segments.length) break
 
@@ -108,7 +116,10 @@ export async function startDownloadLive(input: DownloadInput, jar?: CookieJar): 
 					signal: controller.signal,
 					jar,
 					keys,
-					onBytes: (bytes) => meter.add(bytes)
+					onBytes: (bytes) => {
+						meter.add(bytes)
+						video.bytes = (video.bytes ?? 0) + bytes
+					}
 				})
 				for (let attempt = 0; attempt < 3; attempt++) {
 					if (!running.get(id)) break
@@ -136,6 +147,7 @@ export async function startDownloadLive(input: DownloadInput, jar?: CookieJar): 
 							ffmpeg.done.then(
 								() => {
 									video.videopath = outPath
+									video.completedAt = formatDateTime()
 									video.status = { key: 'done' }
 									sendToRenderer('task-notify-end', video)
 									saveTasks()
@@ -155,6 +167,7 @@ export async function startDownloadLive(input: DownloadInput, jar?: CookieJar): 
 					}
 					countDownloaded++
 					recordedSeconds += Number.isFinite(segment.duration) ? segment.duration : 0
+					video.duration = Math.round(recordedSeconds)
 					video.segment_downloaded = countDownloaded
 					const speed = meter.rate()
 					video.status = { key: 'liveRecording', params: { count: countDownloaded, seconds: Math.round(recordedSeconds), ...(speed === undefined ? {} : { speed: Math.round(speed) }) } }
@@ -178,6 +191,9 @@ export async function startDownloadLive(input: DownloadInput, jar?: CookieJar): 
 
 	controller.abort()
 	ffmpeg?.end()
+	video.activeSeconds = Math.round((video.activeSeconds ?? 0) + (Date.now() - (recordingStartedAt.get(id) ?? Date.now())) / 1000)
+	recordingStartedAt.delete(id)
+	saveTasks()
 
 	if (countDownloaded <= 0) {
 		video.videopath = ''

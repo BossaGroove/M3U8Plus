@@ -2,7 +2,8 @@ import type { TaskStatusKey, VideoTask } from './types'
 
 /**
  * What a task's state allows, shared by the main process (which validates
- * requests) and the task list (which shows one action button).
+ * requests) and the task list (whose Start / Stop / Retry buttons count the
+ * selected tasks each one suits).
  */
 
 /** On-demand statuses while a task waits or runs: Pause applies. */
@@ -15,17 +16,14 @@ export const FAILED_VOD_STATUSES: readonly TaskStatusKey[] = ['segmentFailed', '
 /** Live statuses while a recording runs: Stop applies (live recordings can't be paused or resumed). */
 export const ACTIVE_LIVE_STATUSES: readonly TaskStatusKey[] = ['initializing', 'liveRecording']
 
-export type TaskAction = 'pause' | 'resume' | 'retry' | 'stop'
+/** Start applies: a paused on-demand task (it carries on from the segments it has). */
+export const canStart = (task: VideoTask): boolean => !task.isLiving && PAUSED_STATUSES.includes(task.status.key)
 
-/** The action button a task shows, or null when there's nothing to do (finished, interrupted live recording). */
-export function taskAction(task: VideoTask): TaskAction | null {
-	const key = task.status.key
-	if (task.isLiving) return ACTIVE_LIVE_STATUSES.includes(key) ? 'stop' : null
-	if (ACTIVE_VOD_STATUSES.includes(key)) return 'pause'
-	if (PAUSED_STATUSES.includes(key)) return 'resume'
-	if (FAILED_VOD_STATUSES.includes(key)) return 'retry'
-	return null
-}
+/** Stop applies: an on-demand task waiting or downloading (it pauses), or a live recording (it ends). */
+export const canStop = (task: VideoTask): boolean => (task.isLiving ? ACTIVE_LIVE_STATUSES : ACTIVE_VOD_STATUSES).includes(task.status.key)
+
+/** Retry applies: an on-demand task that failed (it carries on from the segments it has). */
+export const canRetry = (task: VideoTask): boolean => !task.isLiving && FAILED_VOD_STATUSES.includes(task.status.key)
 
 /**
  * A task that finished with its video (on-demand or a stopped live recording): the only

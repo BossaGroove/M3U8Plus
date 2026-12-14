@@ -15,29 +15,40 @@
 	"taskList": {
 		"newTask": "Neuer Download",
 		"clearFinished": "Fertige Aufgaben entfernen ({count})",
-		"name": "Dateiname:",
-		"time": "Zeit:",
-		"status": "Status:",
 		"openFolder": "Ordner öffnen",
 		"delete": "Löschen",
 		"play": "Abspielen",
 		"stop": "Stopp",
-		"pause": "Pausieren",
-		"resume": "Fortsetzen",
 		"retry": "Erneut versuchen",
-		"empty": "Noch keine Downloads. Sobald Sie im Browser einen M3U8-(HLS-)Stream gefunden haben, können Sie ihn hier herunterladen."
+		"empty": "Noch keine Downloads. Sobald Sie im Browser einen M3U8-(HLS-)Stream gefunden haben, können Sie ihn hier herunterladen.",
+		"start": "Starten",
+		"selected": "{count} ausgewählt",
+		"clearSelection": "Auswahl aufheben",
+		"selectAll": "Alle auswählen",
+		"selectTask": "{name} auswählen",
+		"live": "Live",
+		"columns": {
+			"name": "Dateiname",
+			"progress": "Fortschritt",
+			"status": "Status",
+			"speed": "Tempo",
+			"timeLeft": "Restzeit",
+			"added": "Hinzugefügt"
+		}
 	},
 	"deleteDialog": {
 		"title": "Download löschen",
 		"message": "„{name}“ löschen? Der Download wird gestoppt.",
 		"deleteFiles": "Bereits heruntergeladene Segmente ebenfalls löschen",
 		"cancel": "Abbrechen",
-		"confirm": "Löschen"
+		"confirm": "Löschen",
+		"titleMany": "{count} Downloads löschen",
+		"messageMany": "{count} Downloads löschen? Laufende werden gestoppt."
 	},
 	"task": {
 		"status": {
 			"initializing": "Wird vorbereitet...",
-			"downloading": "{percent} %",
+			"downloading": "Wird geladen",
 			"mergeStarting": "Heruntergeladen, wird zusammengefügt...",
 			"merging": "Wird zusammengefügt: {percent} %",
 			"done": "Fertig",
@@ -60,13 +71,14 @@
 			"legacyText": "{text}"
 		},
 		"progress": {
-			"separator": " · ",
 			"speedKB": "{value} KB/s",
 			"speedMB": "{value} MB/s",
-			"left": "noch {time}",
 			"seconds": "{n} s",
 			"minutes": "{n} Min.",
-			"hoursMinutes": "{h} Std. {m} Min."
+			"hoursMinutes": "{h} Std. {m} Min.",
+			"sizeKB": "{value} KB",
+			"sizeMB": "{value} MB",
+			"sizeGB": "{value} GB"
 		}
 	},
 	"newTask": {
@@ -262,5 +274,49 @@
 		"title": "Gespeicherte Daten nicht lesbar",
 		"settings": "Die Einstellungen waren beschädigt, daher gelten die Standardwerte. Die beschädigte Datei wurde aufbewahrt: {file}",
 		"tasks": "Die Aufgabenliste war beschädigt und beginnt daher leer. Die beschädigte Datei wurde aufbewahrt: {file}"
+	},
+	"details": {
+		"title": "Download-Details",
+		"resize": "Detailhöhe ändern",
+		"general": "Allgemein",
+		"request": "Anfrage",
+		"segmentMap": "Segmente",
+		"liveNoLength": "Live-Aufnahme: keine feste Länge",
+		"segmentsDone": "{done} / {total}",
+		"transfer": "Übertragung",
+		"information": "Informationen",
+		"status": "Status",
+		"downloaded": "Geladen",
+		"speed": "Tempo",
+		"timeLeft": "Restzeit",
+		"timeActive": "Aktive Zeit",
+		"connections": "Verbindungen",
+		"connectionsValue": "{active} / {max}",
+		"fileName": "Dateiname",
+		"folder": "Ordner",
+		"quality": "Qualität",
+		"qualityValue": "{width}×{height} · {mbps} Mbit/s",
+		"resolution": "{width}×{height}",
+		"bandwidth": "{mbps} Mbit/s",
+		"added": "Hinzugefügt",
+		"completed": "Fertig",
+		"duration": "Dauer",
+		"encryption": "Verschlüsselung",
+		"encryptedPlaylist": "AES-128 (Schlüssel der Playlist)",
+		"encryptedCustom": "AES-128 (eigener Schlüssel)",
+		"notEncrypted": "Keine",
+		"retries": "Wiederholungen",
+		"segments": "Segmente",
+		"playlistUrl": "Playlist-URL",
+		"masterUrl": "Master-Playlist",
+		"urlPrefix": "URL-Präfix",
+		"headers": "Header",
+		"customKey": "Eigener Schlüssel",
+		"deleteSegments": "Segmente nach dem Zusammenfügen löschen",
+		"set": "Gesetzt",
+		"noneSet": "Keine",
+		"yes": "Ja",
+		"no": "Nein",
+		"unknown": "—"
 	}
 }

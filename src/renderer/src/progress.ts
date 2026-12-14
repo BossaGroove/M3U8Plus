@@ -2,9 +2,9 @@ import type { VideoTask } from '../../shared/types'
 import { i18n, type Translate } from './i18n'
 
 /**
- * Task progress as the rows show it (U6): a bar for downloading, merging and paused on-demand tasks, and
- * "47% · 3.2 MB/s · 1 min left" / "Recording 02:31 · 1.8 MB/s". The main process sends raw numbers in the
- * status (percent by video time, bytes per second, seconds left); everything readable is made here.
+ * Task progress as the list and the details panel show it. The main process sends raw numbers in the status
+ * (percent by video time, bytes per second, seconds left) and on the task (bytes, seconds); everything readable
+ * is made here, in the window's language.
  */
 
 const numberOf = (value: unknown): number | undefined => (typeof value === 'number' && Number.isFinite(value) ? value : undefined)
@@ -19,48 +19,70 @@ export function percentOf(task: VideoTask): number | undefined {
 	return done !== undefined && total ? Math.floor((done * 100) / total) : undefined
 }
 
-/** The row's progress bar, or null: on-demand tasks that are downloading, merging (active) or paused part-way. */
-export function progressBar(task: VideoTask): { percent: number; paused: boolean } | null {
+/** How a row's progress bar looks: the task's state, as far as the bar shows it. */
+export type BarState = 'active' | 'paused' | 'failed' | 'done'
+
+/**
+ * A row's Progress column: percent and bar state, or null for live recordings (no fixed length). Downloading
+ * and paused tasks use the percent by video time; others the segments done so far.
+ */
+export function rowProgress(task: VideoTask): { percent: number; state: BarState } | null {
+	if (task.isLiving) return null
 	const key = task.status.key
-	if (task.isLiving || (key !== 'downloading' && key !== 'merging' && key !== 'pausedAt')) return null
-	const percent = percentOf(task)
-	return percent === undefined ? null : { percent: Math.max(0, Math.min(100, percent)), paused: key === 'pausedAt' }
+	if (key === 'done' || key === 'doneNoFfmpeg' || key === 'merging' || key === 'mergeStarting') return { percent: 100, state: key === 'merging' || key === 'mergeStarting' ? 'active' : 'done' }
+	const fromSegments = task.segment_total ? Math.floor((task.segment_downloaded * 100) / task.segment_total) : 0
+	const percent = Math.max(0, Math.min(100, key === 'downloading' || key === 'pausedAt' ? (percentOf(task) ?? fromSegments) : fromSegments))
+	const state: BarState = key === 'pausedAt' || key === 'paused' || key === 'queued' ? 'paused' : key === 'downloading' || key === 'initializing' ? 'active' : 'failed'
+	return { percent, state }
 }
 
 /** "820 KB/s", "3.2 MB/s" (in the language's number format), or '' while unknown. */
 function speedText(t: Translate, bytesPerSecond: number | undefined): string {
 	if (bytesPerSecond === undefined) return ''
 	if (bytesPerSecond < 1_000_000) return t('task.progress.speedKB', { value: Math.round(bytesPerSecond / 1000) })
-	const value = new Intl.NumberFormat(i18n.global.locale.value, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(bytesPerSecond / 1_000_000)
-	return t('task.progress.speedMB', { value })
+	return t('task.progress.speedMB', { value: decimal(bytesPerSecond / 1_000_000) })
 }
 
-/** "12 s left", "3 min left", "1 h 5 min left", or '' while unknown. */
-function timeLeftText(t: Translate, seconds: number | undefined): string {
-	if (seconds === undefined) return ''
-	let time: string
-	if (seconds < 60) time = t('task.progress.seconds', { n: Math.max(1, Math.round(seconds)) })
-	else {
-		// Round to whole minutes first, so 1 h 59.5 min reads "2 h 0 min", never "1 h 60 min".
-		const minutes = Math.ceil(seconds / 60)
-		time = minutes < 60 ? t('task.progress.minutes', { n: minutes }) : t('task.progress.hoursMinutes', { h: Math.floor(minutes / 60), m: minutes % 60 })
-	}
-	return t('task.progress.left', { time })
+const decimal = (value: number): string => new Intl.NumberFormat(i18n.global.locale.value, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(value)
+
+/** "12 s", "3 min", "1 h 5 min". */
+export function timeText(t: Translate, seconds: number): string {
+	if (seconds < 60) return t('task.progress.seconds', { n: Math.max(1, Math.round(seconds)) })
+	// Round to whole minutes first, so 1 h 59.5 min reads "2 h 0 min", never "1 h 60 min".
+	const minutes = Math.ceil(seconds / 60)
+	return minutes < 60 ? t('task.progress.minutes', { n: minutes }) : t('task.progress.hoursMinutes', { h: Math.floor(minutes / 60), m: minutes % 60 })
 }
 
 /** "2:31", "1:02:31". */
-function clock(seconds: number): string {
+export function clock(seconds: number): string {
 	const s = Math.max(0, Math.floor(seconds))
 	const pad = (n: number): string => String(n).padStart(2, '0')
 	return s >= 3600 ? `${Math.floor(s / 3600)}:${pad(Math.floor((s % 3600) / 60))}:${pad(s % 60)}` : `${Math.floor(s / 60)}:${pad(s % 60)}`
 }
 
-/** A task's status as text. */
+/** "820 KB", "3.2 MB", "1.4 GB". */
+export function sizeText(t: Translate, bytes: number): string {
+	if (bytes < 1_000_000) return t('task.progress.sizeKB', { value: Math.round(bytes / 1000) })
+	if (bytes < 1_000_000_000) return t('task.progress.sizeMB', { value: decimal(bytes / 1_000_000) })
+	return t('task.progress.sizeGB', { value: decimal(bytes / 1_000_000_000) })
+}
+
+/** The Status column: "Downloading", "Paused at 30%", "Recording 2:31", "Failed: …". */
 export function statusText(t: Translate, task: VideoTask): string {
 	const { key, params = {} } = task.status
-	const parts = (...texts: string[]): string => texts.filter(Boolean).join(t('task.progress.separator'))
-	if (key === 'downloading') return parts(t('task.status.downloading', { percent: percentOf(task) ?? 0 }), speedText(t, numberOf(params.speed)), timeLeftText(t, numberOf(params.left)))
 	if (key === 'pausedAt') return t('task.status.pausedAt', { percent: percentOf(task) ?? 0 })
-	if (key === 'liveRecording') return parts(t('task.status.liveRecording', { time: clock(numberOf(params.seconds) ?? 0) }), speedText(t, numberOf(params.speed)))
+	if (key === 'liveRecording') return t('task.status.liveRecording', { time: clock(numberOf(params.seconds) ?? 0) })
 	return t(`task.status.${key}`, params)
+}
+
+/** The Speed column, while downloading or recording; '' otherwise. */
+export function speedOf(t: Translate, task: VideoTask): string {
+	const key = task.status.key
+	return key === 'downloading' || key === 'liveRecording' ? speedText(t, numberOf(task.status.params?.speed)) : ''
+}
+
+/** The Time Left column, while downloading and known; '' otherwise. */
+export function timeLeftOf(t: Translate, task: VideoTask): string {
+	const left = task.status.key === 'downloading' ? numberOf(task.status.params?.left) : undefined
+	return left === undefined ? '' : timeText(t, left)
 }

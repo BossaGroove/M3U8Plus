@@ -78,7 +78,37 @@ export interface VideoTask {
 	 * again for its cookies, then continues with the same variant.
 	 */
 	masterUrl?: string
+	// Shown in the details panel; records saved before these existed show "—".
+	/** When the video was finished ("yyyy-mm-dd HH:MM:ss"). */
+	completedAt?: string
+	/** Seconds spent downloading or recording, over every finished run. */
+	activeSeconds?: number
+	/** The chosen variant of a master playlist. */
+	quality?: { width?: number; height?: number; bandwidth?: number }
+	/** Length in seconds: the playlist's (on-demand) or recorded so far (live). */
+	duration?: number
+	/** Whether the playlist's segments are encrypted (AES-128). */
+	encrypted?: boolean
+	/** Segment retries over every run. */
+	retries?: number
+	/** Size of the finished video, or bytes received so far (live). */
+	bytes?: number
 }
+
+/** What the details panel shows that changes while a task runs (tasks:details). */
+export interface TaskDetails {
+	/** One letter per segment: d done, r being downloaded, f failed, - not yet. Empty while unknown and for live recordings. */
+	segments: string
+	/** Bytes downloaded so far (segments on disk, the finished video, or received by a live recording). */
+	bytes: number
+	/** Seconds spent downloading or recording, the run in progress included. */
+	activeSeconds: number
+	/** Segment requests in flight and the limit, while downloading. */
+	connections?: { active: number; max: number }
+}
+
+/** What the bulk buttons do to the selected tasks (tasks:act). */
+export type BulkAction = 'start' | 'stop' | 'retry'
 
 /** What starts a new download. */
 export interface DownloadInput {
@@ -89,6 +119,8 @@ export interface DownloadInput {
 	fileName: string
 	/** The master playlist `url` was chosen from, if any. */
 	masterUrl?: string
+	/** The chosen variant's resolution and bandwidth, if `url` was chosen from a master playlist. */
+	quality?: VideoTask['quality']
 	myKeyIV: string
 	taskIsDelTs?: boolean
 }

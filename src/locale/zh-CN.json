@@ -15,29 +15,40 @@
 	"taskList": {
 		"newTask": "新建下载",
 		"clearFinished": "清除已完成任务（{count}）",
-		"name": "文件名：",
-		"time": "时间：",
-		"status": "状态：",
 		"openFolder": "打开文件夹",
 		"delete": "删除",
 		"play": "播放",
 		"stop": "停止",
-		"pause": "暂停",
-		"resume": "继续",
 		"retry": "重试",
-		"empty": "您还没有添加下载任务，在浏览器里嗅探到M3U8(HLS协议)视频流后，可以在这里缓存下载，快来试试吧。"
+		"empty": "您还没有添加下载任务，在浏览器里嗅探到M3U8(HLS协议)视频流后，可以在这里缓存下载，快来试试吧。",
+		"start": "开始",
+		"selected": "已选择 {count} 项",
+		"clearSelection": "取消选择",
+		"selectAll": "全选",
+		"selectTask": "选择 {name}",
+		"live": "直播",
+		"columns": {
+			"name": "文件名",
+			"progress": "进度",
+			"status": "状态",
+			"speed": "速度",
+			"timeLeft": "剩余时间",
+			"added": "添加时间"
+		}
 	},
 	"deleteDialog": {
 		"title": "删除下载",
 		"message": "确定删除“{name}”？下载会停止。",
 		"deleteFiles": "同时删除已下载的片段",
 		"cancel": "取消",
-		"confirm": "删除"
+		"confirm": "删除",
+		"titleMany": "删除 {count} 个下载",
+		"messageMany": "确定删除 {count} 个下载？进行中的会停止。"
 	},
 	"task": {
 		"status": {
 			"initializing": "初始化...",
-			"downloading": "{percent}%",
+			"downloading": "下载中",
 			"mergeStarting": "已完成，合并中...",
 			"merging": "合并中 {percent}%",
 			"done": "已完成",
@@ -60,13 +71,14 @@
 			"legacyText": "{text}"
 		},
 		"progress": {
-			"separator": " · ",
 			"speedKB": "{value} KB/s",
 			"speedMB": "{value} MB/s",
-			"left": "剩余 {time}",
 			"seconds": "{n} 秒",
 			"minutes": "{n} 分钟",
-			"hoursMinutes": "{h} 小时 {m} 分钟"
+			"hoursMinutes": "{h} 小时 {m} 分钟",
+			"sizeKB": "{value} KB",
+			"sizeMB": "{value} MB",
+			"sizeGB": "{value} GB"
 		}
 	},
 	"newTask": {
@@ -262,5 +274,49 @@
 		"title": "无法读取已保存的数据",
 		"settings": "设置文件已损坏，已改用默认设置。损坏的文件已保留：{file}",
 		"tasks": "任务列表已损坏，将从空列表开始。损坏的文件已保留：{file}"
+	},
+	"details": {
+		"title": "下载详情",
+		"resize": "调整详情高度",
+		"general": "常规",
+		"request": "请求",
+		"segmentMap": "片段",
+		"liveNoLength": "直播录制：没有固定长度",
+		"segmentsDone": "{done} / {total}",
+		"transfer": "传输",
+		"information": "信息",
+		"status": "状态",
+		"downloaded": "已下载",
+		"speed": "速度",
+		"timeLeft": "剩余时间",
+		"timeActive": "运行时间",
+		"connections": "连接",
+		"connectionsValue": "{active} / {max}",
+		"fileName": "文件名",
+		"folder": "文件夹",
+		"quality": "画质",
+		"qualityValue": "{width}×{height} · {mbps} Mbps",
+		"resolution": "{width}×{height}",
+		"bandwidth": "{mbps} Mbps",
+		"added": "添加时间",
+		"completed": "完成时间",
+		"duration": "时长",
+		"encryption": "加密",
+		"encryptedPlaylist": "AES-128（播放列表密钥）",
+		"encryptedCustom": "AES-128（自定义密钥）",
+		"notEncrypted": "无",
+		"retries": "重试次数",
+		"segments": "片段",
+		"playlistUrl": "播放列表网址",
+		"masterUrl": "主播放列表",
+		"urlPrefix": "网址前缀",
+		"headers": "请求头",
+		"customKey": "自定义密钥",
+		"deleteSegments": "合并后删除片段",
+		"set": "已设置",
+		"noneSet": "无",
+		"yes": "是",
+		"no": "否",
+		"unknown": "—"
 	}
 }

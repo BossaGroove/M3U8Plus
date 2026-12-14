@@ -7,7 +7,10 @@ import { setAsideDamaged } from '../recovery'
 
 const tasksFile = path.join(app.getPath('userData'), 'config_videos.json')
 
+/** The task list in the order tasks were added: oldest first, newest at the end (as the window shows it). */
 let tasks: VideoTask[] = []
+/** The highest task id handed out so far: ids only ever increase, so they keep the order tasks were added in. */
+let lastId = 0
 
 /** Whether each live recording (by id) should keep running. The loop stops when it turns false (Stop, Delete). */
 export const running = new Map<number, boolean>()
@@ -39,9 +42,22 @@ export function loadTasks(): void {
 		logger.error(`the task list couldn't be read; kept as ${copy}`)
 		return
 	}
+	// Lists saved before the order changed hold the newest first: sorting by id (creation time) puts every list in
+	// the order its tasks were added.
 	tasks = saved
 		.filter((task): task is VideoTask => typeof task === 'object' && task !== null && !Array.isArray(task))
 		.map((task) => ({ ...task, status: normalizeStatus(task.status) }))
+		.sort((a, b) => a.id - b.id)
+	lastId = Math.max(lastId, ...tasks.map((task) => task.id))
+}
+
+/**
+ * A new task id: the time in milliseconds, but always above every id handed out or loaded before. A batch
+ * used to add its row number to the time, so a second batch a few milliseconds later could reuse ids.
+ */
+export function nextTaskId(): number {
+	lastId = Math.max(Date.now(), lastId + 1)
+	return lastId
 }
 
 /** Writes the list through a temporary file, so a crash mid-write can't leave a damaged list. */
@@ -55,9 +71,9 @@ export function getTasks(): VideoTask[] {
 	return tasks
 }
 
-/** Adds a task to the top of the list and saves it. The object stays live: later edits are saved by saveTasks(). */
+/** Adds a task at the end of the list and saves it. The object stays live: later edits are saved by saveTasks(). */
 export function addTask(task: VideoTask): void {
-	tasks.unshift(task)
+	tasks.push(task)
 	saveTasks()
 }
 

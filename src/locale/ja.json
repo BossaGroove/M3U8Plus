@@ -15,29 +15,40 @@
 	"taskList": {
 		"newTask": "新規ダウンロード",
 		"clearFinished": "完了したタスクをクリア（{count}）",
-		"name": "ファイル名：",
-		"time": "日時：",
-		"status": "状態：",
 		"openFolder": "フォルダを開く",
 		"delete": "削除",
 		"play": "再生",
 		"stop": "停止",
-		"pause": "一時停止",
-		"resume": "再開",
 		"retry": "再試行",
-		"empty": "ダウンロードタスクはまだありません。ブラウザで M3U8（HLS）の動画ストリームを見つけたら、ここに追加してダウンロードできます。"
+		"empty": "ダウンロードタスクはまだありません。ブラウザで M3U8（HLS）の動画ストリームを見つけたら、ここに追加してダウンロードできます。",
+		"start": "開始",
+		"selected": "{count} 件選択中",
+		"clearSelection": "選択を解除",
+		"selectAll": "すべて選択",
+		"selectTask": "{name} を選択",
+		"live": "ライブ",
+		"columns": {
+			"name": "ファイル名",
+			"progress": "進捗",
+			"status": "状態",
+			"speed": "速度",
+			"timeLeft": "残り時間",
+			"added": "追加日時"
+		}
 	},
 	"deleteDialog": {
 		"title": "ダウンロードの削除",
 		"message": "「{name}」を削除しますか？ダウンロードは停止します。",
 		"deleteFiles": "ダウンロード済みのセグメントも削除する",
 		"cancel": "キャンセル",
-		"confirm": "削除"
+		"confirm": "削除",
+		"titleMany": "{count} 件のダウンロードを削除",
+		"messageMany": "{count} 件のダウンロードを削除しますか？実行中のものは停止します。"
 	},
 	"task": {
 		"status": {
 			"initializing": "準備中...",
-			"downloading": "{percent}%",
+			"downloading": "ダウンロード中",
 			"mergeStarting": "ダウンロード完了、結合中...",
 			"merging": "結合中 {percent}%",
 			"done": "完了",
@@ -60,13 +71,14 @@
 			"legacyText": "{text}"
 		},
 		"progress": {
-			"separator": " · ",
 			"speedKB": "{value} KB/s",
 			"speedMB": "{value} MB/s",
-			"left": "残り {time}",
 			"seconds": "{n} 秒",
 			"minutes": "{n} 分",
-			"hoursMinutes": "{h} 時間 {m} 分"
+			"hoursMinutes": "{h} 時間 {m} 分",
+			"sizeKB": "{value} KB",
+			"sizeMB": "{value} MB",
+			"sizeGB": "{value} GB"
 		}
 	},
 	"newTask": {
@@ -262,5 +274,49 @@
 		"title": "保存データを読み込めませんでした",
 		"settings": "設定ファイルが壊れていたため、既定の設定を使用します。壊れたファイルは次の場所に保存しました：{file}",
 		"tasks": "タスク一覧が壊れていたため、空の一覧から始めます。壊れたファイルは次の場所に保存しました：{file}"
+	},
+	"details": {
+		"title": "ダウンロードの詳細",
+		"resize": "詳細の高さを変更",
+		"general": "一般",
+		"request": "リクエスト",
+		"segmentMap": "セグメント",
+		"liveNoLength": "ライブ録画：長さは決まっていません",
+		"segmentsDone": "{done} / {total}",
+		"transfer": "転送",
+		"information": "情報",
+		"status": "状態",
+		"downloaded": "ダウンロード済み",
+		"speed": "速度",
+		"timeLeft": "残り時間",
+		"timeActive": "稼働時間",
+		"connections": "接続",
+		"connectionsValue": "{active} / {max}",
+		"fileName": "ファイル名",
+		"folder": "フォルダ",
+		"quality": "画質",
+		"qualityValue": "{width}×{height} · {mbps} Mbps",
+		"resolution": "{width}×{height}",
+		"bandwidth": "{mbps} Mbps",
+		"added": "追加日時",
+		"completed": "完了日時",
+		"duration": "長さ",
+		"encryption": "暗号化",
+		"encryptedPlaylist": "AES-128（プレイリストの鍵）",
+		"encryptedCustom": "AES-128（カスタム鍵）",
+		"notEncrypted": "なし",
+		"retries": "再試行回数",
+		"segments": "セグメント",
+		"playlistUrl": "プレイリスト URL",
+		"masterUrl": "マスタープレイリスト",
+		"urlPrefix": "URL プレフィックス",
+		"headers": "ヘッダー",
+		"customKey": "カスタム鍵",
+		"deleteSegments": "結合後にセグメントを削除",
+		"set": "設定済み",
+		"noneSet": "なし",
+		"yes": "はい",
+		"no": "いいえ",
+		"unknown": "—"
 	}
 }

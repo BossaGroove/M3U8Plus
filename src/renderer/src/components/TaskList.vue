@@ -1,47 +1,103 @@
 <script setup lang="ts">
-import { Tickets } from '@element-plus/icons-vue'
-import { computed, ref } from 'vue'
-import { isFinished, isUnfinishedVod, taskAction } from '../../../shared/tasks'
+import { Close, Delete, RefreshRight, Tickets, VideoPause, VideoPlay } from '@element-plus/icons-vue'
+import { computed, nextTick, onBeforeUnmount, ref } from 'vue'
+import { canRetry, canStart, canStop, isFinished, isUnfinishedVod } from '../../../shared/tasks'
 import type { VideoTask } from '../../../shared/types'
 import { api } from '../api'
 import { useConfig } from '../composables/useConfig'
 import { useTasks } from '../composables/useTasks'
 import { useT } from '../i18n'
-import { progressBar, statusText as statusOf } from '../progress'
+import { rowProgress, speedOf, statusText, timeLeftOf } from '../progress'
 import DeleteTaskDialog from './DeleteTaskDialog.vue'
 import NewTaskDialog from './NewTaskDialog.vue'
+import TaskDetails from './TaskDetails.vue'
 
+/**
+ * The download list: one row per task, oldest first. Click selects a row, ⌘-click or its checkbox adds or removes
+ * one, ⇧-click selects a range; the selection gets Start / Stop / Retry / Delete next to Clear Finished Tasks,
+ * and the details panel shows the row clicked last.
+ */
 const t = useT()
-const { tasks, clearFinished, remove, act } = useTasks()
-const finishedCount = computed(() => tasks.value.filter(isFinished).length)
+const { tasks, selected, focused, selectedTasks, focusedTask, clearFinished, removeMany, act, selectOnly, toggle, selectRange, selectAll, clearSelection, onAdded } =
+	useTasks()
 const { requireSaveDir } = useConfig()
+const finishedCount = computed(() => tasks.value.filter(isFinished).length)
+const startable = computed(() => selectedTasks.value.filter(canStart).length)
+const stoppable = computed(() => selectedTasks.value.filter(canStop).length)
+const retryable = computed(() => selectedTasks.value.filter(canRetry).length)
+const allSelected = computed(() => tasks.value.length > 0 && selected.value.length === tasks.value.length)
+const someSelected = computed(() => selected.value.length > 0 && !allSelected.value)
+
 const dialogVisible = ref(false)
-/** The unfinished on-demand task whose Delete is being confirmed. */
-const pendingDelete = ref<VideoTask | null>(null)
-
-function askDelete(task: VideoTask): void {
-	if (isUnfinishedVod(task)) pendingDelete.value = task
-	else void remove(task.id)
-}
-
-async function confirmDelete(deleteFiles: boolean): Promise<void> {
-	const task = pendingDelete.value
-	pendingDelete.value = null
-	if (task) await remove(task.id, deleteFiles)
-}
+/** The tasks whose Delete is being confirmed (some are unfinished downloads); empty when no dialog is open. */
+const pendingDelete = ref<VideoTask[]>([])
+const list = ref<HTMLElement | null>(null)
 
 function openNewTask(): void {
 	if (requireSaveDir()) dialogVisible.value = true
 }
 
-const statusText = (task: VideoTask): string => statusOf(t, task)
-/** Back to the start of the URL (where the "…" makes sense) once it's no longer hovered or being edited. */
-function rewind(event: Event): void {
-	const input = event.target as HTMLInputElement
-	if (document.activeElement !== input) input.scrollLeft = 0
+function onRowClick(task: VideoTask, event: MouseEvent): void {
+	if (event.shiftKey) selectRange(task.id)
+	else if (event.metaKey || event.ctrlKey) toggle(task.id)
+	else selectOnly(task.id)
+	list.value?.focus({ preventScroll: true })
 }
-const openDir = (task: VideoTask): Promise<void> => api.invoke('shell:open-dir', task.dir)
-const play = (task: VideoTask): Promise<void> => api.invoke('player:open', task.videopath)
+
+/** Double-click a row with a video: play it. */
+function onRowDoubleClick(task: VideoTask): void {
+	if (task.videopath) void api.invoke('player:open', task.videopath)
+}
+
+function toggleAll(): void {
+	if (allSelected.value) clearSelection()
+	else selectAll()
+}
+
+/** Unfinished downloads ask whether to delete their segments too; finished tasks and live recordings go at once. */
+function askDelete(): void {
+	const chosen = selectedTasks.value
+	if (!chosen.length) return
+	if (chosen.some(isUnfinishedVod)) pendingDelete.value = chosen
+	else void removeMany(chosen.map((task) => task.id))
+}
+
+async function confirmDelete(deleteFiles: boolean): Promise<void> {
+	const ids = pendingDelete.value.map((task) => task.id)
+	pendingDelete.value = []
+	await removeMany(ids, deleteFiles)
+}
+
+function scrollToTask(id: number): void {
+	void nextTick(() => list.value?.querySelector(`[data-id="${id}"]`)?.scrollIntoView({ block: 'nearest' }))
+}
+
+/** ⌘A, Esc, Delete / Backspace, ↑ / ↓ while the list has the focus. */
+function onKeydown(event: KeyboardEvent): void {
+	if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'a') {
+		event.preventDefault()
+		selectAll()
+	} else if (event.key === 'Escape') clearSelection()
+	else if (event.key === 'Delete' || event.key === 'Backspace') {
+		event.preventDefault()
+		askDelete()
+	} else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+		event.preventDefault()
+		const ids = tasks.value.map((task) => task.id)
+		if (!ids.length) return
+		const at = focused.value === null ? -1 : ids.indexOf(focused.value)
+		const next = ids[Math.max(0, Math.min(ids.length - 1, at + (event.key === 'ArrowDown' ? 1 : -1)))]
+		if (event.shiftKey && focused.value !== null) {
+			if (!selected.value.includes(next)) toggle(next)
+			else focused.value = next
+		} else selectOnly(next)
+		scrollToTask(next)
+	}
+}
+
+// A task added while the window is open (New Download, a batch) is scrolled into view at the bottom.
+const stopWatchingAdds = onAdded((task) => scrollToTask(task.id))
+onBeforeUnmount(stopWatchingAdds)
 </script>
 
 <template>
@@ -51,45 +107,97 @@ const play = (task: VideoTask): Promise<void> => api.invoke('player:open', task.
 			<el-button type="danger" class="clear-finished" :icon="Tickets" :disabled="finishedCount === 0" @click="clearFinished">
 				{{ t('taskList.clearFinished', { count: finishedCount }) }}
 			</el-button>
+			<template v-if="selectedTasks.length">
+				<span class="toolbar-divider" aria-hidden="true"></span>
+				<span class="selection-count">
+					{{ t('taskList.selected', { count: selectedTasks.length }) }}
+					<el-button class="clear-selection" text circle size="small" :icon="Close" :aria-label="t('taskList.clearSelection')" @click="clearSelection" />
+				</span>
+				<el-button class="bulk-start" type="primary" plain :icon="VideoPlay" :disabled="!startable" @click="act('start')">
+					{{ t('taskList.start') }}<span class="bulk-count">{{ startable }}</span>
+				</el-button>
+				<el-button class="bulk-stop" type="primary" plain :icon="VideoPause" :disabled="!stoppable" @click="act('stop')">
+					{{ t('taskList.stop') }}<span class="bulk-count">{{ stoppable }}</span>
+				</el-button>
+				<el-button class="bulk-retry" type="primary" plain :icon="RefreshRight" :disabled="!retryable" @click="act('retry')">
+					{{ t('taskList.retry') }}<span class="bulk-count">{{ retryable }}</span>
+				</el-button>
+				<el-button class="bulk-delete" type="danger" plain :icon="Delete" @click="askDelete">
+					{{ t('taskList.delete') }}<span class="bulk-count">{{ selectedTasks.length }}</span>
+				</el-button>
+			</template>
 		</div>
-		<ul class="task-list">
-			<li v-for="task in tasks" :key="`${task.id}-${task.time}`" class="item">
-				<div
-					v-if="progressBar(task)"
-					class="progress"
-					:class="{ paused: progressBar(task)!.paused }"
-					role="progressbar"
-					:aria-valuenow="progressBar(task)!.percent"
-					aria-valuemin="0"
-					aria-valuemax="100"
+		<div class="task-table">
+			<div class="task-head">
+				<span class="check">
+					<el-checkbox
+						:model-value="allSelected"
+						:indeterminate="someSelected"
+						:disabled="!tasks.length"
+						:aria-label="t('taskList.selectAll')"
+						class="select-all"
+						@change="toggleAll"
+					/>
+				</span>
+				<span>{{ t('taskList.columns.name') }}</span>
+				<span>{{ t('taskList.columns.progress') }}</span>
+				<span>{{ t('taskList.columns.status') }}</span>
+				<span>{{ t('taskList.columns.speed') }}</span>
+				<span>{{ t('taskList.columns.timeLeft') }}</span>
+				<span>{{ t('taskList.columns.added') }}</span>
+			</div>
+			<ul
+				ref="list"
+				class="task-list"
+				role="listbox"
+				aria-multiselectable="true"
+				:aria-label="t('tabs.download')"
+				:aria-activedescendant="focused === null ? undefined : `task-${focused}`"
+				tabindex="0"
+				@keydown="onKeydown"
+			>
+				<li
+					v-for="task in tasks"
+					:id="`task-${task.id}`"
+					:key="task.id"
+					:data-id="task.id"
+					class="item"
+					:class="{ selected: selected.includes(task.id), focused: focused === task.id }"
+					role="option"
+					:aria-selected="selected.includes(task.id)"
+					@click="onRowClick(task, $event)"
+					@dblclick="onRowDoubleClick(task)"
 				>
-					<span :style="{ width: `${progressBar(task)!.percent}%` }"></span>
-				</div>
-				<div class="m3u8-icon"></div>
-				<div class="info">
-					<input class="link" type="text" :value="task.url" readonly @mouseleave="rewind" @blur="rewind" />
-					<div class="meta">
-						<span class="name"><span class="label">{{ t('taskList.name') }}</span><span class="value" :title="task.taskName">{{ task.taskName }}</span></span>
-						<span class="time"><span class="label">{{ t('taskList.time') }}</span><span class="value">{{ task.time }}</span></span>
-						<span class="status"><span class="label">{{ t('taskList.status') }}</span><span class="value" :title="statusText(task)">{{ statusText(task) }}</span></span>
-					</div>
-				</div>
-				<div class="opt">
-					<div class="top">
-						<el-button size="small" type="primary" @click="openDir(task)">{{ t('taskList.openFolder') }}</el-button>
-					</div>
-					<div class="bottom">
-						<el-button size="small" type="primary" class="delete-button" @click="askDelete(task)">{{ t('taskList.delete') }}</el-button>
-						<el-button size="small" type="primary" class="play-button" @click="play(task)">{{ t('taskList.play') }}</el-button>
-						<el-button v-if="taskAction(task)" size="small" type="primary" class="action-button" @click="act(task, taskAction(task)!)">
-							{{ t(`taskList.${taskAction(task)!}`) }}
-						</el-button>
-					</div>
-				</div>
-			</li>
-			<el-alert v-if="!tasks.length" class="empty-hint" :title="t('taskList.empty')" type="success" effect="light" :closable="false" center show-icon />
-		</ul>
+					<span class="check" @click.stop @dblclick.stop>
+						<el-checkbox :model-value="selected.includes(task.id)" :aria-label="t('taskList.selectTask', { name: task.taskName })" @change="toggle(task.id)" />
+					</span>
+					<span class="name"><span class="value" :title="task.taskName">{{ task.taskName }}</span></span>
+					<span class="progress-cell">
+						<template v-if="rowProgress(task)">
+							<span
+								class="progress"
+								:class="rowProgress(task)!.state"
+								role="progressbar"
+								:aria-valuenow="rowProgress(task)!.percent"
+								aria-valuemin="0"
+								aria-valuemax="100"
+							>
+								<span :style="{ width: `${rowProgress(task)!.percent}%` }"></span>
+							</span>
+							<span class="percent">{{ rowProgress(task)!.percent }}%</span>
+						</template>
+						<span v-else class="percent live">{{ t('taskList.live') }}</span>
+					</span>
+					<span class="status"><span class="value" :title="statusText(t, task)">{{ statusText(t, task) }}</span></span>
+					<span class="speed">{{ speedOf(t, task) }}</span>
+					<span class="left">{{ timeLeftOf(t, task) }}</span>
+					<span class="added">{{ task.time }}</span>
+				</li>
+				<el-alert v-if="!tasks.length" class="empty-hint" :title="t('taskList.empty')" type="success" effect="light" :closable="false" center show-icon />
+			</ul>
+		</div>
+		<TaskDetails v-if="focusedTask" :task="focusedTask" />
 		<NewTaskDialog v-model="dialogVisible" />
-		<DeleteTaskDialog :task="pendingDelete" @confirm="confirmDelete" @cancel="pendingDelete = null" />
+		<DeleteTaskDialog :tasks="pendingDelete" @confirm="confirmDelete" @cancel="pendingDelete = []" />
 	</div>
 </template>

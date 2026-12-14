@@ -1,22 +1,30 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import type { VideoTask } from '../../../shared/types'
 import { useT } from '../i18n'
 
-/** Confirms deleting an unfinished on-demand task, optionally with the segments downloaded so far. */
-const props = defineProps<{ task: VideoTask | null }>()
+/** Confirms deleting the selected tasks (some are unfinished downloads), optionally with the segments downloaded so far. */
+const props = defineProps<{ tasks: VideoTask[] }>()
 const emit = defineEmits<{ confirm: [deleteFiles: boolean]; cancel: [] }>()
 const t = useT()
 const deleteFiles = ref(false)
+const one = computed(() => (props.tasks.length === 1 ? props.tasks[0] : null))
 watch(
-	() => props.task,
+	() => props.tasks,
 	() => (deleteFiles.value = false)
 )
 </script>
 
 <template>
-	<el-dialog :model-value="task !== null" :title="t('deleteDialog.title')" width="480px" align-center class="delete-dialog" @close="emit('cancel')">
-		<p class="delete-message">{{ t('deleteDialog.message', { name: task?.taskName ?? '' }) }}</p>
+	<el-dialog
+		:model-value="tasks.length > 0"
+		:title="one ? t('deleteDialog.title') : t('deleteDialog.titleMany', { count: tasks.length })"
+		width="480px"
+		align-center
+		class="delete-dialog"
+		@close="emit('cancel')"
+	>
+		<p class="delete-message">{{ one ? t('deleteDialog.message', { name: one.taskName }) : t('deleteDialog.messageMany', { count: tasks.length }) }}</p>
 		<el-checkbox v-model="deleteFiles" class="delete-files">{{ t('deleteDialog.deleteFiles') }}</el-checkbox>
 		<template #footer>
 			<el-button class="delete-cancel" @click="emit('cancel')">{{ t('deleteDialog.cancel') }}</el-button>
