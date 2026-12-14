@@ -87,6 +87,16 @@ function notify(reply: Pick<TaskAddReply, 'code' | 'messageKey' | 'params'>): vo
 	})
 }
 
+/**
+ * Enter in Source or File Name does what OK does. Not while an input method is still composing (Enter then
+ * confirms the Japanese or Chinese text), nor while the source is being checked.
+ */
+function onEnter(event: KeyboardEvent): void {
+	if (event.key !== 'Enter' || event.isComposing || event.keyCode === 229 || checking.value) return
+	event.preventDefault()
+	void submit()
+}
+
 async function submit(): Promise<void> {
 	if (!m3u8Url.value.trim()) {
 		ElMessage({ type: 'error', message: t('newTask.invalidSource'), offset: 100, duration: 1000 })
@@ -140,7 +150,7 @@ async function submit(): Promise<void> {
 		<el-form label-width="auto" class="new-task-form">
 			<el-form-item :label="t('newTask.source')">
 				<div class="drop-zone" @drop.prevent="onDrop" @dragover.prevent @dragenter.prevent>
-					<el-input v-model="m3u8Url" :placeholder="t('newTask.sourcePlaceholder')" @input="onUrlChange">
+					<el-input v-model="m3u8Url" :placeholder="t('newTask.sourcePlaceholder')" @input="onUrlChange" @keydown="onEnter">
 						<template #prefix><el-icon><Link /></el-icon></template>
 						<template #suffix><el-icon class="clickable" :title="t('newTask.chooseFile')" @click="chooseFile"><FolderOpened /></el-icon></template>
 					</el-input>
@@ -152,7 +162,7 @@ async function submit(): Promise<void> {
 				</el-select>
 			</el-form-item>
 			<el-form-item :label="t('newTask.fileName')" :error="nameError" class="file-name">
-				<el-input v-model="fileName" :placeholder="t('newTask.fileNamePlaceholder')" @input="nameProblem = null" />
+				<el-input v-model="fileName" :placeholder="t('newTask.fileNamePlaceholder')" @input="nameProblem = null" @keydown="onEnter" />
 			</el-form-item>
 			<el-form-item v-if="isFileUrl(m3u8Url)" class="url-prefix">
 				<template #label>
