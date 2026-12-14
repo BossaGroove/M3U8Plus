@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { FolderOpened, View } from '@element-plus/icons-vue'
 import { LOCALE_NAMES, LOCALES } from '../../../shared/i18n'
-import { CONCURRENT_DOWNLOADS } from '../../../shared/types'
+import { CONCURRENT_DOWNLOADS, CONNECTIONS_PER_DOWNLOAD } from '../../../shared/types'
 import { api } from '../api'
 import { useConfig } from '../composables/useConfig'
 import { useT } from '../i18n'
 
 const t = useT()
-const { config, chooseSaveDir, saveProxy, saveLanguage, saveMaxDownloads } = useConfig()
+const { config, chooseSaveDir, saveProxy, saveLanguage, saveMaxDownloads, saveConnections } = useConfig()
 </script>
 
 <template>
@@ -33,7 +33,7 @@ const { config, chooseSaveDir, saveProxy, saveLanguage, saveMaxDownloads } = use
       <div class="row-body">
         <el-input-number
           v-model="config.maxConcurrentDownloads"
-          class="max-downloads"
+          class="count-input max-downloads"
           :min="CONCURRENT_DOWNLOADS.min"
           :max="CONCURRENT_DOWNLOADS.max"
           :step="1"
@@ -41,6 +41,21 @@ const { config, chooseSaveDir, saveProxy, saveLanguage, saveMaxDownloads } = use
           @change="saveMaxDownloads"
         />
         <span class="row-hint">{{ t('settings.maxDownloadsHint') }}</span>
+      </div>
+    </div>
+    <div class="form-row">
+      <span class="row-label">{{ t('settings.connections') }}</span>
+      <div class="row-body">
+        <el-input-number
+          v-model="config.connectionsPerDownload"
+          class="count-input connections"
+          :min="CONNECTIONS_PER_DOWNLOAD.min"
+          :max="CONNECTIONS_PER_DOWNLOAD.max"
+          :step="1"
+          step-strictly
+          @change="saveConnections"
+        />
+        <span class="row-hint">{{ t('settings.connectionsHint') }}</span>
       </div>
     </div>
     <div class="form-row">

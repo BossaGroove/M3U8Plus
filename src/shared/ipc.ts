@@ -31,6 +31,8 @@ export interface InvokeChannels {
   'config:set-language': [[language: LanguageSetting], LanguageReply]
   /** Saves the number of simultaneous downloads (CONCURRENT_DOWNLOADS range) and starts waiting tasks if slots opened. */
   'config:set-max-downloads': [[count: number], number]
+  /** Saves the connections per download (CONNECTIONS_PER_DOWNLOAD range); running downloads switch to it at once. */
+  'config:set-connections': [[count: number], number]
   /** Folder picker for the save folder; returns the new config, or null when cancelled. */
   'dialog:choose-save-dir': [[], ConfigDirReply | null]
   /** File picker for a local .m3u8; returns a file:/// URL, or null when cancelled. */
@@ -74,6 +76,7 @@ export const INVOKE_CHANNELS: readonly InvokeChannel[] = [
   'config:set-proxy',
   'config:set-language',
   'config:set-max-downloads',
+  'config:set-connections',
   'dialog:choose-save-dir',
   'dialog:choose-m3u8',
   'dialog:choose-ts',

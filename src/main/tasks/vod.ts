@@ -4,7 +4,7 @@ import PQueue from 'p-queue'
 import type { DownloadInput, VideoTask } from '../../shared/types'
 import { FfmpegProcess, resolveFfmpegPath } from '../ffmpeg'
 import { logger } from '../logger'
-import { settings } from '../settings'
+import { getConnectionsPerDownload, settings } from '../settings'
 import { formatDateTime, sanitizeTaskName, segmentFileName } from '../util'
 import { sendToRenderer } from '../windows'
 import { loadPlaylist } from './playlist'
@@ -13,7 +13,14 @@ import { SegmentJob } from './segment'
 import { addTask, getTasks, running, saveTasks } from './state'
 import { taskDir } from './taskDir'
 
-const CONCURRENCY = 10
+/** Segment queues of the downloads running now, so a new "connections per download" value reaches them at once. */
+const segmentQueues = new Set<PQueue>()
+
+/** Applies the current "connections per download" setting to running downloads (fewer: in-flight segments finish). */
+export function applyConnectionsPerDownload(): void {
+  const connections = getConnectionsPerDownload()
+  for (const queue of segmentQueues) queue.concurrency = connections
+}
 
 /**
  * Adds an on-demand (VOD) download to the task list and the download queue
@@ -97,7 +104,7 @@ async function download(video: VideoTask): Promise<void> {
   video.segment_total = countSeg
   saveTasks()
 
-  const queue = new PQueue({ concurrency: CONCURRENCY })
+  const queue = new PQueue({ concurrency: getConnectionsPerDownload() })
   segments.forEach((segment, idx) => {
     const job = new SegmentJob({ id, idx, dir, url, urlPrefix, headers, myKeyIV, segment })
     job.onSuccess = () => {
@@ -120,7 +127,12 @@ async function download(video: VideoTask): Promise<void> {
     }
     void queue.add(() => job.run())
   })
-  await queue.onIdle()
+  segmentQueues.add(queue)
+  try {
+    await queue.onIdle()
+  } finally {
+    segmentQueues.delete(queue)
+  }
 
   // TODO(bug D8): stopping a task also lands here and merges whatever was downloaded so far.
   if (!video.success) return

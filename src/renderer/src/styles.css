@@ -300,7 +300,7 @@ body,
   min-width: 0;
 }
 
-.settings-tab .max-downloads {
+.settings-tab .count-input {
   flex: none;
   width: 120px;
 }

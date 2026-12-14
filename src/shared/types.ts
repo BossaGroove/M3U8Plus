@@ -114,13 +114,28 @@ export interface ConfigDirReply {
   systemLocale: Locale
   /** How many on-demand downloads run at the same time. */
   maxConcurrentDownloads: number
+  /** How many segments each on-demand download fetches at the same time. */
+  connectionsPerDownload: number
 }
 
-/** Range of the "simultaneous downloads" setting. Each download also fetches up to 10 segments in parallel. */
-export const CONCURRENT_DOWNLOADS = { min: 1, max: 10, default: 1 } as const
+interface IntRange {
+  min: number
+  max: number
+  default: number
+}
 
-export const isConcurrentDownloads = (value: unknown): value is number =>
-  Number.isInteger(value) && (value as number) >= CONCURRENT_DOWNLOADS.min && (value as number) <= CONCURRENT_DOWNLOADS.max
+const inRange =
+  (range: IntRange) =>
+  (value: unknown): value is number =>
+    Number.isInteger(value) && (value as number) >= range.min && (value as number) <= range.max
+
+/** Range of the "Simultaneous Downloads" setting. */
+export const CONCURRENT_DOWNLOADS = { min: 1, max: 10, default: 1 } as const
+export const isConcurrentDownloads = inRange(CONCURRENT_DOWNLOADS)
+
+/** Range of the "Connections per Download" setting; the default is the value the app always used. */
+export const CONNECTIONS_PER_DOWNLOAD = { min: 1, max: 32, default: 10 } as const
+export const isConnectionsPerDownload = inRange(CONNECTIONS_PER_DOWNLOAD)
 
 export interface LanguageReply {
   language: LanguageSetting

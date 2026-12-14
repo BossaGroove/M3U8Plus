@@ -13,6 +13,7 @@ HLS video streams.
 | Local M3U8 files | ✓ |
 | Batch downloads | ✓ |
 | Download queue (choose how many downloads run at once) | ✓ |
+| Adjustable connections per download (segments fetched in parallel) | ✓ |
 | Merge TS segments into MP4 | ✓ |
 | HTTP proxy | ✓ |
 

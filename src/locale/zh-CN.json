@@ -120,6 +120,8 @@
     "browse": "浏览",
     "maxDownloads": "同时下载数",
     "maxDownloadsHint": "其余下载任务排队等待。直播录制总是立即开始。",
+    "connections": "单任务线程数",
+    "connectionsHint": "每个下载任务同时获取的片段数量。直播录制每次只获取一个片段。",
     "proxy": "HTTP代理",
     "proxyPlaceholder": "请输入HTTP代理（如：http://127.0.0.1:7890）",
     "logs": "日志",

@@ -120,6 +120,8 @@
     "browse": "参照",
     "maxDownloads": "同時ダウンロード数",
     "maxDownloadsHint": "それ以外のダウンロードはキューで待機します。ライブ録画は常にすぐ開始されます。",
+    "connections": "ダウンロードごとの接続数",
+    "connectionsHint": "1 つのダウンロードで同時に取得するセグメントの数です。ライブ録画は 1 つずつ取得します。",
     "proxy": "HTTP プロキシ",
     "proxyPlaceholder": "HTTP プロキシを入力（例：http://127.0.0.1:7890）",
     "logs": "ログ",

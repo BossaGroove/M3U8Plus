@@ -120,6 +120,8 @@
     "browse": "Durchsuchen",
     "maxDownloads": "Gleichzeitige Downloads",
     "maxDownloadsHint": "Weitere Downloads warten in der Warteschlange. Live-Aufnahmen starten immer sofort.",
+    "connections": "Verbindungen pro Download",
+    "connectionsHint": "Segmente, die pro Download gleichzeitig geladen werden. Live-Aufnahmen laden eines nach dem anderen.",
     "proxy": "HTTP-Proxy",
     "proxyPlaceholder": "HTTP-Proxy eingeben (z. B. http://127.0.0.1:7890)",
     "logs": "Protokolle",

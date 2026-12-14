@@ -2,20 +2,20 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { app, dialog, ipcMain, shell, type IpcMainInvokeEvent, type OpenDialogOptions, type OpenDialogReturnValue } from 'electron'
 import type { InvokeArgs, InvokeChannel, InvokeResult } from '../shared/ipc'
-import { isConcurrentDownloads, type ConfigDirReply, type DownloadInput, type MergeTsRequest, type TaskAddMultiRequest, type TaskAddRequest } from '../shared/types'
+import { isConcurrentDownloads, isConnectionsPerDownload, type ConfigDirReply, type DownloadInput, type MergeTsRequest, type TaskAddMultiRequest, type TaskAddRequest } from '../shared/types'
 import { isLanguageSetting, type LanguageSetting, type Locale } from '../shared/i18n'
 import { resolveFfmpegPath } from './ffmpeg'
 import { setProxy } from './http'
 import { currentLocale, systemLocale, t } from './i18n'
 import { logDir, logger } from './logger'
-import { getMaxConcurrentDownloads, settings } from './settings'
+import { getConnectionsPerDownload, getMaxConcurrentDownloads, settings } from './settings'
 import { addDefaultOriginReferer, parseHeaders } from './tasks/headers'
 import { startDownloadLive } from './tasks/live'
 import { mergeTsFiles } from './tasks/merge'
 import { loadPlaylist } from './tasks/playlist'
 import { clearQueue, dequeue, hasStarted, pumpQueue } from './tasks/queue'
 import { clearTasks, getTasks, removeTask, running, saveTasks } from './tasks/state'
-import { queueDownload, requeue } from './tasks/vod'
+import { applyConnectionsPerDownload, queueDownload, requeue } from './tasks/vod'
 import { formatTime } from './util'
 import { createPlayerWindow, getMainWindow, hideMainWindow, sendToRenderer } from './windows'
 
@@ -88,7 +88,8 @@ function currentConfig(): ConfigDirReply {
     language: settings.get('language'),
     locale: currentLocale(),
     systemLocale: systemLocale(),
-    maxConcurrentDownloads: getMaxConcurrentDownloads()
+    maxConcurrentDownloads: getMaxConcurrentDownloads(),
+    connectionsPerDownload: getConnectionsPerDownload()
   }
 }
 
@@ -220,6 +221,13 @@ export function registerIpcHandlers(onLanguageChange: (language: LanguageSetting
     settings.set('maxConcurrentDownloads', count)
     // More slots may have opened; fewer slots stop nothing, new tasks just wait longer.
     pumpQueue()
+    return count
+  })
+
+  handle('config:set-connections', (_event, count) => {
+    if (!isConnectionsPerDownload(count)) throw new TypeError(`invalid connections per download: ${String(count)}`)
+    settings.set('connectionsPerDownload', count)
+    applyConnectionsPerDownload()
     return count
   })
 

@@ -1,6 +1,6 @@
 import Store from 'electron-store'
 import type { LanguageSetting } from '../shared/i18n'
-import { CONCURRENT_DOWNLOADS, isConcurrentDownloads } from '../shared/types'
+import { CONCURRENT_DOWNLOADS, CONNECTIONS_PER_DOWNLOAD, isConcurrentDownloads, isConnectionsPerDownload } from '../shared/types'
 
 export interface Settings {
   /** Folder downloads and merged videos are saved to. */
@@ -11,6 +11,8 @@ export interface Settings {
   language: LanguageSetting
   /** How many on-demand downloads run at the same time; the rest wait in the queue. */
   maxConcurrentDownloads: number
+  /** How many segments each on-demand download fetches at the same time. */
+  connectionsPerDownload: number
 }
 
 /**
@@ -22,7 +24,8 @@ export const settings = new Store<Settings>({
     SaveVideoDir: '',
     config_proxy: '',
     language: 'system',
-    maxConcurrentDownloads: CONCURRENT_DOWNLOADS.default
+    maxConcurrentDownloads: CONCURRENT_DOWNLOADS.default,
+    connectionsPerDownload: CONNECTIONS_PER_DOWNLOAD.default
   }
 })
 
@@ -30,4 +33,10 @@ export const settings = new Store<Settings>({
 export function getMaxConcurrentDownloads(): number {
   const value = settings.get('maxConcurrentDownloads')
   return isConcurrentDownloads(value) ? value : CONCURRENT_DOWNLOADS.default
+}
+
+/** The saved connections per download, or the default if config.json holds something out of range. */
+export function getConnectionsPerDownload(): number {
+  const value = settings.get('connectionsPerDownload')
+  return isConnectionsPerDownload(value) ? value : CONNECTIONS_PER_DOWNLOAD.default
 }

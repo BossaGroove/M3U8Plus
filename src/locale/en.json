@@ -120,6 +120,8 @@
     "browse": "Browse",
     "maxDownloads": "Simultaneous Downloads",
     "maxDownloadsHint": "Other downloads wait in the queue. Live recordings always start right away.",
+    "connections": "Connections per Download",
+    "connectionsHint": "Segments of one download fetched at the same time. Live recordings fetch one at a time.",
     "proxy": "HTTP Proxy",
     "proxyPlaceholder": "Enter an HTTP proxy (e.g. http://127.0.0.1:7890)",
     "logs": "Logs",
