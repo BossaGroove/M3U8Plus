@@ -7,7 +7,7 @@
 	},
 	"header": {
 		"settings": "Settings",
-		"hide": "Hide to tray"
+		"hide": "Hide window"
 	},
 	"tabs": {
 		"download": "Downloads",
@@ -152,14 +152,6 @@
 		"close": "Close"
 	},
 	"native": {
-		"tray": {
-			"show": "Show Window",
-			"quit": "Quit"
-		},
-		"balloon": {
-			"title": "Notice",
-			"content": "M3U8 Plus is still running here. Double-click to show the window."
-		},
 		"dialog": {
 			"chooseSaveDir": "Choose a folder",
 			"chooseM3u8": "Choose an M3U8 file",

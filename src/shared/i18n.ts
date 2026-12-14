@@ -27,7 +27,7 @@ export const LOCALE_NAMES: Record<Locale, string> = {
 	de: de.meta.name
 }
 
-/** Dotted paths of all string leaves of a message catalog, e.g. "native.tray.quit". */
+/** Dotted paths of all string leaves of a message catalog, e.g. "native.dialog.chooseM3u8". */
 export type MessageLeaves<T, Prefix extends string = ''> = {
 	[K in keyof T & string]: T[K] extends string ? `${Prefix}${K}` : MessageLeaves<T[K], `${Prefix}${K}.`>
 }[keyof T & string]

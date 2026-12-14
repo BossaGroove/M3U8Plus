@@ -99,13 +99,13 @@ yarn build
 
 | Path | Contents |
 | :-- | :-- |
-| `src/main/` | Main process: windows, tray, IPC, downloading, decryption, FFmpeg merging, local video playback |
+| `src/main/` | Main process: windows, IPC, downloading, decryption, FFmpeg merging, local video playback |
 | `src/preload/` | Preload script: exposes `window.api` to the sandboxed UI |
 | `src/renderer/` | UI: Vue 3 + Element Plus (main window `index.html`, player `player.html`) |
 | `src/shared/` | Types and the IPC contract shared by the main process and the UI |
 | `src/locale/` | Translations: `en.json` (base language), `zh-HK.json`, `zh-CN.json`, `ja.json`, `de.json` |
 | `src/renderer/src/fonts.css` | App font: bundled Noto Sans, CJK variant chosen by the UI language |
-| `resource/icon/` | App and tray icons |
+| `resource/icon/` | App icons |
 | `scripts/fetch-ffmpeg.mjs` | Downloads and verifies FFmpeg per platform |
 | `scripts/check-locales.mjs` | Checks that every locale has the same messages and placeholders (part of `yarn typecheck`) |
 | `electron.vite.config.ts` | electron-vite build configuration |

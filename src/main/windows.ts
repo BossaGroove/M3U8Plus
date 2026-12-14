@@ -1,14 +1,12 @@
 import path from 'node:path'
-import { app, BrowserWindow, Menu, nativeImage, shell, Tray, type WebContents } from 'electron'
+import { app, BrowserWindow, shell, type WebContents } from 'electron'
 import type { EventChannel, EventChannels } from '../shared/ipc'
-import { currentLocale, t } from './i18n'
+import { currentLocale } from './i18n'
 import { logger } from './logger'
 import { mediaUrlFor } from './media'
 
 let mainWindow: BrowserWindow | null = null
 let playerWindow: BrowserWindow | null = null
-let tray: Tray | null = null
-let firstHide = true
 
 /** Project root in development, app.asar in a packaged app. */
 const appFile = (...parts: string[]): string => path.join(app.getAppPath(), ...parts)
@@ -92,19 +90,15 @@ export function showMainWindow(): void {
 	mainWindow?.show()
 }
 
-/** Hides the main window to the tray (the window's own close button does this). */
+/**
+ * The window's own close button: the app keeps running (downloads continue).
+ * On macOS the window is hidden and clicking the Dock icon brings it back; there
+ * is no Dock elsewhere, so it is minimized to the taskbar instead.
+ */
 export function hideMainWindow(): void {
 	if (!mainWindow) return
-	mainWindow.hide()
-	if (firstHide && tray) {
-		// Windows only; a no-op elsewhere.
-		tray.displayBalloon({
-			icon: appFile('resource', 'icon', 'logo-512.png'),
-			title: t('native.balloon.title'),
-			content: t('native.balloon.content')
-		})
-		firstHide = false
-	}
+	if (process.platform === 'darwin') mainWindow.hide()
+	else mainWindow.minimize()
 }
 
 /** Brings the existing window forward when a second copy of the app is launched. */
@@ -143,37 +137,4 @@ export function createPlayerWindow(videoPath: string): void {
 		})
 	}
 	loadPage(playerWindow, 'player.html', { src: mediaUrlFor(videoPath), title: path.basename(videoPath) })
-}
-
-export function createTray(): void {
-	const icon = nativeImage.createFromPath(appFile('resource', 'icon', 'logo.png'))
-	tray = new Tray(icon.resize({ width: 20, height: 20 }))
-	tray.setTitle(app.getName())
-	tray.setToolTip(app.getName())
-	tray.on('double-click', showMainWindow)
-	refreshTrayMenu()
-}
-
-/** (Re)builds the tray menu in the current language. */
-export function refreshTrayMenu(): void {
-	tray?.setContextMenu(
-		Menu.buildFromTemplate([
-			{ label: t('native.tray.show'), type: 'normal', click: showMainWindow },
-			{ type: 'separator' },
-			{
-				label: t('native.tray.quit'),
-				type: 'normal',
-				click: () => {
-					playerWindow?.close()
-					mainWindow?.close()
-					setTimeout(() => app.quit(), 2000)
-				}
-			}
-		])
-	)
-}
-
-export function destroyTray(): void {
-	tray?.destroy()
-	tray = null
 }

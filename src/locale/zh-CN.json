@@ -7,7 +7,7 @@
 	},
 	"header": {
 		"settings": "设置",
-		"hide": "隐藏到托盘"
+		"hide": "隐藏窗口"
 	},
 	"tabs": {
 		"download": "M3U8视频下载",
@@ -152,14 +152,6 @@
 		"close": "关闭"
 	},
 	"native": {
-		"tray": {
-			"show": "显示窗口",
-			"quit": "退出"
-		},
-		"balloon": {
-			"title": "提示",
-			"content": "我隐藏到这里了哦，双击我显示主窗口！"
-		},
 		"dialog": {
 			"chooseSaveDir": "请选择文件夹",
 			"chooseM3u8": "请选择一个M3U8文件",

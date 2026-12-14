@@ -7,7 +7,7 @@ import zhHK from '../locale/zh-HK.json'
 import { BASE_LOCALE, detectLocale, type LanguageSetting, type Locale, type MessageLeaves } from '../shared/i18n'
 import type { MessageParams } from '../shared/types'
 
-// Translations for text the main process shows itself (tray menu, native dialogs,
+// Translations for text the main process shows itself (native dialogs,
 // right-click menu). The UI has its own vue-i18n instance over the same files.
 
 type Messages = typeof en

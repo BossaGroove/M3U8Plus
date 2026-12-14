@@ -10,7 +10,7 @@ import { handleMediaScheme, registerMediaScheme } from './media'
 import { getSegmentTimeout, settings } from './settings'
 import { getTasks, loadTasks } from './tasks/state'
 import { restoreTasks } from './tasks/vod'
-import { broadcast, createMainWindow, createTray, destroyTray, focusMainWindow, getMainWindow, refreshTrayMenu, showMainWindow } from './windows'
+import { broadcast, createMainWindow, focusMainWindow, getMainWindow, showMainWindow } from './windows'
 
 // Only one copy of the app may run; a second launch focuses the first one.
 if (!app.requestSingleInstanceLock()) {
@@ -52,7 +52,6 @@ function changeLanguage(language: LanguageSetting): Locale {
 	const locale = applyLanguage(language)
 	logger.info(`language: ${language} -> ${locale}`)
 	installContextMenu()
-	refreshTrayMenu()
 	broadcast('locale-changed', locale)
 	return locale
 }
@@ -76,7 +75,6 @@ function start(): void {
 		installContextMenu()
 		handleMediaScheme()
 		createMainWindow()
-		createTray()
 		loadTasks()
 		setProxy(settings.get('config_proxy'))
 		setRequestTimeout(getSegmentTimeout())
@@ -86,10 +84,7 @@ function start(): void {
 
 	app.on('window-all-closed', () => {
 		// On macOS apps usually stay running until the user quits explicitly (Cmd+Q).
-		if (process.platform !== 'darwin') {
-			destroyTray()
-			app.quit()
-		}
+		if (process.platform !== 'darwin') app.quit()
 	})
 
 	app.on('activate', () => {

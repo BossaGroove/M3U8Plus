@@ -7,7 +7,7 @@
 	},
 	"header": {
 		"settings": "設定",
-		"hide": "隱藏到系統匣"
+		"hide": "隱藏視窗"
 	},
 	"tabs": {
 		"download": "M3U8 影片下載",
@@ -152,14 +152,6 @@
 		"close": "關閉"
 	},
 	"native": {
-		"tray": {
-			"show": "顯示視窗",
-			"quit": "結束"
-		},
-		"balloon": {
-			"title": "提示",
-			"content": "M3U8 Plus 仍在這裡執行，按兩下即可顯示主視窗。"
-		},
 		"dialog": {
 			"chooseSaveDir": "請選擇資料夾",
 			"chooseM3u8": "請選擇一個 M3U8 檔案",

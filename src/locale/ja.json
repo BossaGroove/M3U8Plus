@@ -7,7 +7,7 @@
 	},
 	"header": {
 		"settings": "設定",
-		"hide": "トレイに隠す"
+		"hide": "ウィンドウを隠す"
 	},
 	"tabs": {
 		"download": "M3U8 ダウンロード",
@@ -152,14 +152,6 @@
 		"close": "閉じる"
 	},
 	"native": {
-		"tray": {
-			"show": "ウインドウを表示",
-			"quit": "終了"
-		},
-		"balloon": {
-			"title": "お知らせ",
-			"content": "M3U8 Plus はここで動作しています。ダブルクリックするとウインドウを表示します。"
-		},
 		"dialog": {
 			"chooseSaveDir": "フォルダを選択",
 			"chooseM3u8": "M3U8 ファイルを選択",

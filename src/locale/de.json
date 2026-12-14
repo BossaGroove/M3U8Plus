@@ -7,7 +7,7 @@
 	},
 	"header": {
 		"settings": "Einstellungen",
-		"hide": "In den Infobereich ausblenden"
+		"hide": "Fenster ausblenden"
 	},
 	"tabs": {
 		"download": "Downloads",
@@ -152,14 +152,6 @@
 		"close": "Schließen"
 	},
 	"native": {
-		"tray": {
-			"show": "Fenster anzeigen",
-			"quit": "Beenden"
-		},
-		"balloon": {
-			"title": "Hinweis",
-			"content": "M3U8 Plus läuft hier weiter. Doppelklicken, um das Fenster anzuzeigen."
-		},
 		"dialog": {
 			"chooseSaveDir": "Ordner auswählen",
 			"chooseM3u8": "M3U8-Datei auswählen",

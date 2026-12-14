@@ -49,7 +49,7 @@ remove`, `yarn dev` fetches it again (or run
 - Electron 45, macOS 13+. electron-vite: ESM main process, CommonJS preload
   (required for sandboxed preloads), Vue 3 + Element Plus renderer. Strict
   TypeScript with `verbatimModuleSyntax` (use `import type`).
-- **No hard-coded user-facing text.** Every string the user sees (UI, tray,
+- **No hard-coded user-facing text.** Every string the user sees (UI,
   dialogs, task statuses) lives in `src/locale/*.json`; English (`en.json`) is
   the base language. The main process sends keys + parameters, never display
   text. In components use `useT()` from `src/renderer/src/i18n.ts` (keys are
