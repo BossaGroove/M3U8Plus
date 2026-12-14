@@ -200,6 +200,13 @@ html[data-platform='win32'] .app-header {
 	outline: none;
 }
 
+/* "…" only while the URL is at rest. Chromium keeps painting it over an unfocused field's end even after the
+   text was scrolled, so hovering or clicking shows the real text, which then scrolls; leaving rewinds it. */
+.task-list .link:hover,
+.task-list .link:focus {
+	text-overflow: clip;
+}
+
 .task-list .meta {
 	display: flex;
 	gap: 24px;

@@ -34,6 +34,11 @@ function openNewTask(): void {
 }
 
 const statusText = (task: VideoTask): string => t(`task.status.${task.status.key}`, task.status.params ?? {})
+/** Back to the start of the URL (where the "…" makes sense) once it's no longer hovered or being edited. */
+function rewind(event: Event): void {
+	const input = event.target as HTMLInputElement
+	if (document.activeElement !== input) input.scrollLeft = 0
+}
 const openDir = (task: VideoTask): Promise<void> => api.invoke('shell:open-dir', task.dir)
 const play = (task: VideoTask): Promise<void> => api.invoke('player:open', task.videopath)
 </script>
@@ -50,7 +55,7 @@ const play = (task: VideoTask): Promise<void> => api.invoke('player:open', task.
 			<li v-for="task in tasks" :key="`${task.id}-${task.time}`" class="item">
 				<div class="m3u8-icon"></div>
 				<div class="info">
-					<input class="link" type="text" :value="task.url" readonly />
+					<input class="link" type="text" :value="task.url" readonly @mouseleave="rewind" @blur="rewind" />
 					<div class="meta">
 						<span class="name"><span class="label">{{ t('taskList.name') }}</span><span class="value" :title="task.taskName">{{ task.taskName }}</span></span>
 						<span class="time"><span class="label">{{ t('taskList.time') }}</span><span class="value">{{ task.time }}</span></span>
