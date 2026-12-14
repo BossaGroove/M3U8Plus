@@ -32,6 +32,10 @@ export interface SegmentJobOptions {
 	keys: KeyStore
 	/** Called with each chunk's size as it arrives (download speed). */
 	onBytes?: (bytes: number) => void
+	/** The file to save as, instead of NNNNNN.ts (an fMP4 init section: initN.mp4). */
+	fileName?: string
+	/** Only these bytes of the resource (EXT-X-MAP BYTERANGE). */
+	range?: { offset: number; length: number }
 }
 
 /**
@@ -64,14 +68,14 @@ export class SegmentJob {
 		const { idx, dir, url, headers, segment, signal } = this.opts
 		if (signal.aborted) return 'aborted'
 		this.attempts++
-		const fileName = segmentFileName(idx)
+		const fileName = this.opts.fileName ?? segmentFileName(idx)
 		const filePath = path.join(dir, fileName)
 		const dlPath = path.join(dir, fileName + '.dl')
 		try {
 			// Downloaded or copied in an earlier run (or before a pause): reuse it.
 			if (fs.existsSync(filePath)) return 'done'
 
-			// TODO(bug D26): segment.map (EXT-X-MAP init segment, fMP4/CMAF) is ignored.
+			// fMP4 init sections (EXT-X-MAP) are separate jobs, see init.ts.
 			// TODO(bug D27): segment.byterange (EXT-X-BYTERANGE) is ignored; the whole resource is fetched.
 			const parentUri = parentUriOf(url)
 			const uriTs = this.resolveSegmentUri(parentUri)
@@ -80,13 +84,19 @@ export class SegmentJob {
 
 			// Download (or copy) to "<name>.dl"; it only appears once complete.
 			fs.rmSync(dlPath, { force: true })
+			const { range } = this.opts
 			try {
 				if (isFileUrl(uriTs)) {
 					const temp = `${dlPath}.copy`
 					fs.copyFileSync(pathFromFileUrl(uriTs), temp)
 					fs.renameSync(temp, dlPath)
 				} else {
-					await downloadToFile(uriTs, dlPath, headers, signal, this.opts.jar, this.opts.onBytes)
+					const ranged = range ? { ...headers, Range: `bytes=${range.offset}-${range.offset + range.length - 1}` } : headers
+					await downloadToFile(uriTs, dlPath, ranged, signal, this.opts.jar, this.opts.onBytes)
+				}
+				// A whole file where only a range was wanted (a local file, or a server that ignores Range): keep the range.
+				if (range && fs.statSync(dlPath).size >= range.offset + range.length && fs.statSync(dlPath).size !== range.length) {
+					fs.writeFileSync(dlPath, fs.readFileSync(dlPath).subarray(range.offset, range.offset + range.length))
 				}
 			} catch (error) {
 				if (signal.aborted) return 'aborted'

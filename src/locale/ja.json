@@ -69,7 +69,8 @@
 			"paused": "一時停止中",
 			"pausedAt": "一時停止中（{percent}%）",
 			"legacyText": "{text}",
-			"notStarted": "未開始"
+			"notStarted": "未開始",
+			"initFailed": "失敗：初期化セクションをダウンロードできませんでした"
 		},
 		"progress": {
 			"speedKB": "{value} KB/s",

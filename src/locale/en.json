@@ -69,7 +69,8 @@
 			"paused": "Paused",
 			"pausedAt": "Paused at {percent}%",
 			"legacyText": "{text}",
-			"notStarted": "Not started"
+			"notStarted": "Not started",
+			"initFailed": "Failed: the init section could not be downloaded"
 		},
 		"progress": {
 			"speedKB": "{value} KB/s",

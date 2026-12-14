@@ -69,7 +69,8 @@
 			"paused": "Pausiert",
 			"pausedAt": "Pausiert bei {percent} %",
 			"legacyText": "{text}",
-			"notStarted": "Nicht gestartet"
+			"notStarted": "Nicht gestartet",
+			"initFailed": "Fehlgeschlagen: Der Initialisierungsabschnitt konnte nicht geladen werden"
 		},
 		"progress": {
 			"speedKB": "{value} KB/s",

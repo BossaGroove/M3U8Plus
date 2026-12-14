@@ -11,6 +11,7 @@ import { addTask, nextTaskId, running, saveTasks } from './state'
 import { KeyStore } from './keys'
 import { EncryptionError, parsePlaylist } from './playlist'
 import { RateMeter } from './progress'
+import { fetchInit, initPath, initRefusal, mapId } from './init'
 import { SegmentJob } from './segment'
 import { taskDir, videoName } from './taskDir'
 
@@ -65,6 +66,9 @@ export async function startDownloadLive(input: DownloadInput, jar?: CookieJar): 
 	const seen = new Set<string>()
 	let ffmpeg: FfmpegProcess | null = null
 	let outputStarted = false
+	// fMP4 / CMAF: the init section last written to ffmpeg, and how many were fetched.
+	let initWritten = ''
+	let initCount = 0
 	running.set(id, true)
 	recordingStartedAt.set(id, Date.now())
 
@@ -161,6 +165,20 @@ export async function startDownloadLive(input: DownloadInput, jar?: CookieJar): 
 						}
 					}
 
+					// fMP4 / CMAF (D26): the segment's init section goes in first, and again whenever it changes.
+					const map = segment.map as Parameters<typeof mapId>[0] | undefined
+					if (ffmpeg && map?.uri && mapId(map) !== initWritten) {
+						const fetched = await fetchInit(map, initCount, { dir, url: playlistUrl, headers, myKeyIV, signal: controller.signal, jar, keys, sequence: (manifest.mediaSequence ?? 0) + position })
+						if (fetched.result !== 'done') {
+							if (fetched.result !== 'aborted') stopStatus = initRefusal(fetched)
+							running.set(id, false)
+							break
+						}
+						await ffmpeg.writeFile(initPath(dir, initCount))
+						fs.unlinkSync(initPath(dir, initCount))
+						initWritten = mapId(map)
+						initCount++
+					}
 					if (ffmpeg) {
 						await ffmpeg.writeFile(filePath)
 						fs.unlinkSync(filePath)
