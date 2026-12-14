@@ -9,6 +9,7 @@ import { logger } from './logger'
 import { handleMediaScheme, registerMediaScheme } from './media'
 import { settings } from './settings'
 import { loadTasks } from './tasks/state'
+import { restoreQueue } from './tasks/vod'
 import { broadcast, createMainWindow, createTray, destroyTray, focusMainWindow, getMainWindow, refreshTrayMenu, showMainWindow } from './windows'
 
 // Only one copy of the app may run; a second launch focuses the first one.
@@ -78,6 +79,8 @@ function start(): void {
     createTray()
     loadTasks()
     setProxy(settings.get('config_proxy'))
+    // After the proxy is set: tasks still waiting at the last quit carry on.
+    restoreQueue()
   })
 
   app.on('window-all-closed', () => {

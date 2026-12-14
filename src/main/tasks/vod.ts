@@ -8,54 +8,95 @@ import { settings } from '../settings'
 import { formatDateTime, sanitizeTaskName, segmentFileName } from '../util'
 import { sendToRenderer } from '../windows'
 import { loadPlaylist } from './playlist'
+import { enqueue } from './queue'
 import { SegmentJob } from './segment'
-import { addTask, running, saveTasks } from './state'
+import { addTask, getTasks, running, saveTasks } from './state'
 import { taskDir } from './taskDir'
 
 const CONCURRENCY = 10
 
 /**
- * Downloads every segment of an on-demand (VOD) playlist into the task folder,
- * then concatenates them into an MP4 with ffmpeg.
+ * Adds an on-demand (VOD) download to the task list and the download queue
+ * (see queue.ts). Returns true if it started right away, false if it waits.
  *
  * `iidx` offsets the id so tasks created in the same millisecond (batch add) stay unique.
  */
-export async function startDownload(input: DownloadInput, iidx?: number): Promise<void> {
+export function queueDownload(input: DownloadInput, iidx?: number): boolean {
   const id = input.id || (iidx != null ? Date.now() + iidx : Date.now())
-  const { headers, url_prefix: urlPrefix, myKeyIV, taskIsDelTs } = input
   const taskName = input.taskName || `${id}`
-  const safeName = sanitizeTaskName(taskName)
-  const dir = taskDir(safeName)
+  const dir = taskDir(sanitizeTaskName(taskName))
   logger.info(dir)
   fs.mkdirSync(dir, { recursive: true })
 
-  const { url, manifest } = await loadPlaylist(input.url, headers)
-  const segments = manifest.segments
-  const countSeg = segments.length
-  let countDownloaded = 0
-
   const video: VideoTask = {
     id,
-    url,
-    url_prefix: urlPrefix,
+    url: input.url,
+    url_prefix: input.url_prefix,
     dir,
-    segment_total: countSeg,
-    segment_downloaded: countDownloaded,
+    segment_total: 0,
+    segment_downloaded: 0,
     time: formatDateTime(),
-    status: { key: 'initializing' },
+    status: { key: 'queued' },
     isLiving: false,
-    headers,
+    headers: input.headers,
     taskName,
-    myKeyIV,
-    taskIsDelTs,
+    myKeyIV: input.myKeyIV,
+    taskIsDelTs: input.taskIsDelTs,
     success: true,
     videopath: ''
   }
   // TODO(bug D4): restarting a stopped task (input.id set) adds a second record with the same id.
   addTask(video)
   if (!input.id) sendToRenderer('task-notify-create', video)
+  return requeue(video)
+}
 
-  running.set(id, true)
+/** Puts an existing VOD task (back) in the download queue: one stopped while waiting, or one still waiting at the last quit. */
+export function requeue(video: VideoTask): boolean {
+  running.set(video.id, true)
+  if (video.status.key !== 'queued') {
+    video.status = { key: 'queued' }
+    sendToRenderer('task-notify-update', video)
+    saveTasks()
+  }
+  return enqueue(video, () => download(video))
+}
+
+/** Re-queues the VOD tasks that were still waiting when the app last quit, oldest first. */
+export function restoreQueue(): void {
+  const waiting = getTasks().filter((task) => !task.isLiving && task.status.key === 'queued')
+  for (const task of waiting.reverse()) requeue(task)
+}
+
+/**
+ * Downloads every segment of the task's playlist into the task folder, then
+ * concatenates them into an MP4 with ffmpeg. Runs when the queue gives the task
+ * a slot; the slot is freed when this returns.
+ */
+async function download(video: VideoTask): Promise<void> {
+  const { id, dir, headers, url_prefix: urlPrefix, myKeyIV } = video
+  const safeName = sanitizeTaskName(video.taskName)
+  fs.mkdirSync(dir, { recursive: true })
+  video.status = { key: 'initializing' }
+  sendToRenderer('task-notify-update', video)
+
+  let loaded: Awaited<ReturnType<typeof loadPlaylist>>
+  try {
+    loaded = await loadPlaylist(video.url, headers)
+  } catch (error) {
+    video.status = { key: 'linkInvalid' }
+    sendToRenderer('task-notify-end', video)
+    saveTasks()
+    throw error
+  }
+  const { url, manifest } = loaded
+  const segments = manifest.segments
+  const countSeg = segments.length
+  let countDownloaded = 0
+  video.url = url
+  video.segment_total = countSeg
+  saveTasks()
+
   const queue = new PQueue({ concurrency: CONCURRENCY })
   segments.forEach((segment, idx) => {
     const job = new SegmentJob({ id, idx, dir, url, urlPrefix, headers, myKeyIV, segment })
@@ -144,4 +185,6 @@ export async function startDownload(input: DownloadInput, iidx?: number): Promis
     if (fs.existsSync(fileSegments[i])) await ffmpeg.writeFile(fileSegments[i])
   }
   ffmpeg.end()
+  // Keep the queue slot until ffmpeg has finished writing the MP4 (the outcome is handled above).
+  await ffmpeg.done.catch(() => undefined)
 }

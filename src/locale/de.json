@@ -41,6 +41,8 @@
       "mergeFailed": "Zusammenfügen fehlgeschlagen, bitte manuell zusammenfügen",
       "liveRecording": "Live-Aufnahme läuft... [{count}]",
       "liveFailed": "Beendet, nichts heruntergeladen",
+      "queued": "In der Warteschlange",
+      "stopped": "Gestoppt",
       "legacyText": "{text}"
     }
   },
@@ -77,6 +79,7 @@
   },
   "addTask": {
     "vodReady": "VOD-Stream erkannt: {count} Segmente, Dauer {duration}. Download startet...",
+    "vodQueued": "VOD-Stream erkannt: {count} Segmente, Dauer {duration}. Zur Download-Warteschlange hinzugefügt",
     "liveReady": "Live-Stream erkannt. Aufnahme startet...",
     "parseFailed": "Die Quelle konnte nicht gelesen werden!",
     "batchAdded": "Stapel hinzugefügt. Download läuft..."
@@ -115,6 +118,8 @@
     "saveDir": "Speicherort",
     "saveDirPlaceholder": "Ordner über die Schaltfläche rechts auswählen",
     "browse": "Durchsuchen",
+    "maxDownloads": "Gleichzeitige Downloads",
+    "maxDownloadsHint": "Weitere Downloads warten in der Warteschlange. Live-Aufnahmen starten immer sofort.",
     "proxy": "HTTP-Proxy",
     "proxyPlaceholder": "HTTP-Proxy eingeben (z. B. http://127.0.0.1:7890)",
     "logs": "Protokolle",

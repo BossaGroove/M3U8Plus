@@ -20,6 +20,10 @@ export type TaskStatusKey =
   | 'mergeFailed'
   | 'liveRecording'
   | 'liveFailed'
+  /** Waiting in the download queue. */
+  | 'queued'
+  /** Stopped by the user while waiting in the queue. */
+  | 'stopped'
   /** A status saved as plain text by an earlier version; shown as-is (params.text). */
   | 'legacyText'
 
@@ -87,7 +91,7 @@ export interface PlaylistVariant {
 }
 
 /** Keys under addTask in the locale files. */
-export type AddTaskMessageKey = 'vodReady' | 'liveReady' | 'parseFailed' | 'batchAdded'
+export type AddTaskMessageKey = 'vodReady' | 'vodQueued' | 'liveReady' | 'parseFailed' | 'batchAdded'
 
 export interface TaskAddReply {
   /** -1 failed, 0 started, 1 master playlist: pick one of `playlists`. */
@@ -108,7 +112,15 @@ export interface ConfigDirReply {
   locale: Locale
   /** What "system" resolves to on this machine. */
   systemLocale: Locale
+  /** How many on-demand downloads run at the same time. */
+  maxConcurrentDownloads: number
 }
+
+/** Range of the "simultaneous downloads" setting. Each download also fetches up to 10 segments in parallel. */
+export const CONCURRENT_DOWNLOADS = { min: 1, max: 10, default: 1 } as const
+
+export const isConcurrentDownloads = (value: unknown): value is number =>
+  Number.isInteger(value) && (value as number) >= CONCURRENT_DOWNLOADS.min && (value as number) <= CONCURRENT_DOWNLOADS.max
 
 export interface LanguageReply {
   language: LanguageSetting

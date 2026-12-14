@@ -12,6 +12,7 @@ HLS video streams.
 | Custom decryption KEY and IV | ✓ |
 | Local M3U8 files | ✓ |
 | Batch downloads | ✓ |
+| Download queue (choose how many downloads run at once) | ✓ |
 | Merge TS segments into MP4 | ✓ |
 | HTTP proxy | ✓ |
 

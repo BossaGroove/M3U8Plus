@@ -41,6 +41,8 @@
       "mergeFailed": "結合に失敗しました。手動で結合してください",
       "liveRecording": "ライブ録画中... [{count}]",
       "liveFailed": "終了しました（何もダウンロードされませんでした）",
+      "queued": "待機中",
+      "stopped": "停止",
       "legacyText": "{text}"
     }
   },
@@ -77,6 +79,7 @@
   },
   "addTask": {
     "vodReady": "VOD ストリームを解析しました：{count} セグメント、長さ {duration}。ダウンロードを開始します...",
+    "vodQueued": "VOD ストリームを解析しました：{count} セグメント、長さ {duration}。ダウンロードキューに追加しました",
     "liveReady": "ライブストリームを解析しました。録画を開始します...",
     "parseFailed": "ソースの解析に失敗しました。",
     "batchAdded": "一括追加しました。ダウンロード中..."
@@ -115,6 +118,8 @@
     "saveDir": "保存先",
     "saveDirPlaceholder": "右のボタンをクリックしてフォルダを選択してください",
     "browse": "参照",
+    "maxDownloads": "同時ダウンロード数",
+    "maxDownloadsHint": "それ以外のダウンロードはキューで待機します。ライブ録画は常にすぐ開始されます。",
     "proxy": "HTTP プロキシ",
     "proxyPlaceholder": "HTTP プロキシを入力（例：http://127.0.0.1:7890）",
     "logs": "ログ",

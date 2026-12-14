@@ -2,21 +2,22 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { app, dialog, ipcMain, shell, type IpcMainInvokeEvent, type OpenDialogOptions, type OpenDialogReturnValue } from 'electron'
 import type { InvokeArgs, InvokeChannel, InvokeResult } from '../shared/ipc'
-import type { ConfigDirReply, DownloadInput, MergeTsRequest, TaskAddMultiRequest, TaskAddRequest } from '../shared/types'
+import { isConcurrentDownloads, type ConfigDirReply, type DownloadInput, type MergeTsRequest, type TaskAddMultiRequest, type TaskAddRequest } from '../shared/types'
 import { isLanguageSetting, type LanguageSetting, type Locale } from '../shared/i18n'
 import { resolveFfmpegPath } from './ffmpeg'
 import { setProxy } from './http'
 import { currentLocale, systemLocale, t } from './i18n'
 import { logDir, logger } from './logger'
-import { settings } from './settings'
+import { getMaxConcurrentDownloads, settings } from './settings'
 import { addDefaultOriginReferer, parseHeaders } from './tasks/headers'
 import { startDownloadLive } from './tasks/live'
 import { mergeTsFiles } from './tasks/merge'
 import { loadPlaylist } from './tasks/playlist'
-import { clearTasks, getTasks, removeTask, running } from './tasks/state'
-import { startDownload } from './tasks/vod'
+import { clearQueue, dequeue, hasStarted, pumpQueue } from './tasks/queue'
+import { clearTasks, getTasks, removeTask, running, saveTasks } from './tasks/state'
+import { queueDownload, requeue } from './tasks/vod'
 import { formatTime } from './util'
-import { createPlayerWindow, getMainWindow, hideMainWindow } from './windows'
+import { createPlayerWindow, getMainWindow, hideMainWindow, sendToRenderer } from './windows'
 
 type Handler<C extends InvokeChannel> = (
   event: IpcMainInvokeEvent,
@@ -86,7 +87,8 @@ function currentConfig(): ConfigDirReply {
     config_proxy: settings.get('config_proxy'),
     language: settings.get('language'),
     locale: currentLocale(),
-    systemLocale: systemLocale()
+    systemLocale: systemLocale(),
+    maxConcurrentDownloads: getMaxConcurrentDownloads()
   }
 }
 
@@ -123,8 +125,8 @@ export function registerIpcHandlers(onLanguageChange: (language: LanguageSetting
     if (count > 0) {
       if (manifest.endList) {
         const duration = manifest.segments.reduce((sum, segment) => sum + segment.duration, 0)
-        run(startDownload(input))
-        return { code: 0, messageKey: 'vodReady', params: { count, duration: formatTime(duration) } }
+        const startedNow = queueDownload(input)
+        return { code: 0, messageKey: startedNow ? 'vodReady' : 'vodQueued', params: { count, duration: formatTime(duration) } }
       }
       run(startDownloadLive(input))
       return { code: 0, messageKey: 'liveReady' }
@@ -154,7 +156,7 @@ export function registerIpcHandlers(onLanguageChange: (language: LanguageSetting
       }
       if (!input.url) continue
       addDefaultOriginReferer(input.url, headers)
-      run(startDownload(input, iidx))
+      queueDownload(input, iidx)
       iidx++
     }
     return { code: 0, messageKey: 'batchAdded' }
@@ -163,6 +165,8 @@ export function registerIpcHandlers(onLanguageChange: (language: LanguageSetting
   handle('tasks:delete', (_event, id) => {
     const task = getTasks().find((t) => t.id === Number(id))
     if (!task) return null
+    // A waiting task leaves the queue with its record.
+    dequeue(task.id)
     // TODO(bug D6): deleting a task does not stop its download.
     removeTask(task)
     return task
@@ -178,15 +182,30 @@ export function registerIpcHandlers(onLanguageChange: (language: LanguageSetting
     }
     const resume = !running.get(id)
     running.set(id, resume)
-    if (resume) {
-      for (const task of [...getTasks()]) {
-        if (task.id === id) run(task.isLiving ? startDownloadLive(task) : startDownload(task))
+    if (!resume) {
+      // A task still waiting in the queue just leaves it; a running one stops through `running`.
+      const waiting = dequeue(id)
+      for (const task of waiting) {
+        task.status = { key: 'stopped' }
+        sendToRenderer('task-notify-update', task)
       }
+      if (waiting.length) saveTasks()
+      return resume
+    }
+    for (const task of [...getTasks()]) {
+      if (task.id !== id) continue
+      if (task.isLiving) run(startDownloadLive(task))
+      // Stopped before it ever started: back into the queue, same record.
+      else if (!hasStarted(id)) requeue(task)
+      else queueDownload(task)
     }
     return resume
   })
 
-  handle('tasks:clear', () => clearTasks())
+  handle('tasks:clear', () => {
+    clearQueue()
+    clearTasks()
+  })
 
   handle('config:get', () => currentConfig())
 
@@ -194,6 +213,14 @@ export function registerIpcHandlers(onLanguageChange: (language: LanguageSetting
     assertString(proxy, 'proxy')
     settings.set('config_proxy', proxy)
     setProxy(proxy)
+  })
+
+  handle('config:set-max-downloads', (_event, count) => {
+    if (!isConcurrentDownloads(count)) throw new TypeError(`invalid number of simultaneous downloads: ${String(count)}`)
+    settings.set('maxConcurrentDownloads', count)
+    // More slots may have opened; fewer slots stop nothing, new tasks just wait longer.
+    pumpQueue()
+    return count
   })
 
   handle('config:set-language', (_event, language) => {

@@ -1,5 +1,6 @@
 import Store from 'electron-store'
 import type { LanguageSetting } from '../shared/i18n'
+import { CONCURRENT_DOWNLOADS, isConcurrentDownloads } from '../shared/types'
 
 export interface Settings {
   /** Folder downloads and merged videos are saved to. */
@@ -8,6 +9,8 @@ export interface Settings {
   config_proxy: string
   /** UI language: a locale, or "system" to follow the OS. */
   language: LanguageSetting
+  /** How many on-demand downloads run at the same time; the rest wait in the queue. */
+  maxConcurrentDownloads: number
 }
 
 /**
@@ -18,6 +21,13 @@ export const settings = new Store<Settings>({
   defaults: {
     SaveVideoDir: '',
     config_proxy: '',
-    language: 'system'
+    language: 'system',
+    maxConcurrentDownloads: CONCURRENT_DOWNLOADS.default
   }
 })
+
+/** The saved limit, or the default if config.json holds something out of range. */
+export function getMaxConcurrentDownloads(): number {
+  const value = settings.get('maxConcurrentDownloads')
+  return isConcurrentDownloads(value) ? value : CONCURRENT_DOWNLOADS.default
+}

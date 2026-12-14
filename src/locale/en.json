@@ -41,6 +41,8 @@
       "mergeFailed": "Merge failed, please try merging manually",
       "liveRecording": "Recording live... [{count}]",
       "liveFailed": "Finished, nothing was downloaded",
+      "queued": "Queued",
+      "stopped": "Stopped",
       "legacyText": "{text}"
     }
   },
@@ -77,6 +79,7 @@
   },
   "addTask": {
     "vodReady": "VOD stream parsed: {count} segments, duration {duration}. Starting download...",
+    "vodQueued": "VOD stream parsed: {count} segments, duration {duration}. Added to the download queue.",
     "liveReady": "Live stream parsed. Starting recording...",
     "parseFailed": "Failed to parse the source!",
     "batchAdded": "Batch added. Downloading..."
@@ -115,6 +118,8 @@
     "saveDir": "Save Folder",
     "saveDirPlaceholder": "Click the button on the right to choose a folder",
     "browse": "Browse",
+    "maxDownloads": "Simultaneous Downloads",
+    "maxDownloadsHint": "Other downloads wait in the queue. Live recordings always start right away.",
     "proxy": "HTTP Proxy",
     "proxyPlaceholder": "Enter an HTTP proxy (e.g. http://127.0.0.1:7890)",
     "logs": "Logs",

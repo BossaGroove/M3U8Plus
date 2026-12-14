@@ -41,6 +41,8 @@
       "mergeFailed": "合併出錯，請嘗試手動合併",
       "liveRecording": "直播錄製中... [{count}]",
       "liveFailed": "已結束，沒有下載任何內容",
+      "queued": "排隊中",
+      "stopped": "已停止",
       "legacyText": "{text}"
     }
   },
@@ -77,6 +79,7 @@
   },
   "addTask": {
     "vodReady": "點播串流解析成功：共 {count} 個片段，時長 {duration}，即將開始下載...",
+    "vodQueued": "點播串流解析成功：共 {count} 個片段，時長 {duration}，已加入下載佇列",
     "liveReady": "直播串流解析成功，即將開始錄製...",
     "parseFailed": "解析來源失敗！",
     "batchAdded": "批量加入成功，正在下載..."
@@ -115,6 +118,8 @@
     "saveDir": "儲存位置",
     "saveDirPlaceholder": "請按右邊的按鈕選擇資料夾",
     "browse": "瀏覽",
+    "maxDownloads": "同時下載數",
+    "maxDownloadsHint": "其餘下載會排隊等候。直播錄製一律立即開始。",
     "proxy": "HTTP 代理",
     "proxyPlaceholder": "請輸入 HTTP 代理（例如：http://127.0.0.1:7890）",
     "logs": "記錄",

@@ -1,7 +1,7 @@
 import { ElMessage } from 'element-plus'
 import { reactive, ref } from 'vue'
 import { BASE_LOCALE } from '../../../shared/i18n'
-import type { ConfigDirReply } from '../../../shared/types'
+import { CONCURRENT_DOWNLOADS, isConcurrentDownloads, type ConfigDirReply } from '../../../shared/types'
 import { api } from '../api'
 import { setLocale, translate } from '../i18n'
 
@@ -14,7 +14,8 @@ const config = reactive<ConfigDirReply>({
   config_proxy: '',
   language: 'system',
   locale: BASE_LOCALE,
-  systemLocale: BASE_LOCALE
+  systemLocale: BASE_LOCALE,
+  maxConcurrentDownloads: CONCURRENT_DOWNLOADS.default
 })
 const version = ref('')
 const activeTab = ref<TabName>('download')
@@ -50,5 +51,12 @@ export function useConfig() {
     setLocale(reply.locale)
   }
 
-  return { config, version, activeTab, load, requireSaveDir, chooseSaveDir, saveProxy, saveLanguage }
+  /** Saves the number of simultaneous downloads; a cleared or invalid box goes back to the saved value. */
+  async function saveMaxDownloads(): Promise<void> {
+    const count: unknown = config.maxConcurrentDownloads
+    if (isConcurrentDownloads(count)) config.maxConcurrentDownloads = await api.invoke('config:set-max-downloads', count)
+    else config.maxConcurrentDownloads = (await api.invoke('config:get')).maxConcurrentDownloads
+  }
+
+  return { config, version, activeTab, load, requireSaveDir, chooseSaveDir, saveProxy, saveLanguage, saveMaxDownloads }
 }

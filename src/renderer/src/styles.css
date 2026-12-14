@@ -277,6 +277,40 @@ body,
   width: 240px;
 }
 
+/* Settings: a two-column grid, so the label column fits the longest label in every language. */
+.settings-tab {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+}
+
+.settings-tab .form-row {
+  display: contents;
+}
+
+.settings-tab .form-row .row-label {
+  width: auto;
+}
+
+.settings-tab .row-body {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.settings-tab .max-downloads {
+  flex: none;
+  width: 120px;
+}
+
+.settings-tab .row-hint {
+  color: #909399;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
 /* ---- Batch / merge / settings tabs ---- */
 .batch-form {
   margin-right: 65px;

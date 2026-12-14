@@ -41,6 +41,8 @@
       "mergeFailed": "合并出错，请尝试手动合并",
       "liveRecording": "直播中... [{count}]",
       "liveFailed": "已完成，下载失败",
+      "queued": "排队中",
+      "stopped": "已停止",
       "legacyText": "{text}"
     }
   },
@@ -77,6 +79,7 @@
   },
   "addTask": {
     "vodReady": "点播资源解析成功，有 {count} 个片段，时长：{duration}，即将开始缓存...",
+    "vodQueued": "点播资源解析成功，有 {count} 个片段，时长：{duration}，已加入下载队列",
     "liveReady": "直播资源解析成功，即将开始缓存...",
     "parseFailed": "解析资源失败！",
     "batchAdded": "批量添加成功，正在下载..."
@@ -115,6 +118,8 @@
     "saveDir": "视频存储",
     "saveDirPlaceholder": "请单击右侧按钮选择存储文件夹",
     "browse": "浏览",
+    "maxDownloads": "同时下载数",
+    "maxDownloadsHint": "其余下载任务排队等待。直播录制总是立即开始。",
     "proxy": "HTTP代理",
     "proxyPlaceholder": "请输入HTTP代理（如：http://127.0.0.1:7890）",
     "logs": "日志",
