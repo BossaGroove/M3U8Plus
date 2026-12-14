@@ -11,6 +11,7 @@ import { useTasks } from '../composables/useTasks'
 import { useT } from '../i18n'
 import { isWindows } from '../platform'
 import { describeProblem } from '../problems'
+import SettingLabel from './SettingLabel.vue'
 
 const visible = defineModel<boolean>({ required: true })
 const t = useT()
@@ -151,29 +152,33 @@ async function submit(): Promise<void> {
 			<el-form-item :label="t('newTask.fileName')" :error="nameError" class="file-name">
 				<el-input v-model="fileName" :placeholder="t('newTask.fileNamePlaceholder')" @input="nameProblem = null" />
 			</el-form-item>
-			<el-form-item v-if="isFileUrl(m3u8Url)" :label="t('newTask.urlPrefix')">
-				<el-tooltip effect="light" placement="top-start">
-					<template #content>
-						<p class="help-line">{{ t('newTask.urlPrefixHelp1') }}</p>
-						<p class="help-line">{{ t('newTask.urlPrefixHelp2') }}</p>
-					</template>
-					<el-input v-model="urlPrefix" :placeholder="t('newTask.urlPrefixPlaceholder')" />
-				</el-tooltip>
+			<el-form-item v-if="isFileUrl(m3u8Url)" class="url-prefix">
+				<template #label>
+					<SettingLabel :label="t('newTask.urlPrefix')" :hint="`${t('newTask.urlPrefixHelp1')} ${t('newTask.urlPrefixHelp2')}`">
+						<template #hint>
+							<p class="help-line">{{ t('newTask.urlPrefixHelp1') }}</p>
+							<p class="help-line">{{ t('newTask.urlPrefixHelp2') }}</p>
+						</template>
+					</SettingLabel>
+				</template>
+				<el-input v-model="urlPrefix" :placeholder="t('newTask.urlPrefixPlaceholder')" />
 			</el-form-item>
 			<el-form-item :label="t('newTask.headers')">
 				<el-input v-model="sharedForm.headers" type="textarea" :rows="4" :placeholder="t('newTask.headersPlaceholder')" />
 			</el-form-item>
-			<el-form-item :label="t('newTask.key')" :error="keyInvalid ? t('newTask.customKeyInvalid') : ''" class="custom-key">
-				<el-tooltip effect="light" placement="top-start">
-					<template #content>
-						<p class="help-line">{{ t('newTask.keyHelp') }}</p>
-						<p class="help-line">{{ t('newTask.keyHelpExample') }}</p>
-						<p class="help-line mono">ABABABABABBBBBBBABABABABABBBBBBBABABABABABBBBBBBABABABABABBBBBBB</p>
-						<p class="help-line">{{ t('newTask.keyHelpOr') }}</p>
-						<p class="help-line mono">ABABABABABBBBBBBABABABABABBBBBBB</p>
-					</template>
-					<el-input v-model="myKeyIV" :placeholder="t('newTask.keyPlaceholder')" @input="keyInvalid = false" />
-				</el-tooltip>
+			<el-form-item :error="keyInvalid ? t('newTask.customKeyInvalid') : ''" class="custom-key">
+				<template #label>
+					<SettingLabel :label="t('newTask.key')" :hint="t('newTask.keyHelp')" wide>
+						<template #hint>
+							<p class="help-line">{{ t('newTask.keyHelp') }}</p>
+							<p class="help-line">{{ t('newTask.keyHelpExample') }}</p>
+							<p class="help-line mono">ABABABABABBBBBBBABABABABABBBBBBBABABABABABBBBBBBABABABABABBBBBBB</p>
+							<p class="help-line">{{ t('newTask.keyHelpOr') }}</p>
+							<p class="help-line mono">ABABABABABBBBBBBABABABABABBBBBBB</p>
+						</template>
+					</SettingLabel>
+				</template>
+				<el-input v-model="myKeyIV" :placeholder="t('newTask.keyPlaceholder')" @input="keyInvalid = false" />
 			</el-form-item>
 			<el-form-item :label="t('newTask.afterMerge')">
 				<el-checkbox v-model="sharedForm.taskIsDelTs">{{ t('newTask.deleteSegments') }}</el-checkbox>

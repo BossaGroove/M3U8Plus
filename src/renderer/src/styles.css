@@ -603,6 +603,20 @@ html[data-platform='win32'] .app-header {
 	line-height: 1.5;
 }
 
+/* A hint with an example that should stay on one line (Custom Key's 64 hex digits). */
+.settings-tip.wide {
+	max-width: 600px;
+}
+
+.settings-tip .help-line:last-child {
+	margin-bottom: 0;
+}
+
+.settings-tip .help-line.mono {
+	font-size: 12px;
+	overflow-wrap: anywhere;
+}
+
 /* ---- Batch / merge / settings tabs ---- */
 .batch-form {
 	margin-right: 65px;
