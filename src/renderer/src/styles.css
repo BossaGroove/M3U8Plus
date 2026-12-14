@@ -305,16 +305,22 @@ body,
   width: 120px;
 }
 
-.settings-tab .row-unit {
-  flex: none;
-  margin-left: -4px;
-  color: #606266;
-  font-size: 14px;
+/* The help icon after a label: its explanation shows as a tooltip on hover or focus. */
+.settings-tab .row-help {
+  margin-left: 4px;
+  vertical-align: -2px;
+  color: #c0c4cc;
+  cursor: help;
+  outline: none;
 }
 
-.settings-tab .row-hint {
-  color: #909399;
-  font-size: 12px;
+.settings-tab .row-help:hover,
+.settings-tab .row-help:focus-visible {
+  color: var(--el-color-primary);
+}
+
+.settings-tip {
+  max-width: 320px;
   line-height: 1.5;
 }
 

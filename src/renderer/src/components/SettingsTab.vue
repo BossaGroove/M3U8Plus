@@ -5,6 +5,7 @@ import { CONCURRENT_DOWNLOADS, CONNECTIONS_PER_DOWNLOAD, SEGMENT_RETRIES, SEGMEN
 import { api } from '../api'
 import { useConfig } from '../composables/useConfig'
 import { useT } from '../i18n'
+import SettingLabel from './SettingLabel.vue'
 
 const t = useT()
 const { config, chooseSaveDir, saveProxy, saveLanguage, saveMaxDownloads, saveConnections, saveSegmentTimeout, saveSegmentRetries } = useConfig()
@@ -13,7 +14,7 @@ const { config, chooseSaveDir, saveProxy, saveLanguage, saveMaxDownloads, saveCo
 <template>
   <div class="settings-tab">
     <div class="form-row">
-      <span class="row-label">{{ t('settings.language') }}</span>
+      <SettingLabel :label="t('settings.language')" />
       <div class="row-body">
         <el-select v-model="config.language" class="language-select" @change="saveLanguage">
           <el-option value="system" :label="`${t('settings.followSystem')} (${LOCALE_NAMES[config.systemLocale]})`" />
@@ -22,14 +23,14 @@ const { config, chooseSaveDir, saveProxy, saveLanguage, saveMaxDownloads, saveCo
       </div>
     </div>
     <div class="form-row">
-      <span class="row-label">{{ t('settings.saveDir') }}</span>
+      <SettingLabel :label="t('settings.saveDir')" />
       <div class="row-body">
         <el-input v-model="config.config_save_dir" class="row-field" :placeholder="t('settings.saveDirPlaceholder')" readonly />
         <el-button type="primary" :icon="FolderOpened" @click="chooseSaveDir">{{ t('settings.browse') }}</el-button>
       </div>
     </div>
     <div class="form-row">
-      <span class="row-label">{{ t('settings.maxDownloads') }}</span>
+      <SettingLabel :label="t('settings.maxDownloads')" :hint="t('settings.maxDownloadsHint')" />
       <div class="row-body">
         <el-input-number
           v-model="config.maxConcurrentDownloads"
@@ -40,11 +41,10 @@ const { config, chooseSaveDir, saveProxy, saveLanguage, saveMaxDownloads, saveCo
           step-strictly
           @change="saveMaxDownloads"
         />
-        <span class="row-hint">{{ t('settings.maxDownloadsHint') }}</span>
       </div>
     </div>
     <div class="form-row">
-      <span class="row-label">{{ t('settings.connections') }}</span>
+      <SettingLabel :label="t('settings.connections')" :hint="t('settings.connectionsHint')" />
       <div class="row-body">
         <el-input-number
           v-model="config.connectionsPerDownload"
@@ -55,11 +55,10 @@ const { config, chooseSaveDir, saveProxy, saveLanguage, saveMaxDownloads, saveCo
           step-strictly
           @change="saveConnections"
         />
-        <span class="row-hint">{{ t('settings.connectionsHint') }}</span>
       </div>
     </div>
     <div class="form-row">
-      <span class="row-label">{{ t('settings.segmentTimeout') }}</span>
+      <SettingLabel :label="t('settings.segmentTimeout')" :hint="t('settings.segmentTimeoutHint')" />
       <div class="row-body">
         <el-input-number
           v-model="config.segmentTimeout"
@@ -69,12 +68,10 @@ const { config, chooseSaveDir, saveProxy, saveLanguage, saveMaxDownloads, saveCo
           :step="5"
           @change="saveSegmentTimeout"
         />
-        <span class="row-unit">{{ t('settings.seconds') }}</span>
-        <span class="row-hint">{{ t('settings.segmentTimeoutHint') }}</span>
       </div>
     </div>
     <div class="form-row">
-      <span class="row-label">{{ t('settings.segmentRetries') }}</span>
+      <SettingLabel :label="t('settings.segmentRetries')" :hint="t('settings.segmentRetriesHint')" />
       <div class="row-body">
         <el-input-number
           v-model="config.segmentRetries"
@@ -85,17 +82,16 @@ const { config, chooseSaveDir, saveProxy, saveLanguage, saveMaxDownloads, saveCo
           step-strictly
           @change="saveSegmentRetries"
         />
-        <span class="row-hint">{{ t('settings.segmentRetriesHint') }}</span>
       </div>
     </div>
     <div class="form-row">
-      <span class="row-label">{{ t('settings.proxy') }}</span>
+      <SettingLabel :label="t('settings.proxy')" />
       <div class="row-body">
         <el-input v-model="config.config_proxy" class="row-field" :placeholder="t('settings.proxyPlaceholder')" @change="saveProxy" />
       </div>
     </div>
     <div class="form-row">
-      <span class="row-label">{{ t('settings.logs') }}</span>
+      <SettingLabel :label="t('settings.logs')" />
       <div class="row-body">
         <el-button type="primary" :icon="View" @click="api.invoke('shell:open-log-dir')">{{ t('settings.openLogs') }}</el-button>
       </div>
