@@ -80,6 +80,12 @@ export function getTheme(): Theme {
 	return isTheme(value) ? value : 'light'
 }
 
+/**
+ * The save folder: the one chosen in Settings, else the system's Downloads folder. Without a choice, task folders
+ * used to go to <app path>/download, inside the app bundle when packaged (D22).
+ */
+export const getSaveDir = (): string => settings.get('SaveVideoDir') || app.getPath('downloads')
+
 /** Whether new downloads start right away (on unless switched off). */
 export const getStartImmediately = (): boolean => settings.get('startImmediately') !== false
 

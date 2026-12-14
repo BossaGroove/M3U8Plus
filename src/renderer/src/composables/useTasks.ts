@@ -24,9 +24,6 @@ watch(tasks, (list) => {
 	if (focused.value !== null && !ids.has(focused.value)) focused.value = selected.value[selected.value.length - 1] ?? null
 })
 
-/** Headers and "delete TS after merge" are shared by the new-task dialog and the batch tab. */
-const sharedForm = ref({ headers: '', taskIsDelTs: true })
-
 /** Called with each task added while the window is open (the list scrolls it into view). */
 const addedListeners = new Set<(task: VideoTask) => void>()
 
@@ -108,7 +105,6 @@ export function useTasks() {
 
 	return {
 		tasks,
-		sharedForm,
 		selected,
 		focused,
 		selectedTasks,

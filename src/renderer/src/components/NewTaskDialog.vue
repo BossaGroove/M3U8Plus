@@ -7,7 +7,6 @@ import { fileUrlFromPath, isFileUrl } from '../../../shared/fileUrl'
 import { fileNameProblem, normalizeFileName } from '../../../shared/fileName'
 import type { PlaylistVariant, Problem, TaskAddReply, VideoTask } from '../../../shared/types'
 import { api } from '../api'
-import { useTasks } from '../composables/useTasks'
 import { useT } from '../i18n'
 import { isWindows } from '../platform'
 import { describeProblem } from '../problems'
@@ -21,16 +20,20 @@ const visible = defineModel<boolean>({ required: true })
  */
 const props = defineProps<{ source?: string; task?: VideoTask | null }>()
 const t = useT()
-const { sharedForm } = useTasks()
 /** The download being edited (set when the dialog opens), or null when adding one. */
 const editing = ref<VideoTask | null>(null)
-/** Headers while editing: the task's own. Adding uses the ones shared with the Batch tab. */
+/**
+ * Headers and "Delete TS segments" for new downloads: this dialog's own, kept between openings (they used to be
+ * shared with the Batch tab, U3). While editing, the task's headers.
+ */
+const newHeaders = ref('')
+const deleteSegments = ref(true)
 const editHeaders = ref('')
 const headersText = computed({
-	get: () => (editing.value ? editHeaders.value : sharedForm.value.headers),
+	get: () => (editing.value ? editHeaders.value : newHeaders.value),
 	set: (value: string) => {
 		if (editing.value) editHeaders.value = value
-		else sharedForm.value.headers = value
+		else newHeaders.value = value
 	}
 })
 /** Editing leaves New Download's own Custom Key and URL Prefix as they were. */
@@ -172,10 +175,10 @@ async function submit(): Promise<void> {
 			? await api.invoke('tasks:edit', { id: task.id, url, headers: editHeaders.value, myKeyIV: customKey, fileName: name, url_prefix: urlPrefix.value })
 			: await api.invoke('tasks:add', {
 					url,
-					headers: sharedForm.value.headers,
+					headers: newHeaders.value,
 					myKeyIV: customKey,
 					fileName: name,
-					taskIsDelTs: sharedForm.value.taskIsDelTs,
+					taskIsDelTs: deleteSegments.value,
 					url_prefix: urlPrefix.value
 				})
 		if (reply.problem) {
@@ -258,7 +261,7 @@ async function submit(): Promise<void> {
 				<el-input v-model="myKeyIV" :placeholder="t('newTask.keyPlaceholder')" @input="keyInvalid = false" />
 			</el-form-item>
 			<el-form-item v-if="!editing" :label="t('newTask.afterMerge')">
-				<el-checkbox v-model="sharedForm.taskIsDelTs">{{ t('newTask.deleteSegments') }}</el-checkbox>
+				<el-checkbox v-model="deleteSegments" class="delete-segments">{{ t('newTask.deleteSegments') }}</el-checkbox>
 			</el-form-item>
 		</el-form>
 		<template #footer>

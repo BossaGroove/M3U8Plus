@@ -5,7 +5,7 @@ import { CookieJar } from 'tough-cookie'
 import type { DownloadInput, VideoTask } from '../../shared/types'
 import { FfmpegProcess, resolveFfmpegPath } from '../ffmpeg'
 import { logger } from '../logger'
-import { getConnectionsPerDownload, getDefaultQuality, getSegmentRetries, settings } from '../settings'
+import { getConnectionsPerDownload, getDefaultQuality, getSaveDir, getSegmentRetries } from '../settings'
 import { isCertificateCode } from '../http'
 import { formatDateTime, segmentFileName } from '../util'
 import { sendToRenderer } from '../windows'
@@ -428,7 +428,7 @@ async function downloadAndMerge(video: VideoTask, download: ActiveDownload): Pro
 	sendToRenderer('task-notify-end', video)
 
 	const outPath = path.join(dir, safeName + '.mp4')
-	const finalPath = path.join(settings.get('SaveVideoDir'), safeName + '.mp4')
+	const finalPath = path.join(getSaveDir(), safeName + '.mp4')
 	const ffmpegPath = resolveFfmpegPath()
 	if (!fs.existsSync(ffmpegPath)) {
 		video.videopath = outPath

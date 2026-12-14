@@ -34,8 +34,15 @@ function cleanOldLogs(): void {
 }
 cleanOldLogs()
 
+/**
+ * Log files have a size limit (D29: they grew forever): all.log is renamed all1.log at 5 MB (all2.log is the
+ * oldest kept), error.log at 1 MB. Packaged builds log from info up; development builds include debug lines.
+ */
+const ALL_LOG_BYTES = 5 * 1024 * 1024
+const ERROR_LOG_BYTES = 1024 * 1024
+
 export const logger = winston.createLogger({
-	level: 'debug',
+	level: app.isPackaged ? 'info' : 'debug',
 	format: winston.format.combine(
 		winston.format.timestamp({ format: 'YYYY-MM-DD HH:mm:ss' }),
 		// Every line goes through redactText: URLs keep their host and path, never query values (D21).
@@ -45,10 +52,9 @@ export const logger = winston.createLogger({
 			)
 		)
 	),
-	// TODO(bug D29): no size limit or rotation for the log files; debug level in packaged builds.
 	transports: [
 		new winston.transports.Console(),
-		new winston.transports.File({ filename: path.join(logDir, 'error.log'), level: 'error' }),
-		new winston.transports.File({ filename: path.join(logDir, 'all.log') })
+		new winston.transports.File({ filename: path.join(logDir, 'error.log'), level: 'error', maxsize: ERROR_LOG_BYTES, maxFiles: 2, tailable: true }),
+		new winston.transports.File({ filename: path.join(logDir, 'all.log'), maxsize: ALL_LOG_BYTES, maxFiles: 3, tailable: true })
 	]
 })

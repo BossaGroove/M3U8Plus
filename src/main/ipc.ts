@@ -18,7 +18,7 @@ import { logDir, logger } from './logger'
 import { takeRecoveredFiles } from './recovery'
 import { testBackground } from './testMode'
 import { headerNames } from './redact'
-import { getConnectionsPerDownload, getDefaultQuality, getMaxConcurrentDownloads, getSegmentRetries, getSegmentTimeout, getStartImmediately, getTheme, settings } from './settings'
+import { getConnectionsPerDownload, getDefaultQuality, getMaxConcurrentDownloads, getSaveDir, getSegmentRetries, getSegmentTimeout, getStartImmediately, getTheme, settings } from './settings'
 import { addDefaultOriginReferer, parseHeaders } from './tasks/headers'
 import { startDownloadLive } from './tasks/live'
 import { mergeTsFiles } from './tasks/merge'
@@ -169,7 +169,8 @@ function findTask(id: unknown): VideoTask | undefined {
 
 function currentConfig(): ConfigDirReply {
 	return {
-		config_save_dir: settings.get('SaveVideoDir'),
+		// The folder downloads really go to: the chosen one, else the Downloads folder (D22).
+		config_save_dir: getSaveDir(),
 		config_ffmpeg: resolveFfmpegPath(),
 		config_proxy: settings.get('config_proxy'),
 		language: settings.get('language'),
@@ -468,11 +469,11 @@ export function registerIpcHandlers(onLanguageChange: (language: LanguageSetting
 	})
 
 	handle('dialog:choose-save-dir', async () => {
-		const saveDir = settings.get('SaveVideoDir')
+		const saveDir = getSaveDir()
 		logger.debug(`choose save dir, current: ${saveDir}`)
 		const result = await openDialog({
 			title: t('native.dialog.chooseSaveDir'),
-			defaultPath: saveDir || '',
+			defaultPath: saveDir,
 			properties: ['openDirectory', 'createDirectory']
 		})
 		if (result.canceled || result.filePaths.length !== 1) return null

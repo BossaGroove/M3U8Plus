@@ -1,23 +1,17 @@
 import fs from 'node:fs'
 import path from 'node:path'
-import { app } from 'electron'
 import { nameKey } from '../../shared/fileName'
 import { isFinished } from '../../shared/tasks'
 import type { Problem } from '../../shared/types'
-import { settings } from '../settings'
+import { getSaveDir } from '../settings'
 import { getTasks } from './state'
 
 /**
- * Folder a task downloads into: <save folder>/<file name>. A finished on-demand video
- * goes next to it as <save folder>/<file name>.mp4.
- * The UI refuses to start a task without a save folder; the fallback below is
- * kept from the original app.
+ * Folder a task downloads into: <save folder>/<file name> (the Downloads folder when none was chosen). A finished
+ * on-demand video goes next to it as <save folder>/<file name>.mp4.
  */
 export function taskDir(fileName: string): string {
-	const saveDir = settings.get('SaveVideoDir')
-	if (saveDir) return path.join(saveDir, fileName)
-	// TODO(bug D22): this fallback is inside the app (bundle) when packaged.
-	return path.join(app.getAppPath().replace(/resources\\app\.asar$/g, ''), 'download', fileName)
+	return path.join(getSaveDir(), fileName)
 }
 
 /** The file name a task's video takes: its folder's name (older records: the name with characters stripped). */

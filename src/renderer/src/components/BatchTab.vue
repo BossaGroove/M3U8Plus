@@ -6,7 +6,6 @@ import { CSV_FILE_MAX_MB, checkEntries, parseCsvFile, parseSources, toSourcesLin
 import type { Problem } from '../../../shared/types'
 import { api } from '../api'
 import { useConfig } from '../composables/useConfig'
-import { useTasks } from '../composables/useTasks'
 import { useT } from '../i18n'
 import { isWindows } from '../platform'
 import ProblemsDialog from './ProblemsDialog.vue'
@@ -14,7 +13,10 @@ import SettingLabel from './SettingLabel.vue'
 
 const t = useT()
 const { requireSaveDir } = useConfig()
-const { sharedForm } = useTasks()
+// This tab's own headers and "Delete TS segments", kept while the app runs (they used to be shared with New
+// Download, U3).
+const headers = ref('')
+const deleteSegments = ref(true)
 const sources = ref('')
 const fileInput = ref<HTMLInputElement>()
 
@@ -42,8 +44,8 @@ async function submit(): Promise<void> {
 
 	const reply = await api.invoke('tasks:add-batch', {
 		entries: checked.entries,
-		headers: sharedForm.value.headers,
-		taskIsDelTs: sharedForm.value.taskIsDelTs
+		headers: headers.value,
+		taskIsDelTs: deleteSegments.value
 	})
 	if (reply.problems?.length) return showProblems(t('batch.problemsTitle'), reply.problems)
 	// Added: the sources are done with. On problems they stay, to be fixed.
@@ -92,10 +94,10 @@ async function importCsv(event: Event): Promise<void> {
 			<input ref="fileInput" type="file" accept=".csv,text/csv" class="file-input" @change="importCsv" />
 		</el-form-item>
 		<el-form-item :label="t('newTask.headers')">
-			<el-input v-model="sharedForm.headers" type="textarea" :rows="4" :placeholder="t('newTask.headersPlaceholder')" />
+			<el-input v-model="headers" class="batch-headers" type="textarea" :rows="4" :placeholder="t('newTask.headersPlaceholder')" />
 		</el-form-item>
 		<el-form-item :label="t('newTask.afterMerge')">
-			<el-checkbox v-model="sharedForm.taskIsDelTs">{{ t('newTask.deleteSegments') }}</el-checkbox>
+			<el-checkbox v-model="deleteSegments" class="delete-segments">{{ t('newTask.deleteSegments') }}</el-checkbox>
 		</el-form-item>
 		<el-form-item>
 			<el-button type="primary" class="wide-button download-all" @click="submit">{{ t('batch.start') }}</el-button>

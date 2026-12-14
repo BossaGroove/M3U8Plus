@@ -3,14 +3,14 @@ import path from 'node:path'
 import type { MergeTsRequest } from '../../shared/types'
 import { FfmpegProcess, resolveFfmpegPath } from '../ffmpeg'
 import { logger } from '../logger'
-import { settings } from '../settings'
+import { getSaveDir } from '../settings'
 import { errorMessage } from '../util'
 import { sendToRenderer } from '../windows'
 
 /** Merge tab: concatenates user-selected .ts files into one MP4. */
 export async function mergeTsFiles(task: MergeTsRequest): Promise<void> {
 	const name = task.name || String(Date.now())
-	const dir = path.join(settings.get('SaveVideoDir'), name)
+	const dir = path.join(getSaveDir(), name)
 	fs.mkdirSync(dir, { recursive: true })
 	const outPath = path.join(dir, `${Date.now()}.mp4`)
 
