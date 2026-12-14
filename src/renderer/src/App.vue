@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Close, Setting } from '@element-plus/icons-vue'
+import { Close } from '@element-plus/icons-vue'
 import { onMounted } from 'vue'
 import { api } from './api'
 import BatchTab from './components/BatchTab.vue'
@@ -31,7 +31,6 @@ function hideWindow(): void {
 			<header class="app-header">
 				<div class="title">M3U8 Plus v{{ version }}</div>
 				<div class="system-tool">
-					<el-button class="tool-button" :icon="Setting" :title="t('header.settings')" @click="activeTab = 'setting'" />
 					<el-button class="tool-button hide-button" :icon="Close" :title="t('header.hide')" @click="hideWindow" />
 				</div>
 			</header>
