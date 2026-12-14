@@ -70,7 +70,9 @@
 			"pausedAt": "一時停止中（{percent}%）",
 			"legacyText": "{text}",
 			"notStarted": "未開始",
-			"initFailed": "失敗：初期化セクションをダウンロードできませんでした"
+			"initFailed": "失敗：初期化セクションをダウンロードできませんでした",
+			"throttled": "サーバーの要求で減速中：{seconds} 秒待機",
+			"rateLimited": "失敗：サーバーがリクエストを制限し続けました（HTTP 429）"
 		},
 		"progress": {
 			"speedKB": "{value} KB/s",

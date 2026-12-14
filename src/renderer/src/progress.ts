@@ -72,6 +72,8 @@ export function statusText(t: Translate, task: VideoTask): string {
 	const { key, params = {} } = task.status
 	if (key === 'pausedAt') return t('task.status.pausedAt', { percent: percentOf(task) ?? 0 })
 	if (key === 'liveRecording') return t('task.status.liveRecording', { time: clock(numberOf(params.seconds) ?? 0) })
+	// Waiting because the server asked to slow down (HTTP 429).
+	if (key === 'downloading' && numberOf(params.waiting)) return t('task.status.throttled', { seconds: numberOf(params.waiting) ?? 0 })
 	return t(`task.status.${key}`, params)
 }
 

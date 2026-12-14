@@ -70,7 +70,9 @@
 			"pausedAt": "Paused at {percent}%",
 			"legacyText": "{text}",
 			"notStarted": "Not started",
-			"initFailed": "Failed: the init section could not be downloaded"
+			"initFailed": "Failed: the init section could not be downloaded",
+			"throttled": "Slowed down by the server: waiting {seconds} s",
+			"rateLimited": "Failed: the server kept limiting requests (HTTP 429)"
 		},
 		"progress": {
 			"speedKB": "{value} KB/s",

@@ -76,8 +76,15 @@ export async function fetchInit(map: SegmentMap, n: number, options: InitJobOpti
 		...(map.byterange ? { range: { offset: map.byterange.offset ?? 0, length: map.byterange.length } } : {})
 	})
 	let result: SegmentResult = 'retry'
-	for (let attempt = 1; attempt <= 3; attempt++) {
+	for (let attempt = 1, throttles = 0; attempt <= 3; attempt++) {
 		result = await job.run()
+		// Asked to slow down (429): wait as asked, without counting it, up to ten times.
+		if (result === 'throttled' && throttles++ < 10) {
+			attempt--
+			await new Promise((resolve) => setTimeout(resolve, job.retryAfterMs ?? 2000 * throttles))
+			if (options.signal.aborted) return { result: 'aborted', certificateCode: '' }
+			continue
+		}
 		if (result !== 'retry') break
 		logger.info(`init section ${n + 1}: attempt ${attempt} failed`)
 		await new Promise((resolve) => setTimeout(resolve, 1000 * attempt))

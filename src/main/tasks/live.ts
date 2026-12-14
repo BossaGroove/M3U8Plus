@@ -125,9 +125,15 @@ export async function startDownloadLive(input: DownloadInput, jar?: CookieJar): 
 						video.bytes = (video.bytes ?? 0) + bytes
 					}
 				})
-				for (let attempt = 0; attempt < 3; attempt++) {
+				for (let attempt = 0, throttles = 0; attempt < 3; attempt++) {
 					if (!running.get(id)) break
 					const result = await job.run()
+					// Asked to slow down (429): wait as asked, without counting it, up to ten times.
+					if (result === 'throttled' && throttles++ < 10) {
+						attempt--
+						await sleep(job.retryAfterMs ?? 2000 * throttles)
+						continue
+					}
 					if (result === 'keyInvalid' || result === 'certificateInvalid') {
 						stopStatus = result === 'keyInvalid' ? { key: 'keyInvalid' } : { key: 'certificateInvalid', params: { code: job.certificateCode } }
 						running.set(id, false)

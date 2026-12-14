@@ -331,13 +331,23 @@ async function downloadAndMerge(video: VideoTask, download: ActiveDownload): Pro
 	const progress = new VideoProgress(items.map((item) => item.segment.duration))
 	const meter = new RateMeter()
 	download.percent = () => progress.percent(countDownloaded, countSeg)
+	// Rate limiting (HTTP 429): until when the download waits (see throttle below).
+	let throttledUntil = 0
 	const report = (): void => {
 		if (!video.success || download.stopping) return
 		const speed = meter.rate()
 		const left = progress.secondsLeft(speed)
+		const waiting = Math.ceil((throttledUntil - Date.now()) / 1000)
 		video.status = {
 			key: 'downloading',
-			params: { done: countDownloaded, total: countSeg, percent: progress.percent(countDownloaded, countSeg), ...(speed === undefined ? {} : { speed: Math.round(speed) }), ...(left === undefined ? {} : { left }) }
+			params: {
+				done: countDownloaded,
+				total: countSeg,
+				percent: progress.percent(countDownloaded, countSeg),
+				...(speed === undefined ? {} : { speed: Math.round(speed) }),
+				...(left === undefined ? {} : { left }),
+				...(waiting > 0 ? { waiting } : {})
+			}
 		}
 		sendToRenderer('task-notify-update', video)
 	}
@@ -371,6 +381,9 @@ async function downloadAndMerge(video: VideoTask, download: ActiveDownload): Pro
 		() => {
 			for (const timer of retryTimers) clearTimeout(timer)
 			retryTimers.clear()
+			// A queue paused for a rate limit would never go idle: let what's in flight end.
+			queue.clear()
+			queue.start()
 			wake?.()
 		},
 		{ once: true }
@@ -395,7 +408,35 @@ async function downloadAndMerge(video: VideoTask, download: ActiveDownload): Pro
 		sendToRenderer('task-notify-end', video)
 		saveTasks()
 	}
+	// Rate limiting (HTTP 429, or 503 with Retry-After): not a failed attempt. The download waits as long as the
+	// server asked (else 2, 4, 8… up to 60 s), goes on with half the connections, and adds one back after every five
+	// segments. Ten minutes without a single segment ends it as rateLimited (Retry applies).
+	let throttleRounds = 0
+	let sinceThrottle = 0
+	let lastSegmentAt = Date.now()
 	type Item = (typeof items)[number]
+	const throttle = (job: SegmentJob, item: Item, order: number): void => {
+		const now = Date.now()
+		if (now - lastSegmentAt > 10 * 60_000) return stopWith({ key: 'rateLimited' })
+		// The first 429 of a burst sets the wait; those still in flight just go back in line.
+		if (now >= throttledUntil) {
+			throttleRounds++
+			sinceThrottle = 0
+			queue.concurrency = Math.max(1, Math.floor(queue.concurrency / 2))
+			const wait = job.retryAfterMs ?? Math.min(60_000, 1000 * 2 ** throttleRounds)
+			throttledUntil = now + wait
+			queue.pause()
+			const timer = setTimeout(() => {
+				retryTimers.delete(timer)
+				if (!signal.aborted) queue.start()
+				wake?.()
+			}, wait)
+			retryTimers.add(timer)
+			logger.info(`rate limited (HTTP 429): waiting ${Math.round(wait / 1000)} s, then ${queue.concurrency} connections`)
+			report()
+		}
+		if (!signal.aborted) void queue.add(() => runJob(job, item, order))
+	}
 	const runJob = async (job: SegmentJob, item: Item, order: number): Promise<void> => {
 		const { idx, segment } = item
 		const uri = segment.uri
@@ -404,7 +445,13 @@ async function downloadAndMerge(video: VideoTask, download: ActiveDownload): Pro
 		const result = await job.run().finally(() => download.inFlight.delete(idx))
 		if (result === 'keyInvalid') return stopWith({ key: 'keyInvalid' })
 		if (result === 'certificateInvalid') return stopWith({ key: 'certificateInvalid', params: { code: job.certificateCode } })
+		if (result === 'throttled') return throttle(job, item, order)
 		if (result === 'done') {
+			lastSegmentAt = Date.now()
+			if (throttleRounds > 0 && queue.concurrency < getConnectionsPerDownload() && ++sinceThrottle >= 5) {
+				queue.concurrency++
+				sinceThrottle = 0
+			}
 			countDownloaded++
 			if (!item.prefix) video.segment_downloaded = ++videoDownloaded
 			progress.segmentDone(order, fs.statSync(path.join(dir, item.file)).size)

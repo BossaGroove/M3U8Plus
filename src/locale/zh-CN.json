@@ -70,7 +70,9 @@
 			"pausedAt": "已暂停于 {percent}%",
 			"legacyText": "{text}",
 			"notStarted": "未开始",
-			"initFailed": "失败：无法下载初始化片段"
+			"initFailed": "失败：无法下载初始化片段",
+			"throttled": "服务器要求放慢：等待 {seconds} 秒",
+			"rateLimited": "失败：服务器一直限制请求（HTTP 429）"
 		},
 		"progress": {
 			"speedKB": "{value} KB/s",

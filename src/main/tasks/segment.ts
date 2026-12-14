@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import type { Segment } from 'm3u8-parser'
 import type { CookieJar } from 'tough-cookie'
-import { downloadToFile, errorCode, isCertificateError } from '../http'
+import { downloadToFile, errorCode, isCertificateError, isRateLimited, retryAfterMs } from '../http'
 import { logger } from '../logger'
 import { joinUri, originOf, parentUriOf, segmentFileName } from '../util'
 import { KeyFormatError, type KeyStore } from './keys'
@@ -43,9 +43,10 @@ export interface SegmentJobOptions {
  * caller decides how often, from "Retries per Segment"). fatal: can never
  * succeed (a local file is missing). keyInvalid: the key can't be an AES-128 key,
  * so no segment can be decrypted. certificateInvalid: the server's HTTPS certificate
- * was refused (`certificateCode`). aborted: the task was paused or deleted.
+ * was refused (`certificateCode`). throttled: the server asks to slow down (HTTP 429; `retryAfterMs` if it said
+ * how long); not a failed attempt. aborted: the task was paused or deleted.
  */
-export type SegmentResult = 'done' | 'retry' | 'fatal' | 'keyInvalid' | 'certificateInvalid' | 'aborted'
+export type SegmentResult = 'done' | 'retry' | 'throttled' | 'fatal' | 'keyInvalid' | 'certificateInvalid' | 'aborted'
 
 /**
  * Downloads (or copies) one segment into the task folder, decrypting it when the
@@ -61,6 +62,8 @@ export class SegmentJob {
 	attempts = 0
 	/** Why the certificate was refused, after a certificateInvalid result. */
 	certificateCode = ''
+	/** How long the server asked to wait, after a throttled result (Retry-After), if it said. */
+	retryAfterMs: number | undefined
 
 	constructor(private readonly opts: SegmentJobOptions) {}
 
@@ -103,6 +106,12 @@ export class SegmentJob {
 			} catch (error) {
 				if (signal.aborted) return 'aborted'
 				logger.error(error)
+				if (isRateLimited(error)) {
+					// Asked to slow down: not one of the attempts Retries per Segment counts.
+					this.attempts--
+					this.retryAfterMs = retryAfterMs(error)
+					return 'throttled'
+				}
 				return this.certificateRefused(error) ?? 'retry'
 			}
 			// An empty download is a failed attempt, never a segment (was D12).

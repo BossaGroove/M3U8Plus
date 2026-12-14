@@ -70,7 +70,9 @@
 			"pausedAt": "Pausiert bei {percent} %",
 			"legacyText": "{text}",
 			"notStarted": "Nicht gestartet",
-			"initFailed": "Fehlgeschlagen: Der Initialisierungsabschnitt konnte nicht geladen werden"
+			"initFailed": "Fehlgeschlagen: Der Initialisierungsabschnitt konnte nicht geladen werden",
+			"throttled": "Vom Server gebremst: {seconds} s warten",
+			"rateLimited": "Fehlgeschlagen: Der Server hat Anfragen weiter begrenzt (HTTP 429)"
 		},
 		"progress": {
 			"speedKB": "{value} KB/s",

@@ -98,6 +98,24 @@ export function errorStatus(error: unknown): number | undefined {
 	return error instanceof HTTPError ? error.response.statusCode : undefined
 }
 
+/**
+ * The server asks this client to slow down: HTTP 429 (Too Many Requests), or 503 with a Retry-After. Not a broken
+ * segment: the download waits and uses fewer connections (see vod.ts).
+ */
+export function isRateLimited(error: unknown): boolean {
+	const status = errorStatus(error)
+	return status === 429 || (status === 503 && retryAfterMs(error) !== undefined)
+}
+
+/** The response's Retry-After (seconds, or an HTTP date) in ms, kept between 1 s and 2 min; undefined if none. */
+export function retryAfterMs(error: unknown): number | undefined {
+	if (!(error instanceof HTTPError)) return undefined
+	const value = error.response.headers['retry-after']
+	if (typeof value !== 'string' || !value.trim()) return undefined
+	const ms = /^\d+$/.test(value.trim()) ? Number(value) * 1000 : Date.parse(value) - Date.now()
+	return Number.isFinite(ms) ? Math.min(120_000, Math.max(1000, ms)) : undefined
+}
+
 /** Network error code of a failed request (e.g. ENOTFOUND, ETIMEDOUT), or undefined. */
 export function errorCode(error: unknown): string | undefined {
 	return error instanceof RequestError && !(error instanceof HTTPError) ? error.code : undefined

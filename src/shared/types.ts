@@ -37,6 +37,7 @@ export type TaskStatusKey =
 	/** A segment kept failing: {segment} (1-based) after {attempts} attempts. Retry continues the download. */
 	| 'segmentFailedAt'
 	| 'initFailed'
+	| 'rateLimited'
 	/** Paused before its playlist was loaded (no progress to show). */
 	| 'paused'
 	/** Paused with {done, total} segments complete on disk; Resume fetches the rest. */
