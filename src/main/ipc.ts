@@ -16,6 +16,7 @@ import { isCertificateCode, setAllowInvalidCertificates, setProxy, setRequestTim
 import { currentLocale, systemLocale, t } from './i18n'
 import { logDir, logger } from './logger'
 import { takeRecoveredFiles } from './recovery'
+import { testBackground } from './testMode'
 import { headerNames } from './redact'
 import { getConnectionsPerDownload, getDefaultQuality, getMaxConcurrentDownloads, getSegmentRetries, getSegmentTimeout, getStartImmediately, getTheme, settings } from './settings'
 import { addDefaultOriginReferer, parseHeaders } from './tasks/headers'
@@ -102,18 +103,25 @@ function listDir(dir: string): string[] {
 	}
 }
 
-/** Opens a folder in Finder/Explorer, falling back to revealing its first file. */
-function showDirInExplorer(dir: string): void {
-	// TODO(bug D23): use shell.openPath(dir); openExternal with a plain path only works via the fallback.
-	shell.openExternal(dir).catch((reason: unknown) => {
-		logger.error(`openExternal Error:${dir} ${String(reason)}`)
-		try {
-			const files = fs.readdirSync(dir)
-			shell.showItemInFolder(files.length ? path.join(dir, files[0]) : dir)
-		} catch (error) {
-			logger.error(error)
-		}
-	})
+/**
+ * Opens a folder in Finder / Explorer (`shell.openPath`; it used `openExternal` with a plain path, which failed
+ * and only its fallback, revealing the first file, worked: D23). A folder that's gone (deleted after merging)
+ * opens its nearest parent that exists; something that isn't a folder is only revealed, never opened (so this
+ * can't launch a program). Returns what was opened. Test instances don't open anything: Finder would take the
+ * focus (see testMode.ts).
+ */
+async function showDirInExplorer(dir: string): Promise<string> {
+	let target = path.resolve(dir)
+	while (!fs.existsSync(target) && path.dirname(target) !== target) target = path.dirname(target)
+	logger.info(`open folder: ${target}`)
+	if (testBackground) return target
+	if (!fs.statSync(target, { throwIfNoEntry: false })?.isDirectory()) {
+		shell.showItemInFolder(target)
+		return target
+	}
+	const error = await shell.openPath(target)
+	if (error) logger.error(`open folder ${target}: ${error}`)
+	return target
 }
 
 /** Stops a task and removes it; `deleteFiles` also deletes an on-demand task's files. */
@@ -434,7 +442,7 @@ export function registerIpcHandlers(onLanguageChange: (language: LanguageSetting
 
 	handle('shell:open-dir', (_event, dir) => {
 		assertString(dir, 'dir')
-		showDirInExplorer(dir)
+		return showDirInExplorer(dir)
 	})
 
 	handle('shell:open-log-dir', () => showDirInExplorer(logDir))

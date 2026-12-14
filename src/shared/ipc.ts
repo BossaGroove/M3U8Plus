@@ -55,8 +55,9 @@ export interface InvokeChannels {
 	/** Full paths of the .ts files in a folder (for a folder dropped on the merge tab). */
 	'fs:list-ts': [[dir: string], string[]]
 	'merge:start': [[request: MergeTsRequest], void]
-	'shell:open-dir': [[dir: string], void]
-	'shell:open-log-dir': [[], void]
+	/** Opens the folder (or its nearest existing parent) in Finder / Explorer; returns what was opened. */
+	'shell:open-dir': [[dir: string], string]
+	'shell:open-log-dir': [[], string]
 	/** Saved files that were damaged at launch and set aside; each is returned once. */
 	'app:recovered-files': [[], RecoveredFile[]]
 	'player:open': [[videoPath: string], void]

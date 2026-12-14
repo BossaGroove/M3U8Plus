@@ -9,7 +9,7 @@ const savedHeight = ref(Number(localStorage.getItem(HEIGHT_KEY)) || 0)
 </script>
 
 <script setup lang="ts">
-import { Close } from '@element-plus/icons-vue'
+import { Close, FolderOpened } from '@element-plus/icons-vue'
 import { computed, onBeforeUnmount, onMounted, watch } from 'vue'
 import type { TaskDetails, VideoTask } from '../../../shared/types'
 import { api } from '../api'
@@ -138,7 +138,7 @@ const request = computed(() => {
 // Whenever the task has a video file (older records with a text status included), as the row's Play button was.
 const playable = computed(() => !!props.task.videopath)
 const play = (): Promise<void> => api.invoke('player:open', props.task.videopath)
-const openFolder = (): Promise<void> => api.invoke('shell:open-dir', props.task.dir)
+const openFolder = async (): Promise<void> => void (await api.invoke('shell:open-dir', props.task.dir))
 
 // Drag the top edge (or use ↑ / ↓ on it) to make the panel taller or shorter; the height is remembered.
 const panel = ref<HTMLElement | null>(null)
@@ -220,7 +220,19 @@ function resizeByKey(event: KeyboardEvent): void {
 			<h3 class="details-heading">{{ t('details.information') }}</h3>
 			<dl class="details-grid">
 				<div v-for="field in information" :key="field.key" class="field" :class="`field-${field.key}`">
-					<dt class="field-label">{{ field.label }}</dt>
+					<dt class="field-label">
+						{{ field.label }}
+						<el-button
+							v-if="field.key === 'folder'"
+							class="folder-open"
+							text
+							circle
+							size="small"
+							:icon="FolderOpened"
+							:aria-label="t('taskList.openFolder')"
+							@click="openFolder"
+						/>
+					</dt>
 					<dd class="field-value" :title="field.value">{{ field.value }}</dd>
 				</div>
 			</dl>

@@ -494,6 +494,20 @@ html[data-platform='win32'] .app-header {
 	user-select: text;
 }
 
+/* File Name and Folder can be long: each has a row of its own. */
+.task-details .details-grid .field-file-name,
+.task-details .details-grid .field-folder {
+	grid-column: 1 / -1;
+}
+
+.task-details .field-label .folder-open {
+	width: 20px;
+	height: 20px;
+	margin: -2px 0 0 2px;
+	vertical-align: middle;
+	color: var(--brand-text);
+}
+
 .task-details .field-value.mono {
 	font-family: ui-monospace, Menlo, monospace;
 	font-size: 12px;
