@@ -109,9 +109,6 @@
 		"afterMerge": "結合後",
 		"deleteSegments": "TS セグメントを削除",
 		"ok": "OK",
-		"enterSource": "M3U8 のソースを入力してください",
-		"checking": "リンクを確認しています...",
-		"chooseQuality": "画質を選択してください",
 		"invalidSource": "正しい M3U8 の URL を入力するか、.m3u8 ファイルを読み込んでください"
 	},
 	"addTask": {

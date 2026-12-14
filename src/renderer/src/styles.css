@@ -545,6 +545,8 @@ html[data-platform='win32'] .app-header {
 	display: flex;
 	gap: 16px;
 	align-items: center;
+	/* OK stays on the right when there's no message (there's one only when something went wrong). */
+	justify-content: flex-end;
 }
 
 .dialog-message {

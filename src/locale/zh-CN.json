@@ -109,9 +109,6 @@
 		"afterMerge": "合并完成",
 		"deleteSegments": "删除TS片段",
 		"ok": "确 定",
-		"enterSource": "请输入M3U8视频源",
-		"checking": "正在检查链接...",
-		"chooseQuality": "请选择一种画质",
 		"invalidSource": "请输入正确的M3U8-URL或者导入(.m3u8)文件"
 	},
 	"addTask": {

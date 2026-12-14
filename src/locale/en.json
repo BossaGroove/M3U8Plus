@@ -109,9 +109,6 @@
 		"afterMerge": "After Merge",
 		"deleteSegments": "Delete TS segments",
 		"ok": "OK",
-		"enterSource": "Enter an M3U8 source",
-		"checking": "Checking the link...",
-		"chooseQuality": "Choose a quality",
 		"invalidSource": "Enter a valid M3U8 URL or import an .m3u8 file"
 	},
 	"addTask": {

@@ -109,9 +109,6 @@
 		"afterMerge": "Nach dem Zusammenfügen",
 		"deleteSegments": "TS-Segmente löschen",
 		"ok": "OK",
-		"enterSource": "Bitte eine M3U8-Quelle eingeben",
-		"checking": "Link wird geprüft...",
-		"chooseQuality": "Bitte eine Qualität wählen",
 		"invalidSource": "Bitte eine gültige M3U8-URL eingeben oder eine .m3u8-Datei importieren"
 	},
 	"addTask": {

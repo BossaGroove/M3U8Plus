@@ -49,8 +49,7 @@ const urlPrefix = ref('')
 const myKeyIV = ref('')
 const playlists = ref<PlaylistVariant[]>([])
 const playlistUri = ref('')
-/** Footer message, kept as a key so it follows language changes. */
-const messageKey = ref<'enterSource' | 'checking' | 'chooseQuality'>('enterSource')
+/** The source couldn't be checked: said in the footer (which is otherwise empty). */
 const failed = ref(false)
 const checking = ref(false)
 
@@ -58,7 +57,6 @@ const checking = ref(false)
 function onUrlChange(): void {
 	playlists.value = []
 	playlistUri.value = ''
-	messageKey.value = 'enterSource'
 	failed.value = false
 }
 
@@ -165,7 +163,6 @@ async function submit(): Promise<void> {
 	// The main process sends the variants with absolute URIs (relative ones resolved against the master).
 	if (playlistUri.value) url = playlistUri.value
 
-	messageKey.value = 'checking'
 	failed.value = false
 	refusal.value = ''
 	checking.value = true
@@ -183,19 +180,16 @@ async function submit(): Promise<void> {
 				})
 		if (reply.problem) {
 			nameProblem.value = reply.problem
-			messageKey.value = 'enterSource'
 			return
 		}
 		if (reply.code === 1 && reply.playlists?.length) {
 			playlists.value = reply.playlists
 			playlistUri.value = reply.preferred ?? reply.playlists[0].uri
-			messageKey.value = 'chooseQuality'
 			return
 		}
 		// Editing: a source that can't be used is said here, and the dialog stays open to fix it.
 		if (task && reply.code !== 0 && reply.messageKey) {
 			refusal.value = t(`addTask.${reply.messageKey}`, reply.params ?? {})
-			messageKey.value = 'enterSource'
 			return
 		}
 		visible.value = false
@@ -269,7 +263,7 @@ async function submit(): Promise<void> {
 		</el-form>
 		<template #footer>
 			<div class="dialog-footer">
-				<el-alert :title="refusal || (failed ? t('addTask.parseFailed') : t(`newTask.${messageKey}`))" type="error" :closable="false" class="dialog-message" />
+				<el-alert v-if="refusal || failed" :title="refusal || t('addTask.parseFailed')" type="error" :closable="false" class="dialog-message" />
 				<el-button type="primary" class="dialog-ok" :loading="checking" @click="submit">{{ t('newTask.ok') }}</el-button>
 			</div>
 		</template>

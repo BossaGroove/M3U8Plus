@@ -109,9 +109,6 @@
 		"afterMerge": "合併完成後",
 		"deleteSegments": "刪除 TS 片段",
 		"ok": "確定",
-		"enterSource": "請輸入 M3U8 影片來源",
-		"checking": "正在檢查連結...",
-		"chooseQuality": "請選擇畫質",
 		"invalidSource": "請輸入正確的 M3U8 URL，或匯入 .m3u8 檔案"
 	},
 	"addTask": {
