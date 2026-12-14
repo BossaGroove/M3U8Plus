@@ -298,7 +298,8 @@ html[data-platform='win32'] .app-header {
 	font-family: ui-monospace, Menlo, Consolas, monospace;
 }
 
-.language-select {
+.language-select,
+.quality-select {
 	width: 240px;
 }
 

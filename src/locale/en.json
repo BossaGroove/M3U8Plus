@@ -45,6 +45,7 @@
 			"segmentFailed": "Failed: a segment could not be downloaded after several attempts",
 			"segmentFailedAt": "Failed: segment {segment} could not be downloaded after {attempts} attempts",
 			"linkInvalid": "Download failed, please check the link",
+			"linkRefused": "Refused by the server (HTTP {status})",
 			"mergeFailed": "Merge failed, please try merging manually",
 			"liveRecording": "Recording live... [{count}]",
 			"liveFailed": "Finished, nothing was downloaded",
@@ -91,7 +92,9 @@
 		"vodQueued": "VOD stream parsed: {count} segments, duration {duration}. Added to the download queue.",
 		"liveReady": "Live stream parsed. Starting recording...",
 		"parseFailed": "Failed to parse the source!",
-		"batchAdded": "Batch added. Downloading..."
+		"batchAdded": "Batch added. Downloading...",
+		"playlistRefused": "The server refused the playlist (HTTP {status})",
+		"playlistUnreachable": "Couldn't reach the server ({code})"
 	},
 	"batch": {
 		"sources": "Sources",
@@ -158,6 +161,15 @@
 		"saveDir": "Save Folder",
 		"saveDirPlaceholder": "Click the button on the right to choose a folder",
 		"browse": "Browse",
+		"defaultQuality": "Default Quality",
+		"defaultQualityHint": "For streams that offer several qualities. If the chosen one isn't offered, the next better one is used, or the best there is.",
+		"qualities": {
+			"highest": "Always highest",
+			"2160p": "2160p (4K)",
+			"1080p": "1080p",
+			"720p": "720p",
+			"480p": "480p"
+		},
 		"maxDownloads": "Simultaneous Downloads",
 		"maxDownloadsHint": "How many downloads run at once. The rest wait in the queue; live recordings always start right away.",
 		"connections": "Connections per Download",

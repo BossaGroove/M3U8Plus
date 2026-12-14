@@ -12,6 +12,7 @@ import {
 	isTheme,
 	type Theme
 } from '../shared/types'
+import { isQuality, type Quality } from '../shared/quality'
 
 export interface Settings {
 	/** Folder downloads and merged videos are saved to. */
@@ -22,6 +23,8 @@ export interface Settings {
 	language: LanguageSetting
 	/** Light or dark theme (no "follow the system" option). */
 	theme: Theme
+	/** Which variant of a master playlist to download (see shared/quality.ts). */
+	defaultQuality: Quality
 	/** How many on-demand downloads run at the same time; the rest wait in the queue. */
 	maxConcurrentDownloads: number
 	/** How many segments each on-demand download fetches at the same time. */
@@ -42,6 +45,7 @@ export const settings = new Store<Settings>({
 		config_proxy: '',
 		language: 'system',
 		theme: 'light',
+		defaultQuality: 'highest',
 		maxConcurrentDownloads: CONCURRENT_DOWNLOADS.default,
 		connectionsPerDownload: CONNECTIONS_PER_DOWNLOAD.default,
 		segmentTimeout: SEGMENT_TIMEOUT.default,
@@ -53,6 +57,12 @@ export const settings = new Store<Settings>({
 export function getTheme(): Theme {
 	const value = settings.get('theme')
 	return isTheme(value) ? value : 'light'
+}
+
+/** The saved Default Quality, or "highest" if config.json holds something else. */
+export function getDefaultQuality(): Quality {
+	const value = settings.get('defaultQuality')
+	return isQuality(value) ? value : 'highest'
 }
 
 /** The saved limit, or the default if config.json holds something out of range. */

@@ -1,21 +1,23 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { app, dialog, ipcMain, shell, type IpcMainInvokeEvent, type OpenDialogOptions, type OpenDialogReturnValue } from 'electron'
+import { CookieJar } from 'tough-cookie'
 import type { InvokeArgs, InvokeChannel, InvokeResult } from '../shared/ipc'
-import { isConcurrentDownloads, isConnectionsPerDownload, isSegmentRetries, isSegmentTimeout, isTheme, type VideoTask, type ConfigDirReply, type DownloadInput, type MergeTsRequest, type Problem, type SourceEntry, type TaskAddBatchRequest, type TaskAddRequest } from '../shared/types'
+import { isConcurrentDownloads, isConnectionsPerDownload, isSegmentRetries, isSegmentTimeout, isTheme, type VideoTask, type ConfigDirReply, type DownloadInput, type MergeTsRequest, type Problem, type SourceEntry, type TaskAddBatchRequest, type TaskAddReply, type TaskAddRequest } from '../shared/types'
 import { checkEntries } from '../shared/batch'
 import { fileNameProblem, normalizeFileName } from '../shared/fileName'
 import { isLanguageSetting, type LanguageSetting, type Locale } from '../shared/i18n'
+import { isQuality } from '../shared/quality'
 import { ACTIVE_LIVE_STATUSES, ACTIVE_VOD_STATUSES, FAILED_VOD_STATUSES, PAUSED_STATUSES, isFinished } from '../shared/tasks'
 import { resolveFfmpegPath } from './ffmpeg'
 import { setProxy, setRequestTimeout } from './http'
 import { currentLocale, systemLocale, t } from './i18n'
 import { logDir, logger } from './logger'
-import { getConnectionsPerDownload, getMaxConcurrentDownloads, getSegmentRetries, getSegmentTimeout, getTheme, settings } from './settings'
+import { getConnectionsPerDownload, getDefaultQuality, getMaxConcurrentDownloads, getSegmentRetries, getSegmentTimeout, getTheme, settings } from './settings'
 import { addDefaultOriginReferer, parseHeaders } from './tasks/headers'
 import { startDownloadLive } from './tasks/live'
 import { mergeTsFiles } from './tasks/merge'
-import { loadPlaylist } from './tasks/playlist'
+import { loadPlaylist, PlaylistError } from './tasks/playlist'
 import { pumpQueue } from './tasks/queue'
 import { getTasks, removeTask, removeTasks, running } from './tasks/state'
 import { nameClash } from './tasks/taskDir'
@@ -122,6 +124,7 @@ function currentConfig(): ConfigDirReply {
 		locale: currentLocale(),
 		systemLocale: systemLocale(),
 		theme: getTheme(),
+		defaultQuality: getDefaultQuality(),
 		maxConcurrentDownloads: getMaxConcurrentDownloads(),
 		connectionsPerDownload: getConnectionsPerDownload(),
 		segmentTimeout: getSegmentTimeout(),
@@ -138,7 +141,7 @@ export function registerIpcHandlers(onLanguageChange: (language: LanguageSetting
 
 	handle('tasks:list', () => getTasks())
 
-	handle('tasks:add', async (_event, request) => {
+	handle('tasks:add', async (_event, request): Promise<TaskAddReply> => {
 		assertObject<TaskAddRequest>(request, 'request')
 		assertString(request.url, 'url')
 		assertString(request.fileName, 'fileName')
@@ -150,9 +153,20 @@ export function registerIpcHandlers(onLanguageChange: (language: LanguageSetting
 		const headers = parseHeaders(request.headers)
 		addDefaultOriginReferer(request.url.trim(), headers)
 
-		const { url, manifest } = await loadPlaylist(request.url.trim(), headers)
+		// The cookies these playlist requests collect also serve a live recording started from here.
+		const jar = new CookieJar()
+		let loaded: Awaited<ReturnType<typeof loadPlaylist>>
+		try {
+			loaded = await loadPlaylist(request.url.trim(), headers, { quality: getDefaultQuality(), jar })
+		} catch (error) {
+			if (!(error instanceof PlaylistError)) throw error
+			if (error.status) return { code: -1, messageKey: 'playlistRefused', params: { status: error.status } }
+			return { code: -1, messageKey: error.code ? 'playlistUnreachable' : 'parseFailed', params: { code: error.code ?? '' } }
+		}
+		const { url, manifest, masterUrl } = loaded
 		const input: DownloadInput = {
 			url,
+			...(masterUrl ? { masterUrl } : {}),
 			headers,
 			myKeyIV: request.myKeyIV,
 			fileName,
@@ -167,10 +181,11 @@ export function registerIpcHandlers(onLanguageChange: (language: LanguageSetting
 				const startedNow = queueDownload(input)
 				return { code: 0, messageKey: startedNow ? 'vodReady' : 'vodQueued', params: { count, duration: formatTime(duration) } }
 			}
-			run(startDownloadLive(input))
+			run(startDownloadLive(input, jar))
 			return { code: 0, messageKey: 'liveReady' }
 		}
-		if (manifest.playlists?.length) return { code: 1, playlists: manifest.playlists }
+		// A local master playlist: the dialog shows its qualities (absolute URIs), starting on the preferred one.
+		if (loaded.variants?.length) return { code: 1, playlists: loaded.variants, preferred: loaded.preferred }
 		return { code: -1, messageKey: 'parseFailed' }
 	})
 
@@ -242,6 +257,12 @@ export function registerIpcHandlers(onLanguageChange: (language: LanguageSetting
 		assertString(proxy, 'proxy')
 		settings.set('config_proxy', proxy)
 		setProxy(proxy)
+	})
+
+	handle('config:set-quality', (_event, quality) => {
+		if (!isQuality(quality)) throw new TypeError(`unknown quality: ${String(quality)}`)
+		settings.set('defaultQuality', quality)
+		return quality
 	})
 
 	handle('config:set-theme', (_event, theme) => {

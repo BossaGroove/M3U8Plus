@@ -1,3 +1,4 @@
+import type { Quality } from './quality'
 import type { LanguageSetting, Locale } from './i18n'
 import type {
 	ConfigDirReply,
@@ -40,6 +41,7 @@ export interface InvokeChannels {
 	'config:set-language': [[language: LanguageSetting], LanguageReply]
 	/** Saves the number of simultaneous downloads (CONCURRENT_DOWNLOADS range) and starts waiting tasks if slots opened. */
 	/** Saves the theme and applies it to every window and the native UI (also broadcast as theme-changed). */
+	'config:set-quality': [[quality: Quality], Quality]
 	'config:set-theme': [[theme: Theme], Theme]
 	'config:set-max-downloads': [[count: number], number]
 	/** Saves the connections per download (CONNECTIONS_PER_DOWNLOAD range); running downloads switch to it at once. */
@@ -95,6 +97,7 @@ export const INVOKE_CHANNELS: readonly InvokeChannel[] = [
 	'config:get',
 	'config:set-proxy',
 	'config:set-language',
+	'config:set-quality',
 	'config:set-theme',
 	'config:set-max-downloads',
 	'config:set-connections',

@@ -45,6 +45,7 @@
 			"segmentFailed": "Fehlgeschlagen: Ein Segment konnte nach mehreren Versuchen nicht geladen werden",
 			"segmentFailedAt": "Fehlgeschlagen: Segment {segment} konnte nach {attempts} Versuchen nicht geladen werden",
 			"linkInvalid": "Download fehlgeschlagen, bitte den Link prüfen",
+			"linkRefused": "Vom Server abgelehnt (HTTP {status})",
 			"mergeFailed": "Zusammenfügen fehlgeschlagen, bitte manuell zusammenfügen",
 			"liveRecording": "Live-Aufnahme läuft... [{count}]",
 			"liveFailed": "Beendet, nichts heruntergeladen",
@@ -91,7 +92,9 @@
 		"vodQueued": "VOD-Stream erkannt: {count} Segmente, Dauer {duration}. Zur Download-Warteschlange hinzugefügt",
 		"liveReady": "Live-Stream erkannt. Aufnahme startet...",
 		"parseFailed": "Die Quelle konnte nicht gelesen werden!",
-		"batchAdded": "Stapel hinzugefügt. Download läuft..."
+		"batchAdded": "Stapel hinzugefügt. Download läuft...",
+		"playlistRefused": "Der Server hat die Playlist abgelehnt (HTTP {status})",
+		"playlistUnreachable": "Server nicht erreichbar ({code})"
 	},
 	"batch": {
 		"sources": "Quellen",
@@ -158,6 +161,15 @@
 		"saveDir": "Speicherort",
 		"saveDirPlaceholder": "Ordner über die Schaltfläche rechts auswählen",
 		"browse": "Durchsuchen",
+		"defaultQuality": "Standardqualität",
+		"defaultQualityHint": "Für Streams mit mehreren Qualitäten. Gibt es die gewählte nicht, wird die nächstbessere verwendet, sonst die beste vorhandene.",
+		"qualities": {
+			"highest": "Immer die höchste",
+			"2160p": "2160p (4K)",
+			"1080p": "1080p",
+			"720p": "720p",
+			"480p": "480p"
+		},
 		"maxDownloads": "Gleichzeitige Downloads",
 		"maxDownloadsHint": "Wie viele Downloads gleichzeitig laufen. Weitere warten in der Warteschlange; Live-Aufnahmen starten immer sofort.",
 		"connections": "Verbindungen pro Download",

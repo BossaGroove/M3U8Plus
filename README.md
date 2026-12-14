@@ -12,6 +12,7 @@ HLS video streams.
 | Custom decryption KEY and IV | ✓ |
 | Local M3U8 files | ✓ |
 | Batch downloads: a list or a CSV file, with a file name per video | ✓ |
+| Default quality for multi-quality (master) playlists | ✓ |
 | Download queue (choose how many downloads run at once) | ✓ |
 | Adjustable connections per download (segments fetched in parallel) | ✓ |
 | Pause and resume downloads, also after quitting the app | ✓ |

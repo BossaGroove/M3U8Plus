@@ -88,11 +88,8 @@ async function submit(): Promise<void> {
 	nameProblem.value = name ? fileNameProblem(name, isWindows) : null
 	if (nameProblem.value) return
 	let url = m3u8Url.value.trim()
-	if (playlistUri.value) {
-		const uri = playlistUri.value
-		// TODO(bug D10): relative variant URIs without a leading "/" are passed on unresolved.
-		url = uri[0] === '/' ? url.substring(0, url.indexOf('/', 10)) + uri : uri
-	}
+	// The main process sends the variants with absolute URIs (relative ones resolved against the master).
+	if (playlistUri.value) url = playlistUri.value
 
 	messageKey.value = 'checking'
 	failed.value = false
@@ -113,7 +110,7 @@ async function submit(): Promise<void> {
 		}
 		if (reply.code === 1 && reply.playlists?.length) {
 			playlists.value = reply.playlists
-			playlistUri.value = reply.playlists[0].uri
+			playlistUri.value = reply.preferred ?? reply.playlists[0].uri
 			messageKey.value = 'chooseQuality'
 			return
 		}

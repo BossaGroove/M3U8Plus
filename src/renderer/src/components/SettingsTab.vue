@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { FolderOpened, View } from '@element-plus/icons-vue'
 import { LOCALE_NAMES, LOCALES } from '../../../shared/i18n'
+import { QUALITIES } from '../../../shared/quality'
 import { CONCURRENT_DOWNLOADS, CONNECTIONS_PER_DOWNLOAD, SEGMENT_RETRIES, SEGMENT_TIMEOUT, THEMES } from '../../../shared/types'
 import { api } from '../api'
 import { useConfig } from '../composables/useConfig'
@@ -8,7 +9,7 @@ import { useT } from '../i18n'
 import SettingLabel from './SettingLabel.vue'
 
 const t = useT()
-const { config, chooseSaveDir, saveProxy, saveLanguage, saveTheme, saveMaxDownloads, saveConnections, saveSegmentTimeout, saveSegmentRetries } = useConfig()
+const { config, chooseSaveDir, saveProxy, saveLanguage, saveTheme, saveQuality, saveMaxDownloads, saveConnections, saveSegmentTimeout, saveSegmentRetries } = useConfig()
 </script>
 
 <template>
@@ -35,6 +36,14 @@ const { config, chooseSaveDir, saveProxy, saveLanguage, saveTheme, saveMaxDownlo
 			<div class="row-body">
 				<el-input v-model="config.config_save_dir" class="row-field" :placeholder="t('settings.saveDirPlaceholder')" readonly />
 				<el-button type="primary" :icon="FolderOpened" @click="chooseSaveDir">{{ t('settings.browse') }}</el-button>
+			</div>
+		</div>
+		<div class="form-row">
+			<SettingLabel :label="t('settings.defaultQuality')" :hint="t('settings.defaultQualityHint')" />
+			<div class="row-body">
+				<el-select v-model="config.defaultQuality" class="quality-select" @change="saveQuality">
+					<el-option v-for="quality in QUALITIES" :key="quality" :value="quality" :label="t(`settings.qualities.${quality}`)" />
+				</el-select>
 			</div>
 		</div>
 		<div class="form-row">

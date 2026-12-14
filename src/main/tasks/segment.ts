@@ -2,6 +2,7 @@ import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import type { Segment } from 'm3u8-parser'
+import type { CookieJar } from 'tough-cookie'
 import { downloadToFile } from '../http'
 import { logger } from '../logger'
 import { joinUri, originOf, parentUriOf, segmentFileName } from '../util'
@@ -22,6 +23,8 @@ export interface SegmentJobOptions {
 	segment: Segment
 	/** Aborted when the task is paused or deleted: requests stop at once. */
 	signal: AbortSignal
+	/** The download's cookies (set by its playlists), sent with segment and key requests. */
+	jar?: CookieJar
 }
 
 /**
@@ -72,7 +75,7 @@ export class SegmentJob {
 					fs.copyFileSync(fileUrlToPath(uriTs), temp)
 					fs.renameSync(temp, dlPath)
 				} else {
-					await downloadToFile(uriTs, dlPath, headers, signal)
+					await downloadToFile(uriTs, dlPath, headers, signal, this.opts.jar)
 				}
 			} catch (error) {
 				if (signal.aborted) return 'aborted'
@@ -172,7 +175,7 @@ export class SegmentJob {
 		}
 
 		if (/^http/.test(keyUri)) {
-			await downloadToFile(keyUri, aesPath, headers, this.opts.signal).catch((error: unknown) => {
+			await downloadToFile(keyUri, aesPath, headers, this.opts.signal, this.opts.jar).catch((error: unknown) => {
 				if (!this.opts.signal.aborted) logger.error(error)
 			})
 		} else if (isFileUrl(keyUri)) {

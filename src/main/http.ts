@@ -1,7 +1,8 @@
 import fs from 'node:fs'
 import { pipeline } from 'node:stream/promises'
-import got, { type Agents, type OptionsInit } from 'got'
+import got, { HTTPError, RequestError, type Agents, type OptionsInit, type Response } from 'got'
 import { HttpProxyAgent, HttpsProxyAgent } from 'hpagent'
+import type { CookieJar } from 'tough-cookie'
 
 /**
  * "Segment Timeout": a request fails when no data arrives for this long, while
@@ -34,18 +35,46 @@ export function setProxy(proxy: string | undefined): void {
 	agents = { http: new HttpProxyAgent(options), https: new HttpsProxyAgent(options) }
 }
 
-function requestOptions(headers: Record<string, string>): OptionsInit {
+/**
+ * Sent unless the user's headers set a User-Agent: the Chrome this app is built on, as Chrome
+ * reports itself (frozen OS version, minor versions zeroed). Some servers refuse unknown clients,
+ * and got's own ("got (https://github.com/sindresorhus/got)") is one of them.
+ */
+export const BROWSER_USER_AGENT = `Mozilla/5.0 (${
+	process.platform === 'win32' ? 'Windows NT 10.0; Win64; x64' : 'Macintosh; Intel Mac OS X 10_15_7'
+}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${(process.versions.chrome ?? '0').split('.')[0]}.0.0.0 Safari/537.36`
+
+/**
+ * `jar` keeps the cookies servers set (a master playlist often sets a session cookie) and sends
+ * them back on the following requests of the same download, as a browser would.
+ */
+function requestOptions(headers: Record<string, string>, jar?: CookieJar): OptionsInit {
+	const hasUserAgent = Object.keys(headers).some((name) => name.toLowerCase() === 'user-agent')
 	return {
-		headers,
+		headers: hasUserAgent ? headers : { 'user-agent': BROWSER_USER_AGENT, ...headers },
 		timeout: { connect: timeoutMs, response: timeoutMs, socket: timeoutMs },
 		...(agents ? { agent: agents } : {}),
+		...(jar ? { cookieJar: jar } : {}),
 		// TODO(security D17): certificate checks are off, as in the original app.
 		https: { rejectUnauthorized: false }
 	}
 }
 
-export function getText(url: string, headers: Record<string, string>): Promise<string> {
-	return got(url, requestOptions(headers)).text()
+/** A text resource and the URL it finally came from (after redirects), which relative URIs resolve against. */
+export async function fetchText(url: string, headers: Record<string, string>, jar?: CookieJar): Promise<{ body: string; url: string }> {
+	// The default response type is text; the wide options type hides that from the compiler.
+	const response = (await got(url, requestOptions(headers, jar))) as Response<string>
+	return { body: response.body, url: response.url }
+}
+
+/** HTTP status of a failed request (e.g. 403), or undefined when it never got a response. */
+export function errorStatus(error: unknown): number | undefined {
+	return error instanceof HTTPError ? error.response.statusCode : undefined
+}
+
+/** Network error code of a failed request (e.g. ENOTFOUND, ETIMEDOUT), or undefined. */
+export function errorCode(error: unknown): string | undefined {
+	return error instanceof RequestError && !(error instanceof HTTPError) ? error.code : undefined
 }
 
 /**
@@ -54,10 +83,10 @@ export function getText(url: string, headers: Record<string, string>): Promise<s
  * matters for aes.key, which several segment jobs may fetch and read at the same time.
  * On failure nothing is left behind and the error is rethrown.
  */
-export async function downloadToFile(url: string, dest: string, headers: Record<string, string>, signal?: AbortSignal): Promise<void> {
+export async function downloadToFile(url: string, dest: string, headers: Record<string, string>, signal?: AbortSignal, jar?: CookieJar): Promise<void> {
 	const temp = `${dest}.${process.pid}.${Math.random().toString(36).slice(2)}.part`
 	try {
-		const stream = got.stream(url, { ...requestOptions(headers), ...(signal ? { signal } : {}) })
+		const stream = got.stream(url, { ...requestOptions(headers, jar), ...(signal ? { signal } : {}) })
 		// got already rejects a body shorter than Content-Length or a dropped connection;
 		// the size check below is a second guard, so a partial file is never renamed into place.
 		let expected: number | undefined

@@ -45,6 +45,7 @@
 			"segmentFailed": "何度か試しましたが、セグメントをダウンロードできませんでした",
 			"segmentFailedAt": "失敗：セグメント {segment} を {attempts} 回試しましたがダウンロードできませんでした",
 			"linkInvalid": "ダウンロードに失敗しました。リンクを確認してください",
+			"linkRefused": "サーバーに拒否されました（HTTP {status}）",
 			"mergeFailed": "結合に失敗しました。手動で結合してください",
 			"liveRecording": "ライブ録画中... [{count}]",
 			"liveFailed": "終了しました（何もダウンロードされませんでした）",
@@ -91,7 +92,9 @@
 		"vodQueued": "VOD ストリームを解析しました：{count} セグメント、長さ {duration}。ダウンロードキューに追加しました",
 		"liveReady": "ライブストリームを解析しました。録画を開始します...",
 		"parseFailed": "ソースの解析に失敗しました。",
-		"batchAdded": "一括追加しました。ダウンロード中..."
+		"batchAdded": "一括追加しました。ダウンロード中...",
+		"playlistRefused": "サーバーがプレイリストを拒否しました（HTTP {status}）",
+		"playlistUnreachable": "サーバーに接続できません（{code}）"
 	},
 	"batch": {
 		"sources": "ソース一覧",
@@ -158,6 +161,15 @@
 		"saveDir": "保存先",
 		"saveDirPlaceholder": "右のボタンをクリックしてフォルダを選択してください",
 		"browse": "参照",
+		"defaultQuality": "既定の画質",
+		"defaultQualityHint": "複数の画質があるストリームで使います。選んだ画質がない場合は一つ上の画質、それもなければ最高の画質を選びます。",
+		"qualities": {
+			"highest": "常に最高画質",
+			"2160p": "2160p (4K)",
+			"1080p": "1080p",
+			"720p": "720p",
+			"480p": "480p"
+		},
 		"maxDownloads": "同時ダウンロード数",
 		"maxDownloadsHint": "同時に実行するダウンロードの数です。それ以外はキューで待機します。ライブ録画は常にすぐ開始されます。",
 		"connections": "ダウンロードごとの接続数",

@@ -5,6 +5,7 @@
 // Nothing here carries display text: statuses and messages are keys (with
 // parameters) that the UI translates with src/locale/*.json.
 
+import type { Quality } from './quality'
 import type { LanguageSetting, Locale } from './i18n'
 
 /** Keys under task.status in the locale files. */
@@ -17,6 +18,8 @@ export type TaskStatusKey =
 	| 'doneNoFfmpeg'
 	| 'segmentFailed'
 	| 'linkInvalid'
+	/** The server refused the playlist: params.status is the HTTP status. */
+	| 'linkRefused'
 	| 'mergeFailed'
 	| 'liveRecording'
 	| 'liveFailed'
@@ -62,6 +65,11 @@ export interface VideoTask {
 	taskIsDelTs?: boolean
 	success?: boolean
 	videopath: string
+	/**
+	 * The master playlist `url` (a variant of it) was chosen from. A resumed download fetches it
+	 * again for its cookies, then continues with the same variant.
+	 */
+	masterUrl?: string
 }
 
 /** What starts a new download. */
@@ -71,6 +79,8 @@ export interface DownloadInput {
 	headers: Record<string, string>
 	/** Checked file name; empty = the task id. */
 	fileName: string
+	/** The master playlist `url` was chosen from, if any. */
+	masterUrl?: string
 	myKeyIV: string
 	taskIsDelTs?: boolean
 }
@@ -143,7 +153,7 @@ export interface PlaylistVariant {
 }
 
 /** Keys under addTask in the locale files. */
-export type AddTaskMessageKey = 'vodReady' | 'vodQueued' | 'liveReady' | 'parseFailed' | 'batchAdded'
+export type AddTaskMessageKey = 'vodReady' | 'vodQueued' | 'liveReady' | 'parseFailed' | 'batchAdded' | 'playlistRefused' | 'playlistUnreachable'
 
 export interface TaskAddReply {
 	/** -1 failed, 0 started, 1 master playlist: pick one of `playlists`. */
@@ -152,6 +162,8 @@ export interface TaskAddReply {
 	messageKey?: AddTaskMessageKey
 	params?: MessageParams
 	playlists?: PlaylistVariant[]
+	/** Code 1: the variant Default Quality picks (the picker starts on it). */
+	preferred?: string
 	/** Code -1: the file name can't be used. */
 	problem?: Problem
 }
@@ -176,6 +188,8 @@ export interface ConfigDirReply {
 	systemLocale: Locale
 	/** Light or dark theme. */
 	theme: Theme
+	/** Which variant of a master playlist to download. */
+	defaultQuality: Quality
 	/** How many on-demand downloads run at the same time. */
 	maxConcurrentDownloads: number
 	/** How many segments each on-demand download fetches at the same time. */

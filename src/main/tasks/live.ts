@@ -1,9 +1,10 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { Parser } from 'm3u8-parser'
+import type { CookieJar } from 'tough-cookie'
 import type { DownloadInput, VideoTask } from '../../shared/types'
 import { FfmpegProcess, resolveFfmpegPath } from '../ffmpeg'
-import { downloadToFile, getText } from '../http'
+import { downloadToFile, fetchText } from '../http'
 import { logger } from '../logger'
 import { errorMessage, formatDateTime, originOf, parentUriOf, segmentFileName, sleep } from '../util'
 import { sendToRenderer } from '../windows'
@@ -15,7 +16,7 @@ import { taskDir, videoName } from './taskDir'
  * downloads segments it hasn't seen yet and pipes them straight into ffmpeg,
  * until the task is stopped or the playlist stops returning segments.
  */
-export async function startDownloadLive(input: DownloadInput): Promise<void> {
+export async function startDownloadLive(input: DownloadInput, jar?: CookieJar): Promise<void> {
 	const id = Date.now()
 	const { headers, myKeyIV, url } = input
 	const taskName = input.fileName || `${id}`
@@ -41,7 +42,7 @@ export async function startDownloadLive(input: DownloadInput): Promise<void> {
 	addTask(video)
 	sendToRenderer('task-notify-create', video)
 
-	const parentUri = parentUriOf(url)
+	let parentUri = parentUriOf(url)
 	const ffmpegPath = resolveFfmpegPath()
 	const seen = new Set<string>()
 	let ffmpeg: FfmpegProcess | null = null
@@ -53,7 +54,10 @@ export async function startDownloadLive(input: DownloadInput): Promise<void> {
 		try {
 			let body: string | undefined
 			try {
-				body = await getText(url, headers)
+				const fetched = await fetchText(url, headers, jar)
+				body = fetched.body
+				// Segment URIs resolve against where the playlist finally came from (after redirects).
+				parentUri = parentUriOf(fetched.url)
 			} catch (error) {
 				logger.error(error)
 			}
@@ -85,7 +89,7 @@ export async function startDownloadLive(input: DownloadInput): Promise<void> {
 
 				for (let attempt = 0; attempt < 3; attempt++) {
 					if (!running.get(id)) break
-					await downloadToFile(uriTs, dlPath, headers).catch((error: unknown) => {
+					await downloadToFile(uriTs, dlPath, headers, undefined, jar).catch((error: unknown) => {
 						logger.error(error)
 						fs.rmSync(dlPath, { force: true })
 					})

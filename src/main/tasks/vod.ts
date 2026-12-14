@@ -1,13 +1,14 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import PQueue from 'p-queue'
+import { CookieJar } from 'tough-cookie'
 import type { DownloadInput, VideoTask } from '../../shared/types'
 import { FfmpegProcess, resolveFfmpegPath } from '../ffmpeg'
 import { logger } from '../logger'
-import { getConnectionsPerDownload, getSegmentRetries, settings } from '../settings'
+import { getConnectionsPerDownload, getDefaultQuality, getSegmentRetries, settings } from '../settings'
 import { formatDateTime, segmentFileName } from '../util'
 import { sendToRenderer } from '../windows'
-import { loadPlaylist } from './playlist'
+import { loadPlaylist, PlaylistError } from './playlist'
 import { dequeue, enqueue, isQueued } from './queue'
 import { SegmentJob } from './segment'
 import { addTask, saveTasks } from './state'
@@ -69,7 +70,8 @@ export function queueDownload(input: DownloadInput, iidx?: number): boolean {
 		myKeyIV: input.myKeyIV,
 		taskIsDelTs: input.taskIsDelTs,
 		success: true,
-		videopath: ''
+		videopath: '',
+		...(input.masterUrl ? { masterUrl: input.masterUrl } : {})
 	}
 	addTask(video)
 	sendToRenderer('task-notify-create', video)
@@ -244,12 +246,15 @@ async function downloadAndMerge(video: VideoTask, download: ActiveDownload): Pro
 	video.status = { key: 'initializing' }
 	sendToRenderer('task-notify-update', video)
 
+	// One cookie jar per run: cookies the playlists set go back with every request of this download.
+	const jar = new CookieJar()
 	let loaded: Awaited<ReturnType<typeof loadPlaylist>>
 	try {
-		loaded = await loadPlaylist(video.url, headers)
+		// A variant chosen in an earlier run (or when the task was added) is kept, so all segments match.
+		loaded = await loadPlaylist(video.masterUrl ?? video.url, headers, { quality: getDefaultQuality(), jar, ...(video.masterUrl ? { variantUrl: video.url } : {}) })
 	} catch (error) {
 		if (download.stopping) return paused()
-		video.status = { key: 'linkInvalid' }
+		video.status = error instanceof PlaylistError && error.status ? { key: 'linkRefused', params: { status: error.status } } : { key: 'linkInvalid' }
 		sendToRenderer('task-notify-end', video)
 		saveTasks()
 		throw error
@@ -259,6 +264,7 @@ async function downloadAndMerge(video: VideoTask, download: ActiveDownload): Pro
 	const segments = manifest.segments
 	const countSeg = segments.length
 	let countDownloaded = 0
+	if (loaded.masterUrl) video.masterUrl = loaded.masterUrl
 	video.url = url
 	video.segment_total = countSeg
 	saveTasks()
@@ -312,7 +318,7 @@ async function downloadAndMerge(video: VideoTask, download: ActiveDownload): Pro
 		fail(idx, job.attempts, uri)
 	}
 	segments.forEach((segment, idx) => {
-		const job = new SegmentJob({ idx, dir, url, urlPrefix, headers, myKeyIV, segment, signal })
+		const job = new SegmentJob({ idx, dir, url, urlPrefix, headers, myKeyIV, segment, signal, jar })
 		void queue.add(() => runJob(job, idx, segment.uri))
 	})
 	for (;;) {

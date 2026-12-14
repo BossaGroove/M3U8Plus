@@ -45,6 +45,7 @@
 			"segmentFailed": "多次嘗試後仍無法下載片段",
 			"segmentFailedAt": "失敗：第 {segment} 個片段嘗試 {attempts} 次後仍無法下載",
 			"linkInvalid": "下載失敗，請檢查連結是否有效",
+			"linkRefused": "伺服器拒絕存取（HTTP {status}）",
 			"mergeFailed": "合併出錯，請嘗試手動合併",
 			"liveRecording": "直播錄製中... [{count}]",
 			"liveFailed": "已結束，沒有下載任何內容",
@@ -91,7 +92,9 @@
 		"vodQueued": "點播串流解析成功：共 {count} 個片段，時長 {duration}，已加入下載佇列",
 		"liveReady": "直播串流解析成功，即將開始錄製...",
 		"parseFailed": "解析來源失敗！",
-		"batchAdded": "批量加入成功，正在下載..."
+		"batchAdded": "批量加入成功，正在下載...",
+		"playlistRefused": "伺服器拒絕了播放清單（HTTP {status}）",
+		"playlistUnreachable": "無法連線到伺服器（{code}）"
 	},
 	"batch": {
 		"sources": "批量影片來源",
@@ -158,6 +161,15 @@
 		"saveDir": "儲存位置",
 		"saveDirPlaceholder": "請按右邊的按鈕選擇資料夾",
 		"browse": "瀏覽",
+		"defaultQuality": "預設畫質",
+		"defaultQualityHint": "來源提供多種畫質時使用。若沒有所選的畫質，會改用較高一級的，否則用現有最好的。",
+		"qualities": {
+			"highest": "總是最高畫質",
+			"2160p": "2160p (4K)",
+			"1080p": "1080p",
+			"720p": "720p",
+			"480p": "480p"
+		},
 		"maxDownloads": "同時下載數",
 		"maxDownloadsHint": "同時進行的下載數量。其餘下載會排隊等候；直播錄製一律立即開始。",
 		"connections": "單一任務連線數",
