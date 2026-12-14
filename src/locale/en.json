@@ -13,7 +13,7 @@
 	},
 	"taskList": {
 		"newTask": "New Download",
-		"clear": "Clear Tasks ({count})",
+		"clearFinished": "Clear Finished Tasks ({count})",
 		"name": "Name:",
 		"time": "Time:",
 		"status": "Status:",

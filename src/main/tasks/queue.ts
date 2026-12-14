@@ -44,10 +44,6 @@ export function isQueued(id: number): boolean {
 	return waiting.some((entry) => entry.task.id === id)
 }
 
-export function clearQueue(): void {
-	waiting.length = 0
-}
-
 /** Starts waiting tasks while slots are free. Called on enqueue, when a run ends and when the limit changes. */
 export function pumpQueue(): void {
 	const limit = getMaxConcurrentDownloads()

@@ -28,9 +28,10 @@ export function useTasks() {
 		tasks.value = await api.invoke('tasks:list')
 	}
 
-	async function clear(): Promise<void> {
-		await api.invoke('tasks:clear')
-		tasks.value = []
+	/** Removes the finished tasks; everything else stays as it is. */
+	async function clearFinished(): Promise<void> {
+		const removed = new Set(await api.invoke('tasks:clear-finished'))
+		tasks.value = tasks.value.filter((task) => !removed.has(task.id))
 	}
 
 	/** Stops the task and removes it; `deleteFiles` also deletes an on-demand task's downloaded segments. */
@@ -48,5 +49,5 @@ export function useTasks() {
 		else await api.invoke('tasks:resume', task.id)
 	}
 
-	return { tasks, sharedForm, load, clear, remove, act }
+	return { tasks, sharedForm, load, clearFinished, remove, act }
 }

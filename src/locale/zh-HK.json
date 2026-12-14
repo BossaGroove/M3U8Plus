@@ -13,7 +13,7 @@
 	},
 	"taskList": {
 		"newTask": "新增下載",
-		"clear": "清除下載任務（{count}）",
+		"clearFinished": "清除已完成任務（{count}）",
 		"name": "名稱：",
 		"time": "時間：",
 		"status": "狀態：",

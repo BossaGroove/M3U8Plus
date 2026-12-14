@@ -8,10 +8,7 @@ const tasksFile = path.join(app.getPath('userData'), 'config_videos.json')
 
 let tasks: VideoTask[] = []
 
-/**
- * Whether each task (by id) should keep running. Download loops check this and
- * stop when it turns false; "StartOrStop" and clearing the list flip it.
- */
+/** Whether each live recording (by id) should keep running. The loop stops when it turns false (Stop, Delete). */
 export const running = new Map<number, boolean>()
 
 /**
@@ -56,8 +53,12 @@ export function removeTask(task: VideoTask): void {
 	saveTasks()
 }
 
-export function clearTasks(): void {
-	for (const task of tasks) running.set(task.id, false)
-	tasks = []
+/** Removes the tasks that match and saves the list; returns the removed ones. */
+export function removeTasks(match: (task: VideoTask) => boolean): VideoTask[] {
+	const removed = tasks.filter(match)
+	if (removed.length === 0) return removed
+	tasks = tasks.filter((task) => !removed.includes(task))
+	for (const task of removed) running.delete(task.id)
 	saveTasks()
+	return removed
 }

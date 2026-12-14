@@ -13,7 +13,7 @@
 	},
 	"taskList": {
 		"newTask": "新規ダウンロード",
-		"clear": "タスクをクリア（{count}）",
+		"clearFinished": "完了したタスクをクリア（{count}）",
 		"name": "名前：",
 		"time": "日時：",
 		"status": "状態：",

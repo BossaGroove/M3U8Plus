@@ -13,7 +13,7 @@
 	},
 	"taskList": {
 		"newTask": "新建下载",
-		"clear": "清空下载任务（{count}）",
+		"clearFinished": "清除已完成任务（{count}）",
 		"name": "名称：",
 		"time": "时间：",
 		"status": "状态：",

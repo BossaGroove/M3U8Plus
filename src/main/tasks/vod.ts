@@ -19,7 +19,7 @@ interface ActiveDownload {
 	controller: AbortController
 	/** Set by pause / delete: the run ends without merging. */
 	stopping: boolean
-	/** Set by delete / clear: the run ends without touching the task's status. */
+	/** Set by delete: the run ends without touching the task's status. */
 	quiet: boolean
 	segments?: PQueue
 	ffmpeg?: FfmpegProcess
@@ -136,12 +136,9 @@ export async function cancelDownload(id: number): Promise<void> {
 	await download.finished
 }
 
-/** Aborts every running VOD download without touching statuses (the list is being cleared). */
-export function cancelAllDownloads(): void {
-	for (const download of active.values()) {
-		download.quiet = true
-		stop(download)
-	}
+/** Whether the task is downloading or merging, or waiting in the queue. */
+export function isDownloadActive(id: number): boolean {
+	return active.has(id) || isQueued(id)
 }
 
 function stop(download: ActiveDownload): void {

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Tickets } from '@element-plus/icons-vue'
-import { ref } from 'vue'
-import { isUnfinishedVod, taskAction } from '../../../shared/tasks'
+import { computed, ref } from 'vue'
+import { isFinished, isUnfinishedVod, taskAction } from '../../../shared/tasks'
 import type { VideoTask } from '../../../shared/types'
 import { api } from '../api'
 import { useConfig } from '../composables/useConfig'
@@ -11,7 +11,8 @@ import DeleteTaskDialog from './DeleteTaskDialog.vue'
 import NewTaskDialog from './NewTaskDialog.vue'
 
 const t = useT()
-const { tasks, clear, remove, act } = useTasks()
+const { tasks, clearFinished, remove, act } = useTasks()
+const finishedCount = computed(() => tasks.value.filter(isFinished).length)
 const { requireSaveDir } = useConfig()
 const dialogVisible = ref(false)
 /** The unfinished on-demand task whose Delete is being confirmed. */
@@ -41,7 +42,9 @@ const play = (task: VideoTask): Promise<void> => api.invoke('player:open', task.
 	<div class="task-tab">
 		<div class="toolbar">
 			<el-button type="primary" :icon="Tickets" @click="openNewTask">{{ t('taskList.newTask') }}</el-button>
-			<el-button type="danger" :icon="Tickets" @click="clear">{{ t('taskList.clear', { count: tasks.length }) }}</el-button>
+			<el-button type="danger" class="clear-finished" :icon="Tickets" :disabled="finishedCount === 0" @click="clearFinished">
+				{{ t('taskList.clearFinished', { count: finishedCount }) }}
+			</el-button>
 		</div>
 		<ul class="task-list">
 			<li v-for="task in tasks" :key="`${task.id}-${task.time}`" class="item">

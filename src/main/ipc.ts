@@ -4,7 +4,7 @@ import { app, dialog, ipcMain, shell, type IpcMainInvokeEvent, type OpenDialogOp
 import type { InvokeArgs, InvokeChannel, InvokeResult } from '../shared/ipc'
 import { isConcurrentDownloads, isConnectionsPerDownload, isSegmentRetries, isSegmentTimeout, isTheme, type VideoTask, type ConfigDirReply, type DownloadInput, type MergeTsRequest, type TaskAddMultiRequest, type TaskAddRequest } from '../shared/types'
 import { isLanguageSetting, type LanguageSetting, type Locale } from '../shared/i18n'
-import { ACTIVE_LIVE_STATUSES, ACTIVE_VOD_STATUSES, FAILED_VOD_STATUSES, PAUSED_STATUSES } from '../shared/tasks'
+import { ACTIVE_LIVE_STATUSES, ACTIVE_VOD_STATUSES, FAILED_VOD_STATUSES, PAUSED_STATUSES, isFinished } from '../shared/tasks'
 import { resolveFfmpegPath } from './ffmpeg'
 import { setProxy, setRequestTimeout } from './http'
 import { currentLocale, systemLocale, t } from './i18n'
@@ -14,9 +14,9 @@ import { addDefaultOriginReferer, parseHeaders } from './tasks/headers'
 import { startDownloadLive } from './tasks/live'
 import { mergeTsFiles } from './tasks/merge'
 import { loadPlaylist } from './tasks/playlist'
-import { clearQueue, pumpQueue } from './tasks/queue'
-import { clearTasks, getTasks, removeTask, running } from './tasks/state'
-import { applyConnectionsPerDownload, cancelAllDownloads, cancelDownload, deleteTaskFiles, pauseDownload, queueDownload, resumeDownload } from './tasks/vod'
+import { pumpQueue } from './tasks/queue'
+import { getTasks, removeTask, removeTasks, running } from './tasks/state'
+import { applyConnectionsPerDownload, cancelDownload, deleteTaskFiles, isDownloadActive, pauseDownload, queueDownload, resumeDownload } from './tasks/vod'
 import { formatTime } from './util'
 import { applyTheme, createPlayerWindow, getMainWindow } from './windows'
 
@@ -205,11 +205,11 @@ export function registerIpcHandlers(onLanguageChange: (language: LanguageSetting
 		return task
 	})
 
-	handle('tasks:clear', () => {
-		clearQueue()
-		cancelAllDownloads()
-		clearTasks()
-	})
+	// Only tasks that finished with their video. Anything still recording, downloading or queued is
+	// left alone whatever its status says, so nothing keeps running after its row is gone. Files stay.
+	handle('tasks:clear-finished', () =>
+		removeTasks((task) => isFinished(task) && !running.get(task.id) && !isDownloadActive(task.id)).map((task) => task.id)
+	)
 
 	handle('config:get', () => currentConfig())
 

@@ -31,7 +31,8 @@ export interface InvokeChannels {
 	'tasks:resume': [[id: number], VideoTask | null]
 	/** Stops a live recording (it can't be resumed); returns the task, or null when it isn't recording. */
 	'tasks:stop': [[id: number], VideoTask | null]
-	'tasks:clear': [[], void]
+	/** Removes the finished tasks from the list (files stay); returns their ids. */
+	'tasks:clear-finished': [[], number[]]
 	'config:get': [[], ConfigDirReply]
 	'config:set-proxy': [[proxy: string], void]
 	/** Saves the language choice, applies it everywhere (also broadcast as locale-changed). */
@@ -89,7 +90,7 @@ export const INVOKE_CHANNELS: readonly InvokeChannel[] = [
 	'tasks:pause',
 	'tasks:resume',
 	'tasks:stop',
-	'tasks:clear',
+	'tasks:clear-finished',
 	'config:get',
 	'config:set-proxy',
 	'config:set-language',

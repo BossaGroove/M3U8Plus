@@ -27,6 +27,15 @@ export function taskAction(task: VideoTask): TaskAction | null {
 	return null
 }
 
+/**
+ * A task that finished with its video (on-demand or a stopped live recording): the only
+ * kind "Clear Finished Tasks" removes. Anything waiting, running, paused, failed or
+ * interrupted is not finished.
+ */
+export function isFinished(task: VideoTask): boolean {
+	return task.status.key === 'done'
+}
+
 /** An on-demand task whose segments may still be in its folder: deleting it asks whether to remove them. */
 export function isUnfinishedVod(task: VideoTask): boolean {
 	const key = task.status.key
