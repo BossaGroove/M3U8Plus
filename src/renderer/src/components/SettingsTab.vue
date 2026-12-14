@@ -49,7 +49,7 @@ const { config, chooseSaveDir, saveProxy, saveStartImmediately, saveAllowInvalid
 		<div class="form-row">
 			<SettingLabel :label="t('settings.startImmediately')" :hint="t('settings.startImmediatelyHint')" />
 			<div class="row-body">
-				<el-checkbox v-model="config.startImmediately" class="start-immediately" :aria-label="t('settings.startImmediately')" @change="saveStartImmediately" />
+				<el-switch v-model="config.startImmediately" class="start-immediately" :aria-label="t('settings.startImmediately')" @change="saveStartImmediately" />
 			</div>
 		</div>
 		<div class="form-row">
