@@ -322,6 +322,7 @@
 		"noneSet": "なし",
 		"yes": "はい",
 		"no": "いいえ",
-		"unknown": "—"
+		"unknown": "—",
+		"close": "閉じる"
 	}
 }

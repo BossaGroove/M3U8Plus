@@ -322,6 +322,7 @@
 		"noneSet": "無",
 		"yes": "是",
 		"no": "否",
-		"unknown": "—"
+		"unknown": "—",
+		"close": "關閉"
 	}
 }

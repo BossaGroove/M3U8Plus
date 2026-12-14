@@ -322,6 +322,7 @@
 		"noneSet": "Keine",
 		"yes": "Ja",
 		"no": "Nein",
-		"unknown": "—"
+		"unknown": "—",
+		"close": "Schließen"
 	}
 }

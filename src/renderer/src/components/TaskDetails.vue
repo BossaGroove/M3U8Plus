@@ -9,9 +9,11 @@ const savedHeight = ref(Number(localStorage.getItem(HEIGHT_KEY)) || 0)
 </script>
 
 <script setup lang="ts">
+import { Close } from '@element-plus/icons-vue'
 import { computed, onBeforeUnmount, onMounted, watch } from 'vue'
 import type { TaskDetails, VideoTask } from '../../../shared/types'
 import { api } from '../api'
+import { useTasks } from '../composables/useTasks'
 import { useT } from '../i18n'
 import { clock, sizeText, speedOf, statusText, timeLeftOf, timeText } from '../progress'
 
@@ -22,6 +24,8 @@ import { clock, sizeText, speedOf, statusText, timeLeftOf, timeText } from '../p
  */
 const props = defineProps<{ task: VideoTask }>()
 const t = useT()
+// × closes the panel by clearing the selection (the panel shows while something is selected).
+const { clearSelection } = useTasks()
 
 const MIN_HEIGHT = 140
 const tab = savedTab
@@ -196,6 +200,7 @@ function resizeByKey(event: KeyboardEvent): void {
 			<span class="details-name" :title="task.taskName">{{ task.taskName }}</span>
 			<el-button size="small" type="primary" class="details-play" :disabled="!playable" @click="play">{{ t('taskList.play') }}</el-button>
 			<el-button size="small" class="details-open-folder" @click="openFolder">{{ t('taskList.openFolder') }}</el-button>
+			<el-button class="details-close" text circle size="small" :icon="Close" :aria-label="t('details.close')" :title="t('details.close')" @click="clearSelection" />
 		</div>
 		<div v-if="tab === 'general'" class="details-body" role="tabpanel">
 			<div class="segment-row">
