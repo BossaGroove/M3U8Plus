@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { FolderOpened, Link } from '@element-plus/icons-vue'
 import { ElMessage, ElNotification } from 'element-plus'
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { isCustomKey, normalizeCustomKey } from '../../../shared/customKey'
 import { fileUrlFromPath, isFileUrl } from '../../../shared/fileUrl'
 import { fileNameProblem, normalizeFileName } from '../../../shared/fileName'
@@ -86,6 +86,19 @@ function notify(reply: Pick<TaskAddReply, 'code' | 'messageKey' | 'params'>): vo
 		position: 'bottom-right'
 	})
 }
+
+/**
+ * Esc closes the dialog, but not while an input method is composing (Esc then cancels the text being typed) nor
+ * while a dropdown is open (Esc closes that first). Element Plus's own Esc handling knows neither, so it's off.
+ * Listened to before anything else handles the key, to see whether a dropdown was open.
+ */
+function onEscape(event: KeyboardEvent): void {
+	if (!visible.value || event.key !== 'Escape' || event.isComposing || event.keyCode === 229) return
+	if ([...document.querySelectorAll<HTMLElement>('.el-select__popper')].some((popper) => popper.style.display !== 'none')) return
+	visible.value = false
+}
+onMounted(() => document.addEventListener('keydown', onEscape, true))
+onBeforeUnmount(() => document.removeEventListener('keydown', onEscape, true))
 
 /**
  * Enter in Source or File Name does what OK does. Not while an input method is still composing (Enter then
