@@ -257,5 +257,10 @@
 			"inspect": "Element untersuchen",
 			"services": "Dienste"
 		}
+	},
+	"recovery": {
+		"title": "Gespeicherte Daten nicht lesbar",
+		"settings": "Die Einstellungen waren beschädigt, daher gelten die Standardwerte. Die beschädigte Datei wurde aufbewahrt: {file}",
+		"tasks": "Die Aufgabenliste war beschädigt und beginnt daher leer. Die beschädigte Datei wurde aufbewahrt: {file}"
 	}
 }

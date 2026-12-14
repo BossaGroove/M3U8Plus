@@ -2,6 +2,7 @@
 import { onMounted } from 'vue'
 import BatchTab from './components/BatchTab.vue'
 import MergeTab from './components/MergeTab.vue'
+import RecoveryDialog from './components/RecoveryDialog.vue'
 import SettingsTab from './components/SettingsTab.vue'
 import TaskList from './components/TaskList.vue'
 import { useConfig } from './composables/useConfig'
@@ -31,6 +32,7 @@ onMounted(() => {
 				<el-tab-pane :label="t('tabs.merge')" name="merge"><MergeTab /></el-tab-pane>
 				<el-tab-pane :label="t('tabs.settings')" name="setting"><SettingsTab /></el-tab-pane>
 			</el-tabs>
+			<RecoveryDialog />
 		</div>
 	</el-config-provider>
 </template>

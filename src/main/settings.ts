@@ -1,4 +1,6 @@
-import Store from 'electron-store'
+import path from 'node:path'
+import { app } from 'electron'
+import Store, { type Options } from 'electron-store'
 import type { LanguageSetting } from '../shared/i18n'
 import {
 	CONCURRENT_DOWNLOADS,
@@ -13,6 +15,7 @@ import {
 	type Theme
 } from '../shared/types'
 import { isQuality, type Quality } from '../shared/quality'
+import { setAsideDamaged } from './recovery'
 
 export interface Settings {
 	/** Folder downloads and merged videos are saved to. */
@@ -37,11 +40,7 @@ export interface Settings {
 	segmentRetries: number
 }
 
-/**
- * Persisted in <userData>/config.json.
- * TODO(bug D31): an invalid config.json makes this throw at startup (clearInvalidConfig is off).
- */
-export const settings = new Store<Settings>({
+const options: Options<Settings> = {
 	defaults: {
 		SaveVideoDir: '',
 		config_proxy: '',
@@ -54,7 +53,23 @@ export const settings = new Store<Settings>({
 		segmentTimeout: SEGMENT_TIMEOUT.default,
 		segmentRetries: SEGMENT_RETRIES.default
 	}
-})
+}
+
+/**
+ * The store, from <userData>/config.json. A file that isn't valid JSON used to stop the app before any window
+ * opened (D31): it's moved aside (config.corrupt-<time>.json, the window says so) and the defaults are used.
+ */
+function openSettings(): Store<Settings> {
+	try {
+		return new Store<Settings>(options)
+	} catch (error) {
+		if (!(error instanceof SyntaxError)) throw error
+		setAsideDamaged('settings', path.join(app.getPath('userData'), 'config.json'))
+		return new Store<Settings>(options)
+	}
+}
+
+export const settings = openSettings()
 
 /** The saved theme, or light if config.json holds something else. */
 export function getTheme(): Theme {

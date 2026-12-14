@@ -3,6 +3,7 @@ import path from 'node:path'
 import { app } from 'electron'
 import type { TaskStatus, VideoTask } from '../../shared/types'
 import { logger } from '../logger'
+import { setAsideDamaged } from '../recovery'
 
 const tasksFile = path.join(app.getPath('userData'), 'config_videos.json')
 
@@ -20,20 +21,34 @@ function normalizeStatus(status: unknown): TaskStatus {
 	return { key: 'legacyText', params: { text: String(status ?? '') } }
 }
 
+/**
+ * Reads the saved task list. A file that isn't a JSON list used to be replaced by an empty list at the next save
+ * (D31): it's moved aside (config_videos.corrupt-<time>.json, the window says so) and the list starts empty.
+ * Entries that aren't tasks are left out.
+ */
 export function loadTasks(): void {
-	if (!fs.existsSync(tasksFile)) return
+	let saved: unknown
 	try {
-		tasks = (JSON.parse(fs.readFileSync(tasksFile, 'utf8')) as VideoTask[]).map((task) => ({
-			...task,
-			status: normalizeStatus(task.status)
-		}))
+		saved = JSON.parse(fs.readFileSync(tasksFile, 'utf8').replace(/^\uFEFF/, ''))
 	} catch (error) {
-		logger.error(error)
+		if ((error as NodeJS.ErrnoException).code === 'ENOENT') return
+		if (!(error instanceof SyntaxError)) throw error
 	}
+	if (!Array.isArray(saved)) {
+		const copy = setAsideDamaged('tasks', tasksFile)
+		logger.error(`the task list couldn't be read; kept as ${copy}`)
+		return
+	}
+	tasks = saved
+		.filter((task): task is VideoTask => typeof task === 'object' && task !== null && !Array.isArray(task))
+		.map((task) => ({ ...task, status: normalizeStatus(task.status) }))
 }
 
+/** Writes the list through a temporary file, so a crash mid-write can't leave a damaged list. */
 export function saveTasks(): void {
-	fs.writeFileSync(tasksFile, JSON.stringify(tasks))
+	const temp = `${tasksFile}.tmp`
+	fs.writeFileSync(temp, JSON.stringify(tasks))
+	fs.renameSync(temp, tasksFile)
 }
 
 export function getTasks(): VideoTask[] {

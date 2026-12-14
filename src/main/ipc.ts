@@ -15,6 +15,8 @@ import { resolveFfmpegPath } from './ffmpeg'
 import { isCertificateCode, setAllowInvalidCertificates, setProxy, setRequestTimeout } from './http'
 import { currentLocale, systemLocale, t } from './i18n'
 import { logDir, logger } from './logger'
+import { takeRecoveredFiles } from './recovery'
+import { headerNames } from './redact'
 import { getConnectionsPerDownload, getDefaultQuality, getMaxConcurrentDownloads, getSegmentRetries, getSegmentTimeout, getTheme, settings } from './settings'
 import { addDefaultOriginReferer, parseHeaders } from './tasks/headers'
 import { startDownloadLive } from './tasks/live'
@@ -149,12 +151,12 @@ export function registerIpcHandlers(onLanguageChange: (language: LanguageSetting
 		assertString(request.myKeyIV, 'myKeyIV')
 		const myKeyIV = normalizeCustomKey(request.myKeyIV)
 		if (!isCustomKey(myKeyIV)) throw new TypeError('the custom key must be 32 or 64 hex digits')
-		// TODO(bug D21): this logs header values (cookies, tokens).
-		logger.info(JSON.stringify(request))
 		const fileName = normalizeFileName(request.fileName)
 		const problem = fileNameRefusal(fileName)
 		if (problem) return { code: -1, problem }
 		const headers = parseHeaders(request.headers)
+		// Header names only, never values (cookies, tokens) or the custom key (D21); the logger redacts the URL.
+		logger.info(`add ${request.url.trim()} | headers: ${headerNames(headers)} | custom key: ${myKeyIV ? 'yes' : 'no'}`)
 		addDefaultOriginReferer(request.url.trim(), headers)
 
 		// The cookies these playlist requests collect also serve a live recording started from here.
@@ -202,7 +204,7 @@ export function registerIpcHandlers(onLanguageChange: (language: LanguageSetting
 	handle('tasks:add-batch', (_event, request) => {
 		assertObject<TaskAddBatchRequest>(request, 'request')
 		assertEntries(request.entries)
-		logger.info(JSON.stringify(request))
+		logger.info(`add batch: ${request.entries.length} entries | headers: ${headerNames(parseHeaders(request.headers))}`)
 		const { entries, problems } = checkEntries(request.entries, isWindows)
 		for (const entry of entries) {
 			if (!entry.fileName || problems.some((problem) => problem.line === entry.line)) continue
@@ -380,6 +382,7 @@ export function registerIpcHandlers(onLanguageChange: (language: LanguageSetting
 	})
 
 	handle('shell:open-log-dir', () => showDirInExplorer(logDir))
+	handle('app:recovered-files', () => takeRecoveredFiles())
 
 	handle('player:open', (_event, videoPath) => {
 		assertString(videoPath, 'videoPath')

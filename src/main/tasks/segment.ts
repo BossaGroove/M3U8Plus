@@ -119,7 +119,6 @@ export class SegmentJob {
 
 			try {
 				const iv = this.iv()
-				logger.debug(`key:${key.toString('hex')} | iv:${iv.toString('hex')}`)
 				const decipher = crypto.createDecipheriv('aes-128-cbc', key, iv)
 				const plain = Buffer.concat([decipher.update(fs.readFileSync(dlPath)), decipher.final()])
 				const temp = `${filePath}.dec`

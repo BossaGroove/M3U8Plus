@@ -257,5 +257,10 @@
 			"inspect": "Inspect Element",
 			"services": "Services"
 		}
+	},
+	"recovery": {
+		"title": "Saved Data Couldn't Be Read",
+		"settings": "Your settings were damaged, so the defaults are used. The damaged file was kept: {file}",
+		"tasks": "The task list was damaged, so it starts empty. The damaged file was kept: {file}"
 	}
 }

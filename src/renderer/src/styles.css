@@ -491,3 +491,10 @@ html.dark .task-list .progress.paused > span {
 	line-height: 1.6;
 	word-break: break-word;
 }
+
+/* Saved files set aside at launch (D31): the copy's long path wraps anywhere. */
+.recovery-notice .recovery-item {
+	margin: 0 0 10px;
+	overflow-wrap: anywhere;
+	line-height: 1.5;
+}

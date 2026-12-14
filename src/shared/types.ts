@@ -242,6 +242,12 @@ export const isSegmentTimeout = inRange(SEGMENT_TIMEOUT)
 export const SEGMENT_RETRIES = { min: 0, max: 50, default: 10 } as const
 export const isSegmentRetries = inRange(SEGMENT_RETRIES)
 
+/** A saved file the app couldn't read at launch and moved aside (D31); `copy` is where it is now. */
+export interface RecoveredFile {
+	kind: 'settings' | 'tasks'
+	copy: string
+}
+
 export interface LanguageReply {
 	language: LanguageSetting
 	locale: Locale

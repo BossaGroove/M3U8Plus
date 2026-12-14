@@ -1,17 +1,6 @@
 import type { Quality } from './quality'
 import type { LanguageSetting, Locale } from './i18n'
-import type {
-	ConfigDirReply,
-	LanguageReply,
-	MergeTsRequest,
-	MergeTsStatus,
-	TaskAddBatchReply,
-	TaskAddBatchRequest,
-	TaskAddReply,
-	TaskAddRequest,
-	Theme,
-	VideoTask
-} from './types'
+import type { ConfigDirReply, LanguageReply, MergeTsRequest, MergeTsStatus, RecoveredFile, TaskAddBatchReply, TaskAddBatchRequest, TaskAddReply, TaskAddRequest, Theme, VideoTask } from './types'
 
 /**
  * Request/response calls from the UI to the main process (ipcRenderer.invoke ->
@@ -61,6 +50,8 @@ export interface InvokeChannels {
 	'merge:start': [[request: MergeTsRequest], void]
 	'shell:open-dir': [[dir: string], void]
 	'shell:open-log-dir': [[], void]
+	/** Saved files that were damaged at launch and set aside; each is returned once. */
+	'app:recovered-files': [[], RecoveredFile[]]
 	'player:open': [[videoPath: string], void]
 }
 
@@ -110,6 +101,7 @@ export const INVOKE_CHANNELS: readonly InvokeChannel[] = [
 	'merge:start',
 	'shell:open-dir',
 	'shell:open-log-dir',
+	'app:recovered-files',
 	'player:open'
 ]
 export const EVENT_CHANNELS: readonly EventChannel[] = [
