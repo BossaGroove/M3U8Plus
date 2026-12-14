@@ -34,7 +34,7 @@ export interface SegmentJobOptions {
 	onBytes?: (bytes: number) => void
 	/** The file to save as, instead of NNNNNN.ts (an fMP4 init section: initN.mp4). */
 	fileName?: string
-	/** Only these bytes of the resource (EXT-X-MAP BYTERANGE). */
+	/** Only these bytes of the resource (EXT-X-MAP BYTERANGE). Segments take theirs from EXT-X-BYTERANGE. */
 	range?: { offset: number; length: number }
 }
 
@@ -76,7 +76,6 @@ export class SegmentJob {
 			if (fs.existsSync(filePath)) return 'done'
 
 			// fMP4 init sections (EXT-X-MAP) are separate jobs, see init.ts.
-			// TODO(bug D27): segment.byterange (EXT-X-BYTERANGE) is ignored; the whole resource is fetched.
 			const parentUri = parentUriOf(url)
 			const uriTs = this.resolveSegmentUri(parentUri)
 			if (uriTs === undefined) return 'fatal'
@@ -84,7 +83,10 @@ export class SegmentJob {
 
 			// Download (or copy) to "<name>.dl"; it only appears once complete.
 			fs.rmSync(dlPath, { force: true })
-			const { range } = this.opts
+			// A segment that is part of a bigger file (EXT-X-BYTERANGE; m3u8-parser fills in an offset left out, the
+			// byte after the previous range) fetches only that part (D27: it fetched the whole file every time).
+			const byterange = segment.byterange as { offset?: number; length: number } | undefined
+			const range = this.opts.range ?? (byterange ? { offset: byterange.offset ?? 0, length: byterange.length } : undefined)
 			try {
 				if (isFileUrl(uriTs)) {
 					const temp = `${dlPath}.copy`
