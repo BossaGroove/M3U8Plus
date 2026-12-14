@@ -3,7 +3,6 @@
 	/* Theme colour: the navy of the app icon's background (resource/icon/AppIcon.icon, top of its gradient). */
 	--brand: #14507A;
 	--page: #f3f3f3;
-	--panel: #f8f8f8;
 	--header-text: #f3f3f3;
 	/* Element Plus primary (buttons, active states, focus) in the same navy, with its usual light/dark steps. */
 	--el-color-primary: #14507A;
@@ -21,7 +20,6 @@
 /* Dark theme (Settings → Theme): Element Plus's dark palette (element-plus/theme-chalk/dark) plus these. */
 html.dark {
 	--page: #141414;
-	--panel: #1d1e1f;
 	/* The navy stays the theme colour; its steps mix towards the dark background, as Element Plus does in dark mode. */
 	--el-color-primary: #14507A;
 	--el-color-primary-light-3: #143E5B;
@@ -161,7 +159,8 @@ html[data-platform='win32'] .app-header {
 	padding: 10px 0;
 	list-style: none;
 	overflow-y: auto;
-	background: var(--panel);
+	/* No panel of its own: the rows sit on the page, divided by their separator lines. */
+	background: transparent;
 }
 
 /* A row: icon | URL over name/time/status | buttons. A grid rather than fixed
