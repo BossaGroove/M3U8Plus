@@ -358,3 +358,10 @@ body,
 .form-row .el-button + .el-button {
   margin-left: 0;
 }
+
+/* ---- Delete confirmation ---- */
+.delete-dialog .delete-message {
+  margin: 0 0 12px;
+  line-height: 1.6;
+  word-break: break-word;
+}

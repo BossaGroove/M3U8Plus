@@ -17,13 +17,15 @@ interface Entry {
 
 const waiting: Entry[] = []
 let active = 0
-/** Ids that have been given a slot in this session. */
-const started = new Set<number>()
 
-/** Puts a task at the back of the queue; returns true if it started right away. */
-export function enqueue(task: VideoTask, run: () => Promise<void>): boolean {
+/**
+ * Puts a task in the queue, at the back (new tasks) or the front (a resumed task
+ * starts next, without interrupting running ones). Returns true if it started right away.
+ */
+export function enqueue(task: VideoTask, run: () => Promise<void>, front = false): boolean {
   const entry: Entry = { task, run }
-  waiting.push(entry)
+  if (front) waiting.unshift(entry)
+  else waiting.push(entry)
   pumpQueue()
   return !waiting.includes(entry)
 }
@@ -37,13 +39,13 @@ export function dequeue(id: number): VideoTask[] {
   return removed
 }
 
-export function clearQueue(): void {
-  waiting.length = 0
+/** Whether a task with this id is waiting in the queue. */
+export function isQueued(id: number): boolean {
+  return waiting.some((entry) => entry.task.id === id)
 }
 
-/** Whether a task with this id has started downloading in this session (false while it only waited). */
-export function hasStarted(id: number): boolean {
-  return started.has(id)
+export function clearQueue(): void {
+  waiting.length = 0
 }
 
 /** Starts waiting tasks while slots are free. Called on enqueue, when a run ends and when the limit changes. */
@@ -52,7 +54,6 @@ export function pumpQueue(): void {
   while (active < limit && waiting.length) {
     const entry = waiting.shift()!
     active++
-    started.add(entry.task.id)
     Promise.resolve()
       .then(entry.run)
       .catch((error: unknown) => logger.error(error instanceof Error ? (error.stack ?? error.message) : String(error)))

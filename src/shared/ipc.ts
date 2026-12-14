@@ -20,10 +20,17 @@ export interface InvokeChannels {
   'tasks:list': [[], VideoTask[]]
   'tasks:add': [[request: TaskAddRequest], TaskAddReply]
   'tasks:add-batch': [[request: TaskAddMultiRequest], TaskAddReply]
-  /** Returns the removed task, or null when the id is unknown. */
-  'tasks:delete': [[id: number], VideoTask | null]
-  /** Stops a running task or restarts a stopped one; returns whether it now runs, or null when unknown. */
-  'tasks:toggle': [[id: number], boolean | null]
+  /**
+   * Removes a task after stopping its download (or recording). With `deleteFiles`, an on-demand task's
+   * segments and temporary files are deleted too. Returns the removed task, or null when the id is unknown.
+   */
+  'tasks:delete': [[id: number, deleteFiles: boolean], VideoTask | null]
+  /** Pauses an on-demand task (waiting or running); returns the task, or null when it can't be paused. */
+  'tasks:pause': [[id: number], VideoTask | null]
+  /** Resumes a paused on-demand task or retries a failed one; returns the task, or null when it can't. */
+  'tasks:resume': [[id: number], VideoTask | null]
+  /** Stops a live recording (it can't be resumed); returns the task, or null when it isn't recording. */
+  'tasks:stop': [[id: number], VideoTask | null]
   'tasks:clear': [[], void]
   'config:get': [[], ConfigDirReply]
   'config:set-proxy': [[proxy: string], void]
@@ -70,7 +77,9 @@ export const INVOKE_CHANNELS: readonly InvokeChannel[] = [
   'tasks:add',
   'tasks:add-batch',
   'tasks:delete',
-  'tasks:toggle',
+  'tasks:pause',
+  'tasks:resume',
+  'tasks:stop',
   'tasks:clear',
   'config:get',
   'config:set-proxy',

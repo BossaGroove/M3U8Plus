@@ -1,11 +1,11 @@
 import { ref } from 'vue'
+import type { TaskAction } from '../../../shared/tasks'
 import type { VideoTask } from '../../../shared/types'
 import { api } from '../api'
 
 // Module-level state: the task list is shared by every component that calls useTasks().
+// Each task's status comes from the main process, so the action button always matches its real state.
 const tasks = ref<VideoTask[]>([])
-/** Whether the user stopped a task (from tasks:toggle); drives the Stop / Restart label. */
-const stopped = ref<Record<number, boolean>>({})
 let subscribed = false
 
 function replace(task: VideoTask): void {
@@ -33,17 +33,20 @@ export function useTasks() {
     tasks.value = []
   }
 
-  async function remove(id: number): Promise<void> {
-    const removed = await api.invoke('tasks:delete', id)
+  /** Stops the task and removes it; `deleteFiles` also deletes an on-demand task's downloaded segments. */
+  async function remove(id: number, deleteFiles = false): Promise<void> {
+    const removed = await api.invoke('tasks:delete', id, deleteFiles)
     if (!removed) return
     const index = tasks.value.findIndex((t) => t.id === removed.id)
     if (index >= 0) tasks.value.splice(index, 1)
   }
 
-  async function toggle(id: number): Promise<void> {
-    const runningNow = await api.invoke('tasks:toggle', id)
-    if (runningNow !== null) stopped.value[id] = !runningNow
+  /** Runs the task's action button: Pause / Resume / Retry (on-demand) or Stop (live). Status updates arrive as events. */
+  async function act(task: VideoTask, action: TaskAction): Promise<void> {
+    if (action === 'pause') await api.invoke('tasks:pause', task.id)
+    else if (action === 'stop') await api.invoke('tasks:stop', task.id)
+    else await api.invoke('tasks:resume', task.id)
   }
 
-  return { tasks, stopped, sharedForm, load, clear, remove, toggle }
+  return { tasks, sharedForm, load, clear, remove, act }
 }

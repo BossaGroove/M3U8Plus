@@ -25,8 +25,17 @@
     "delete": "Delete",
     "play": "Play",
     "stop": "Stop",
-    "restart": "Restart",
+    "pause": "Pause",
+    "resume": "Resume",
+    "retry": "Retry",
     "empty": "No downloads yet. Once you find an M3U8 (HLS) stream in your browser, add it here to download it."
+  },
+  "deleteDialog": {
+    "title": "Delete Download",
+    "message": "Delete “{name}”? Its download stops.",
+    "deleteFiles": "Also delete the segments downloaded so far",
+    "cancel": "Cancel",
+    "confirm": "Delete"
   },
   "task": {
     "status": {
@@ -41,8 +50,10 @@
       "mergeFailed": "Merge failed, please try merging manually",
       "liveRecording": "Recording live... [{count}]",
       "liveFailed": "Finished, nothing was downloaded",
+      "liveInterrupted": "Recording interrupted",
       "queued": "Queued",
-      "stopped": "Stopped",
+      "paused": "Paused",
+      "pausedAt": "Paused ({done}/{total})",
       "legacyText": "{text}"
     }
   },

@@ -1,17 +1,32 @@
 <script setup lang="ts">
 import { Tickets } from '@element-plus/icons-vue'
 import { ref } from 'vue'
+import { isUnfinishedVod, taskAction } from '../../../shared/tasks'
 import type { VideoTask } from '../../../shared/types'
 import { api } from '../api'
 import { useConfig } from '../composables/useConfig'
 import { useTasks } from '../composables/useTasks'
 import { useT } from '../i18n'
+import DeleteTaskDialog from './DeleteTaskDialog.vue'
 import NewTaskDialog from './NewTaskDialog.vue'
 
 const t = useT()
-const { tasks, stopped, clear, remove, toggle } = useTasks()
+const { tasks, clear, remove, act } = useTasks()
 const { requireSaveDir } = useConfig()
 const dialogVisible = ref(false)
+/** The unfinished on-demand task whose Delete is being confirmed. */
+const pendingDelete = ref<VideoTask | null>(null)
+
+function askDelete(task: VideoTask): void {
+  if (isUnfinishedVod(task)) pendingDelete.value = task
+  else void remove(task.id)
+}
+
+async function confirmDelete(deleteFiles: boolean): Promise<void> {
+  const task = pendingDelete.value
+  pendingDelete.value = null
+  if (task) await remove(task.id, deleteFiles)
+}
 
 function openNewTask(): void {
   if (requireSaveDir()) dialogVisible.value = true
@@ -44,14 +59,17 @@ const play = (task: VideoTask): Promise<void> => api.invoke('player:open', task.
             <el-button size="small" type="primary" @click="openDir(task)">{{ t('taskList.openFolder') }}</el-button>
           </div>
           <div class="bottom">
-            <el-button size="small" type="primary" @click="remove(task.id)">{{ t('taskList.delete') }}</el-button>
-            <el-button size="small" type="primary" @click="play(task)">{{ t('taskList.play') }}</el-button>
-            <el-button size="small" type="primary" @click="toggle(task.id)">{{ stopped[task.id] ? t('taskList.restart') : t('taskList.stop') }}</el-button>
+            <el-button size="small" type="primary" class="delete-button" @click="askDelete(task)">{{ t('taskList.delete') }}</el-button>
+            <el-button size="small" type="primary" class="play-button" @click="play(task)">{{ t('taskList.play') }}</el-button>
+            <el-button v-if="taskAction(task)" size="small" type="primary" class="action-button" @click="act(task, taskAction(task)!)">
+              {{ t(`taskList.${taskAction(task)!}`) }}
+            </el-button>
           </div>
         </div>
       </li>
       <el-alert v-if="!tasks.length" class="empty-hint" :title="t('taskList.empty')" type="success" effect="light" :closable="false" center show-icon />
     </ul>
     <NewTaskDialog v-model="dialogVisible" />
+    <DeleteTaskDialog :task="pendingDelete" @confirm="confirmDelete" @cancel="pendingDelete = null" />
   </div>
 </template>

@@ -25,8 +25,17 @@
     "delete": "削除",
     "play": "再生",
     "stop": "停止",
-    "restart": "再開",
+    "pause": "一時停止",
+    "resume": "再開",
+    "retry": "再試行",
     "empty": "ダウンロードタスクはまだありません。ブラウザで M3U8（HLS）の動画ストリームを見つけたら、ここに追加してダウンロードできます。"
+  },
+  "deleteDialog": {
+    "title": "ダウンロードの削除",
+    "message": "「{name}」を削除しますか？ダウンロードは停止します。",
+    "deleteFiles": "ダウンロード済みのセグメントも削除する",
+    "cancel": "キャンセル",
+    "confirm": "削除"
   },
   "task": {
     "status": {
@@ -41,8 +50,10 @@
       "mergeFailed": "結合に失敗しました。手動で結合してください",
       "liveRecording": "ライブ録画中... [{count}]",
       "liveFailed": "終了しました（何もダウンロードされませんでした）",
+      "liveInterrupted": "録画が中断されました",
       "queued": "待機中",
-      "stopped": "停止",
+      "paused": "一時停止中",
+      "pausedAt": "一時停止中 ({done}/{total})",
       "legacyText": "{text}"
     }
   },

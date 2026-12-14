@@ -108,4 +108,9 @@ export class FfmpegProcess {
   end(): void {
     if (!this.child.stdin.writableEnded) this.child.stdin.end()
   }
+
+  /** Stops ffmpeg without finishing the output (`done` rejects); used when a merge is paused. */
+  kill(): void {
+    if (!this.exited) this.child.kill('SIGKILL')
+  }
 }

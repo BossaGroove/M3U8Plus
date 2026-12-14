@@ -45,10 +45,20 @@ export function getText(url: string, headers: Record<string, string>): Promise<s
  * matters for aes.key, which several segment jobs may fetch and read at the same time.
  * On failure nothing is left behind and the error is rethrown.
  */
-export async function downloadToFile(url: string, dest: string, headers: Record<string, string>): Promise<void> {
+export async function downloadToFile(url: string, dest: string, headers: Record<string, string>, signal?: AbortSignal): Promise<void> {
   const temp = `${dest}.${process.pid}.${Math.random().toString(36).slice(2)}.part`
   try {
-    await pipeline(got.stream(url, requestOptions(headers)), fs.createWriteStream(temp))
+    const stream = got.stream(url, { ...requestOptions(headers), ...(signal ? { signal } : {}) })
+    // got already rejects a body shorter than Content-Length or a dropped connection;
+    // the size check below is a second guard, so a partial file is never renamed into place.
+    let expected: number | undefined
+    stream.once('response', (response: { headers: Record<string, string | string[] | undefined> }) => {
+      const length = Number(response.headers['content-length'])
+      if (!response.headers['content-encoding'] && Number.isInteger(length) && length >= 0) expected = length
+    })
+    await pipeline(stream, fs.createWriteStream(temp))
+    const size = fs.statSync(temp).size
+    if (expected !== undefined && size !== expected) throw new Error(`incomplete download: ${size} of ${expected} bytes from ${url}`)
     fs.renameSync(temp, dest)
   } catch (error) {
     fs.rmSync(temp, { force: true })

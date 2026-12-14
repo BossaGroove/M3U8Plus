@@ -22,8 +22,12 @@ export type TaskStatusKey =
   | 'liveFailed'
   /** Waiting in the download queue. */
   | 'queued'
-  /** Stopped by the user while waiting in the queue. */
-  | 'stopped'
+  /** Paused before its playlist was loaded (no progress to show). */
+  | 'paused'
+  /** Paused with {done, total} segments complete on disk; Resume fetches the rest. */
+  | 'pausedAt'
+  /** A live recording that was running when the app quit or crashed. */
+  | 'liveInterrupted'
   /** A status saved as plain text by an earlier version; shown as-is (params.text). */
   | 'legacyText'
 
@@ -54,9 +58,8 @@ export interface VideoTask {
   videopath: string
 }
 
-/** What starts a download: a new request, or an existing task being restarted. */
+/** What starts a new download. */
 export interface DownloadInput {
-  id?: number
   url: string
   url_prefix?: string
   headers: Record<string, string>

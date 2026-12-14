@@ -16,7 +16,7 @@ import { taskDir } from './taskDir'
  * until the task is stopped or the playlist stops returning segments.
  */
 export async function startDownloadLive(input: DownloadInput): Promise<void> {
-  const id = input.id || Date.now()
+  const id = Date.now()
   const { headers, myKeyIV, url } = input
   const taskName = input.taskName || `${id}`
   const dir = taskDir(sanitizeTaskName(taskName))
@@ -38,9 +38,8 @@ export async function startDownloadLive(input: DownloadInput): Promise<void> {
     headers,
     videopath: ''
   }
-  // TODO(bug D4): restarting a stopped task (input.id set) adds a second record with the same id.
   addTask(video)
-  if (!input.id) sendToRenderer('task-notify-create', video)
+  sendToRenderer('task-notify-create', video)
 
   const parentUri = parentUriOf(url)
   const ffmpegPath = resolveFfmpegPath()

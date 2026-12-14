@@ -2,8 +2,9 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { app, dialog, ipcMain, shell, type IpcMainInvokeEvent, type OpenDialogOptions, type OpenDialogReturnValue } from 'electron'
 import type { InvokeArgs, InvokeChannel, InvokeResult } from '../shared/ipc'
-import { isConcurrentDownloads, isConnectionsPerDownload, type ConfigDirReply, type DownloadInput, type MergeTsRequest, type TaskAddMultiRequest, type TaskAddRequest } from '../shared/types'
+import { isConcurrentDownloads, isConnectionsPerDownload, type VideoTask, type ConfigDirReply, type DownloadInput, type MergeTsRequest, type TaskAddMultiRequest, type TaskAddRequest } from '../shared/types'
 import { isLanguageSetting, type LanguageSetting, type Locale } from '../shared/i18n'
+import { ACTIVE_LIVE_STATUSES, ACTIVE_VOD_STATUSES, FAILED_VOD_STATUSES, PAUSED_STATUSES } from '../shared/tasks'
 import { resolveFfmpegPath } from './ffmpeg'
 import { setProxy } from './http'
 import { currentLocale, systemLocale, t } from './i18n'
@@ -13,11 +14,11 @@ import { addDefaultOriginReferer, parseHeaders } from './tasks/headers'
 import { startDownloadLive } from './tasks/live'
 import { mergeTsFiles } from './tasks/merge'
 import { loadPlaylist } from './tasks/playlist'
-import { clearQueue, dequeue, hasStarted, pumpQueue } from './tasks/queue'
-import { clearTasks, getTasks, removeTask, running, saveTasks } from './tasks/state'
-import { applyConnectionsPerDownload, queueDownload, requeue } from './tasks/vod'
+import { clearQueue, pumpQueue } from './tasks/queue'
+import { clearTasks, getTasks, removeTask, running } from './tasks/state'
+import { applyConnectionsPerDownload, cancelAllDownloads, cancelDownload, deleteTaskFiles, pauseDownload, queueDownload, resumeDownload } from './tasks/vod'
 import { formatTime } from './util'
-import { createPlayerWindow, getMainWindow, hideMainWindow, sendToRenderer } from './windows'
+import { createPlayerWindow, getMainWindow, hideMainWindow } from './windows'
 
 type Handler<C extends InvokeChannel> = (
   event: IpcMainInvokeEvent,
@@ -45,6 +46,10 @@ function run(promise: Promise<void>): void {
 
 function assertString(value: unknown, name: string): asserts value is string {
   if (typeof value !== 'string') throw new TypeError(`${name} must be a string`)
+}
+
+function assertBoolean(value: unknown, name: string): asserts value is boolean {
+  if (typeof value !== 'boolean') throw new TypeError(`${name} must be a boolean`)
 }
 
 function assertObject<T extends object>(value: unknown, name: string): asserts value is T {
@@ -78,6 +83,10 @@ function showDirInExplorer(dir: string): void {
       logger.error(error)
     }
   })
+}
+
+function findTask(id: unknown): VideoTask | undefined {
+  return getTasks().find((task) => task.id === Number(id))
 }
 
 function currentConfig(): ConfigDirReply {
@@ -163,48 +172,41 @@ export function registerIpcHandlers(onLanguageChange: (language: LanguageSetting
     return { code: 0, messageKey: 'batchAdded' }
   })
 
-  handle('tasks:delete', (_event, id) => {
-    const task = getTasks().find((t) => t.id === Number(id))
+  handle('tasks:delete', async (_event, id, deleteFiles) => {
+    assertBoolean(deleteFiles, 'deleteFiles')
+    const task = findTask(id)
     if (!task) return null
-    // A waiting task leaves the queue with its record.
-    dequeue(task.id)
-    // TODO(bug D6): deleting a task does not stop its download.
+    // Stop first, so nothing writes into the folder once the record is gone.
+    if (task.isLiving) running.set(task.id, false)
+    else await cancelDownload(task.id)
     removeTask(task)
+    if (deleteFiles && !task.isLiving) deleteTaskFiles(task)
     return task
   })
 
-  handle('tasks:toggle', (_event, rawId) => {
-    const id = Number(rawId)
-    logger.info(String(id))
-    if (!running.has(id)) {
-      // TODO(bug D5): tasks interrupted by quitting the app can't be resumed (nothing is running after a restart).
-      logger.info(`task ${id} is not running in this session`)
-      return null
-    }
-    const resume = !running.get(id)
-    running.set(id, resume)
-    if (!resume) {
-      // A task still waiting in the queue just leaves it; a running one stops through `running`.
-      const waiting = dequeue(id)
-      for (const task of waiting) {
-        task.status = { key: 'stopped' }
-        sendToRenderer('task-notify-update', task)
-      }
-      if (waiting.length) saveTasks()
-      return resume
-    }
-    for (const task of [...getTasks()]) {
-      if (task.id !== id) continue
-      if (task.isLiving) run(startDownloadLive(task))
-      // Stopped before it ever started: back into the queue, same record.
-      else if (!hasStarted(id)) requeue(task)
-      else queueDownload(task)
-    }
-    return resume
+  handle('tasks:pause', (_event, id) => {
+    const task = findTask(id)
+    if (!task || task.isLiving || !ACTIVE_VOD_STATUSES.includes(task.status.key)) return null
+    return pauseDownload(task) ? task : null
+  })
+
+  handle('tasks:resume', (_event, id) => {
+    const task = findTask(id)
+    if (!task || task.isLiving) return null
+    if (!PAUSED_STATUSES.includes(task.status.key) && !FAILED_VOD_STATUSES.includes(task.status.key)) return null
+    return resumeDownload(task) ? task : null
+  })
+
+  handle('tasks:stop', (_event, id) => {
+    const task = findTask(id)
+    if (!task || !task.isLiving || !ACTIVE_LIVE_STATUSES.includes(task.status.key) || !running.get(task.id)) return null
+    running.set(task.id, false)
+    return task
   })
 
   handle('tasks:clear', () => {
     clearQueue()
+    cancelAllDownloads()
     clearTasks()
   })
 
