@@ -1,9 +1,9 @@
 import fs from 'node:fs'
 import path from 'node:path'
-import { dialog, ipcMain, shell, type IpcMainInvokeEvent, type OpenDialogOptions, type OpenDialogReturnValue } from 'electron'
+import { BrowserWindow, dialog, ipcMain, Menu, shell, type IpcMainInvokeEvent, type OpenDialogOptions, type OpenDialogReturnValue } from 'electron'
 import { CookieJar } from 'tough-cookie'
 import type { InvokeArgs, InvokeChannel, InvokeResult } from '../shared/ipc'
-import { isConcurrentDownloads, isConnectionsPerDownload, isSegmentRetries, isSegmentTimeout, isTheme, type VideoTask, type ConfigDirReply, type DownloadInput, type MergeTsRequest, type Problem, type SourceEntry, type TaskAddBatchRequest, type TaskAddReply, type TaskAddRequest, type TaskEditRequest } from '../shared/types'
+import { isConcurrentDownloads, isConnectionsPerDownload, isSegmentRetries, isSegmentTimeout, isTheme, type BulkAction, type VideoTask, type ConfigDirReply, type DownloadInput, type MergeTsRequest, type Problem, type SourceEntry, type TaskAddBatchRequest, type TaskAddReply, type TaskAddRequest, type TaskEditRequest } from '../shared/types'
 import { checkEntries } from '../shared/batch'
 import { fileUrlFromPath } from '../shared/fileUrl'
 import { isCustomKey, normalizeCustomKey } from '../shared/customKey'
@@ -29,6 +29,7 @@ import { nameClash, taskDir, videoName } from './tasks/taskDir'
 import { taskDetails } from './tasks/details'
 import { applyConnectionsPerDownload, cancelDownload, deleteTaskFiles, isDownloadActive, pauseDownload, queueDownload, resumeDownload } from './tasks/vod'
 import { applyUpdaterProxy, checkForUpdates, installUpdate, setUpdateSetting, skipVersion, updateState } from './updater'
+import { playVideo, taskMenuTemplate } from './taskMenu'
 import { formatTime } from './util'
 import { applyTheme, createPlayerWindow, getMainWindow, sendToRenderer } from './windows'
 
@@ -160,6 +161,12 @@ function stopTask(task: VideoTask): boolean {
 }
 
 /** A list of task ids (numbers), as the selection sends them. */
+/** Start / Stop / Retry for these tasks, where each applies (the toolbar and the task menu); returns the ids acted on. */
+function actOn(ids: number[], action: BulkAction): number[] {
+	const chosen = getTasks().filter((task) => ids.includes(task.id))
+	return chosen.filter((task) => (action === 'stop' ? stopTask(task) : startTask(task, action))).map((task) => task.id)
+}
+
 function assertIds(ids: unknown): asserts ids is number[] {
 	if (!Array.isArray(ids) || ids.length > 100_000 || !ids.every((id) => typeof id === 'number' && Number.isFinite(id))) throw new TypeError('ids must be a list of task ids')
 }
@@ -311,9 +318,35 @@ export function registerIpcHandlers(onLanguageChange: (language: LanguageSetting
 	handle('tasks:act', (_event, ids, action) => {
 		assertIds(ids)
 		if (action !== 'start' && action !== 'stop' && action !== 'retry') throw new TypeError('action must be start, stop or retry')
+		return actOn(ids, action)
+	})
+
+	handle('tasks:context-menu', (event, ids) => {
+		assertIds(ids)
 		const chosen = getTasks().filter((task) => ids.includes(task.id))
-		const acted = chosen.filter((task) => (action === 'stop' ? stopTask(task) : startTask(task, action)))
-		return acted.map((task) => task.id)
+		if (!chosen.length) return
+		const menu = Menu.buildFromTemplate(
+			taskMenuTemplate(chosen, {
+				act: (action) => void actOn(ids, action),
+				openFolder: (dir) => void showDirInExplorer(dir),
+				edit: (id) => sendToRenderer('task-menu', 'edit', [id]),
+				delete: (chosenIds) => sendToRenderer('task-menu', 'delete', chosenIds)
+			})
+		)
+		// A test instance keeps the menu for the test to read and click: a native menu would appear on the screen.
+		if (testBackground) {
+			;(globalThis as { __m3u8plusTaskMenu?: Menu }).__m3u8plusTaskMenu = menu
+			return
+		}
+		menu.popup({ window: BrowserWindow.fromWebContents(event.sender) ?? undefined })
+	})
+
+	handle('tasks:play', (_event, id) => {
+		if (typeof id !== 'number') throw new TypeError('id must be a task id')
+		const task = getTasks().find((item) => item.id === id)
+		if (!task?.videopath || !fs.existsSync(task.videopath)) return false
+		playVideo(task.videopath)
+		return true
 	})
 
 	// Edit a stopped download: usually a new link for the same video (the old one expired), so the segments it

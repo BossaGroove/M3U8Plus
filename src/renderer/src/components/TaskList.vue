@@ -16,7 +16,8 @@ import TaskDetails from './TaskDetails.vue'
 /**
  * The download list: one row per task, oldest first. Click selects a row, ⌘-click or its checkbox adds or removes
  * one, ⇧-click selects a range; the selection gets Start / Stop / Retry / Delete next to Clear Finished Tasks,
- * and the details panel shows the row clicked last.
+ * and the details panel shows the row clicked last. Right-click shows the task menu (native, built by the main
+ * process: taskMenu.ts). Double-click does nothing: it opened the video too easily.
  */
 const t = useT()
 const { tasks, selected, focused, selectedTasks, focusedTask, clearFinished, removeMany, act, selectOnly, toggle, selectRange, selectAll, clearSelection, onAdded } =
@@ -78,10 +79,24 @@ function onRowClick(task: VideoTask, event: MouseEvent): void {
 	list.value?.focus({ preventScroll: true })
 }
 
-/** Double-click a row with a video: play it. */
-function onRowDoubleClick(task: VideoTask): void {
-	if (task.videopath) void api.invoke('player:open', task.videopath)
+/**
+ * Right-click: the task menu for the selection. A row outside the selection is selected on its own first, as in
+ * Finder; inside it, the menu acts on every selected row.
+ */
+function onRowContextMenu(task: VideoTask): void {
+	if (!selected.value.includes(task.id)) selectOnly(task.id)
+	list.value?.focus({ preventScroll: true })
+	void api.invoke('tasks:context-menu', selectedTasks.value.map((item) => item.id))
 }
+
+// The task menu's Edit… and Delete… open this tab's dialogs.
+const stopMenuActions = api.on('task-menu', (action, ids) => {
+	const chosen = tasks.value.filter((task) => ids.includes(task.id))
+	if (!chosen.length) return
+	if (action === 'edit') openEdit(chosen[0])
+	else askDelete(chosen)
+})
+onBeforeUnmount(stopMenuActions)
 
 function toggleAll(): void {
 	if (allSelected.value) clearSelection()
@@ -89,8 +104,7 @@ function toggleAll(): void {
 }
 
 /** Unfinished downloads ask whether to delete their segments too; finished tasks and live recordings go at once. */
-function askDelete(): void {
-	const chosen = selectedTasks.value
+function askDelete(chosen: VideoTask[] = selectedTasks.value): void {
 	if (!chosen.length) return
 	if (chosen.some(isUnfinishedVod)) pendingDelete.value = chosen
 	else void removeMany(chosen.map((task) => task.id))
@@ -156,7 +170,7 @@ onBeforeUnmount(stopWatchingAdds)
 				<el-button class="bulk-retry" type="primary" plain :icon="RefreshRight" :disabled="!retryable" @click="act('retry')">
 					{{ t('taskList.retry') }}<span class="bulk-count">{{ retryable }}</span>
 				</el-button>
-				<el-button class="bulk-delete" type="danger" plain :icon="Delete" @click="askDelete">
+				<el-button class="bulk-delete" type="danger" plain :icon="Delete" @click="askDelete()">
 					{{ t('taskList.delete') }}<span class="bulk-count">{{ selectedTasks.length }}</span>
 				</el-button>
 			</template>
@@ -200,9 +214,9 @@ onBeforeUnmount(stopWatchingAdds)
 					role="option"
 					:aria-selected="selected.includes(task.id)"
 					@click="onRowClick(task, $event)"
-					@dblclick="onRowDoubleClick(task)"
+					@contextmenu.prevent="onRowContextMenu(task)"
 				>
-					<span class="check" @click.stop @dblclick.stop>
+					<span class="check" @click.stop>
 						<el-checkbox :model-value="selected.includes(task.id)" :aria-label="t('taskList.selectTask', { name: task.taskName })" @change="toggle(task.id)" />
 					</span>
 					<span class="name"><span class="value" :title="task.taskName">{{ task.taskName }}</span></span>

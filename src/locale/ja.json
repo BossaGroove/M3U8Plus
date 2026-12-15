@@ -302,6 +302,22 @@
 			"saveLinkAs": "リンク先を別名で保存…",
 			"inspect": "要素の詳細を表示",
 			"services": "サービス"
+		},
+		"taskMenu": {
+			"start": "開始",
+			"stop": "停止",
+			"retry": "再試行",
+			"startCount": "開始（{count}）",
+			"stopCount": "停止（{count}）",
+			"retryCount": "再試行（{count}）",
+			"play": "再生",
+			"showInFinder": "Finder に表示",
+			"showInExplorer": "エクスプローラーで表示",
+			"openFolder": "ダウンロードフォルダを開く",
+			"copyLink": "リンクをコピー",
+			"edit": "編集…",
+			"delete": "削除…",
+			"deleteCount": "{count} 件のダウンロードを削除…"
 		}
 	},
 	"recovery": {

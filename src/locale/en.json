@@ -302,6 +302,22 @@
 			"saveLinkAs": "Save Link As…",
 			"inspect": "Inspect Element",
 			"services": "Services"
+		},
+		"taskMenu": {
+			"start": "Start",
+			"stop": "Stop",
+			"retry": "Retry",
+			"startCount": "Start ({count})",
+			"stopCount": "Stop ({count})",
+			"retryCount": "Retry ({count})",
+			"play": "Play",
+			"showInFinder": "Show in Finder",
+			"showInExplorer": "Show in Explorer",
+			"openFolder": "Open Download Folder",
+			"copyLink": "Copy Link",
+			"edit": "Edit…",
+			"delete": "Delete…",
+			"deleteCount": "Delete {count} Downloads…"
 		}
 	},
 	"recovery": {

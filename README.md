@@ -96,7 +96,9 @@ tested.
 - **The download list**: progress, status, speed and time left in columns;
   select several to Start, Stop, Retry or Delete them together; a details
   panel shows the selected download's segment map, size, quality, encryption
-  and the request it came from.
+  and the request it came from. Right-click a download for its menu: Start,
+  Stop, Retry, Edit, Open Download Folder, Copy Link, Delete, and for a
+  finished one **Play** (in your default player) and **Show in Finder**.
 - **Batch downloads**: paste a list, or import a CSV file, with a file name
   per video; every line is checked before anything starts.
 - **Software Update** (Settings): checks for a new version at launch and once
@@ -105,7 +107,7 @@ tested.
   beta versions are optional.
 - **Local M3U8 files**, with a URL prefix for files whose segments are online.
   **Merge Segments** joins TS files you already have (fast, or a slower repair
-  merge that re-encodes). **Play** finished videos in the built-in player.
+  merge that re-encodes).
 - **Start Downloads Immediately** (on by default): turn it off to collect
   downloads first and start them when you choose.
 - **Light and dark themes**, and English, 繁體中文, 简体中文, 日本語 and
@@ -154,7 +156,7 @@ every line first — links, file names the Mac can't store, names already used
 | ⌘A, Esc | Download list | Select all, select none |
 | ↑ ↓, ⇧↑ ⇧↓ | Download list | Move the selection, extend it |
 | ⌫ | Download list | Delete the selected downloads |
-| Double-click | Download list | Play a finished video |
+| Right-click | Download list | The download's menu (several selected: for all of them) |
 
 ## Known limits
 

@@ -302,6 +302,22 @@
 			"saveLinkAs": "連結另存為…",
 			"inspect": "檢查元素",
 			"services": "服務"
+		},
+		"taskMenu": {
+			"start": "開始",
+			"stop": "停止",
+			"retry": "重試",
+			"startCount": "開始（{count}）",
+			"stopCount": "停止（{count}）",
+			"retryCount": "重試（{count}）",
+			"play": "播放",
+			"showInFinder": "在 Finder 中顯示",
+			"showInExplorer": "在檔案總管中顯示",
+			"openFolder": "開啟下載資料夾",
+			"copyLink": "複製連結",
+			"edit": "編輯…",
+			"delete": "刪除…",
+			"deleteCount": "刪除 {count} 個下載…"
 		}
 	},
 	"recovery": {

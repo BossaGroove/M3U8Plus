@@ -302,6 +302,22 @@
 			"saveLinkAs": "链接另存为…",
 			"inspect": "检查元素",
 			"services": "服务"
+		},
+		"taskMenu": {
+			"start": "开始",
+			"stop": "停止",
+			"retry": "重试",
+			"startCount": "开始（{count}）",
+			"stopCount": "停止（{count}）",
+			"retryCount": "重试（{count}）",
+			"play": "播放",
+			"showInFinder": "在访达中显示",
+			"showInExplorer": "在资源管理器中显示",
+			"openFolder": "打开下载文件夹",
+			"copyLink": "复制链接",
+			"edit": "编辑…",
+			"delete": "删除…",
+			"deleteCount": "删除 {count} 个下载…"
 		}
 	},
 	"recovery": {

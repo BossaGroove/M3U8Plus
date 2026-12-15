@@ -31,6 +31,10 @@ export interface InvokeChannels {
 	'tasks:edit': [[request: TaskEditRequest], TaskAddReply]
 	/** The details panel's changing values for one task, or null if it's gone. */
 	'tasks:details': [[id: number], TaskDetails | null]
+	/** Right-click on the download list: shows the task menu for these tasks (the selection, in list order). */
+	'tasks:context-menu': [[ids: number[]], void]
+	/** Plays a finished task's video with the system's default player; false if it has none. */
+	'tasks:play': [[id: number], boolean]
 	'config:get': [[], ConfigDirReply]
 	'config:set-proxy': [[proxy: string], void]
 	'config:set-allow-invalid-certificates': [[allow: boolean], boolean]
@@ -90,6 +94,8 @@ export interface EventChannels {
 	'theme-changed': [theme: Theme]
 	/** Software Update changed: a check started or ended, a download progressed, a setting changed. */
 	'update-state': [state: UpdateState, trigger: UpdateTrigger]
+	/** The task menu's Edit… or Delete…: the window opens that dialog for these tasks. */
+	'task-menu': [action: 'edit' | 'delete', ids: number[]]
 }
 
 export type InvokeChannel = keyof InvokeChannels
@@ -111,6 +117,8 @@ export const INVOKE_CHANNELS: readonly InvokeChannel[] = [
 	'tasks:act',
 	'tasks:details',
 	'tasks:edit',
+	'tasks:context-menu',
+	'tasks:play',
 	'config:get',
 	'config:set-proxy',
 	'config:set-allow-invalid-certificates',
@@ -147,7 +155,8 @@ export const EVENT_CHANNELS: readonly EventChannel[] = [
 	'locale-changed',
 	'show-settings',
 	'theme-changed',
-	'update-state'
+	'update-state',
+	'task-menu'
 ]
 
 /** What the preload script exposes to the UI as `window.api`. */

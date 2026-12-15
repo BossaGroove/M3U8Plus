@@ -140,7 +140,8 @@ const request = computed(() => {
 
 // Whenever the task has a video file (older records with a text status included), as the row's Play button was.
 const playable = computed(() => !!props.task.videopath)
-const play = (): Promise<void> => api.invoke('player:open', props.task.videopath)
+/** Plays the video with the system's default player (QuickTime, IINA, VLC…), not the built-in one. */
+const play = async (): Promise<void> => void (await api.invoke('tasks:play', props.task.id))
 const openFolder = async (): Promise<void> => void (await api.invoke('shell:open-dir', props.task.dir))
 
 // Drag the top edge (or use ↑ / ↓ on it) to make the panel taller or shorter; the height is remembered.
