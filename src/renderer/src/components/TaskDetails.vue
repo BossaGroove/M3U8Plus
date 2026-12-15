@@ -201,7 +201,6 @@ function resizeByKey(event: KeyboardEvent): void {
 					{{ t('details.request') }}
 				</button>
 			</div>
-			<span class="details-name" :title="task.taskName">{{ task.taskName }}</span>
 			<el-button size="small" class="details-edit" :disabled="!canEdit(task)" @click="emit('edit')">{{ t('details.edit') }}</el-button>
 			<el-button size="small" type="primary" class="details-play" :disabled="!playable" @click="play">{{ t('taskList.play') }}</el-button>
 			<el-button size="small" class="details-open-folder" @click="openFolder">{{ t('taskList.openFolder') }}</el-button>

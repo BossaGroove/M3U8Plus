@@ -422,15 +422,9 @@ html[data-platform='win32'] .app-header {
 	outline-offset: -2px;
 }
 
-.details-name {
-	flex: 1;
-	min-width: 0;
-	margin-left: 12px;
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
-	font-weight: 600;
-	color: var(--el-text-color-primary);
+/* The buttons sit at the right of the header (File Name is in the panel itself). */
+.details-edit {
+	margin-left: auto;
 }
 
 .details-body {
