@@ -64,13 +64,14 @@ export function applyConnectionsPerDownload(): void {
  * Adds an on-demand (VOD) download at the end of the task list and the download queue
  * (see queue.ts). Returns true if it started right away, false if it waits. With `start` false (Settings → Start
  * Downloads Immediately off) it's only added to the list, as Not started, until the user starts it.
+ * Its folder is made when the download starts (downloadAndMerge), not while it waits or isn't started; nameClash
+ * counts it as taken from now on.
  */
 export function queueDownload(input: DownloadInput, start = true): boolean {
 	const id = nextTaskId()
 	const taskName = input.fileName || `${id}`
 	const dir = taskDir(taskName)
 	logger.info(dir)
-	fs.mkdirSync(dir, { recursive: true })
 
 	const video: VideoTask = {
 		id,
@@ -224,6 +225,8 @@ export function restoreTasks(tasks: VideoTask[]): void {
 export function deleteTaskFiles(video: VideoTask): void {
 	const ours = (name: string): boolean =>
 		/^a?\d+\.ts$/.test(name) || /^a?init\d+\.mp4$/.test(name) || /^audio\.(ts|mp4)$/.test(name) || TEMP_FILE.test(name) || name === 'aes.key' || name === 'index.txt' || name === `${videoName(video.dir)}.mp4`
+	// A download that never started has no folder.
+	if (!fs.existsSync(video.dir)) return
 	try {
 		for (const name of fs.readdirSync(video.dir)) if (ours(name)) fs.rmSync(path.join(video.dir, name), { force: true })
 		if (fs.readdirSync(video.dir).length === 0) fs.rmdirSync(video.dir)
