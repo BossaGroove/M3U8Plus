@@ -58,6 +58,10 @@ this in Terminal, then open it as usual:
 xattr -cr "/Applications/M3U8 Plus.app"
 ```
 
+**Windows (x64):** `M3U8 Plus-win_x64-x.y.z.exe` (installer) and a `.zip` are
+on the same page, provided as is: they're built with each release but never
+tested.
+
 ## Features
 
 - **On-demand videos**: segments are fetched in parallel (Connections per
@@ -158,8 +162,8 @@ every line first — links, file names the Mac can't store, names already used
 - **No subtitles.** Subtitle tracks aren't downloaded.
 - **No automatic updates.** The app never checks for new versions; see
   [Releases](https://github.com/BossaGroove/M3U8Plus/releases).
-- **macOS first.** Windows builds can be made but aren't maintained or tested;
-  there's no Linux build.
+- **macOS first.** The Windows build is provided as is (built, never run or
+  tested); there's no Linux build.
 
 ## Privacy
 
