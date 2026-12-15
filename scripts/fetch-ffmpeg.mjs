@@ -9,14 +9,18 @@
 //   ffmpeg.README    how it was built and where its source is
 //
 // Usage: node scripts/fetch-ffmpeg.mjs [target ...]
-//   targets: darwin-arm64 win32-x64
-//   default: darwin-arm64 on macOS (Apple Silicon only: there's no Intel build),
-//            otherwise the current platform/arch.
+//   targets: darwin-arm64 darwin-x64 win32-x64
+//   default: both Mac targets on macOS, otherwise the current platform/arch.
+//
+// On macOS, with both Mac targets present, it also makes vendor/ffmpeg/darwin-universal/ for the universal app:
+// one ffmpeg joined with lipo, and one ffmpeg.LICENSE / ffmpeg.README holding both builds' texts. The universal
+// build merges an arm64 and an x64 app and refuses non-binary files that differ between them, so both get these.
 
 import { createHash } from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import { gunzipSync } from 'node:zlib'
+import { execFileSync } from 'node:child_process'
 
 const RELEASE = 'b6.1.1'
 const BASE_URL = `https://github.com/eugeneware/ffmpeg-static/releases/download/${RELEASE}`
@@ -28,6 +32,12 @@ const TARGETS = {
 		binary: 'a90e3db6a3fd35f6074b013f948b1aa45b31c6375489d39e572bea3f18336584',
 		license: 'cb48bf09a11f5fb576cddb0431c8f5ed0a60157a9ec942adffc13907cbe083f2',
 		readme: '05ba4b92c96605434b1aaae3eedf5a2c280c9607bf78ffca9a5b536d9af2dc6a'
+	},
+	'darwin-x64': {
+		gz: '929b375c1182d956c51f7ac25e0b2b0411fb01f6f407aa15c9758efeb4242106',
+		binary: 'ebdddc936f61e14049a2d4b549a412b8a40deeff6540e58a9f2a2da9e6b18894',
+		license: '2e1d16c72fd74e12063776371da757322f8b77589386532f4fd8634bde7de1af',
+		readme: 'e88a0325f8e5b75210355e37341824f074d3cd82def2125be54c914b62848a36'
 	},
 	'win32-x64': {
 		gz: '8883a3dffbd0a16cf4ef95206ea05283f78908dbfb118f73c83f4951dcc06d77',
@@ -83,8 +93,29 @@ async function fetchTarget(target) {
 }
 
 function defaultTargets() {
-	if (process.platform === 'darwin') return ['darwin-arm64']
+	if (process.platform === 'darwin') return ['darwin-arm64', 'darwin-x64']
 	return [`${process.platform}-${process.arch}`]
+}
+
+/** vendor/ffmpeg/darwin-universal/ from the two Mac builds (see the top of this file). */
+function makeUniversal() {
+	const builds = [
+		['darwin-arm64', 'Apple Silicon (arm64)'],
+		['darwin-x64', 'Intel (x86_64)']
+	]
+	const dir = path.join(outRoot, 'darwin-universal')
+	fs.mkdirSync(dir, { recursive: true })
+	const exe = path.join(dir, 'ffmpeg')
+	const temp = `${exe}.${process.pid}.tmp`
+	execFileSync('lipo', ['-create', '-output', temp, ...builds.map(([target]) => path.join(outRoot, target, 'ffmpeg'))])
+	fs.chmodSync(temp, 0o755)
+	fs.renameSync(temp, exe)
+	for (const name of ['ffmpeg.LICENSE', 'ffmpeg.README']) {
+		const parts = builds.map(([target, label]) => `======== ${label}: ffmpeg-static ${RELEASE}, ${target}.${name.split('.')[1]} ========\n\n${fs.readFileSync(path.join(outRoot, target, name), 'utf8').trimEnd()}\n`)
+		const intro = 'This ffmpeg is a universal binary: two builds joined with lipo, one per Mac architecture.\nEach build\'s own text follows.\n\n'
+		writeAtomic(path.join(dir, name), intro + parts.join('\n'), 0o644)
+	}
+	console.log(`ffmpeg darwin-universal: ${execFileSync('lipo', ['-archs', exe]).toString().trim()} in ${path.relative(process.cwd(), dir)}`)
 }
 
 const targets = process.argv.slice(2).length ? process.argv.slice(2) : defaultTargets()
@@ -96,6 +127,7 @@ if (unknown.length) {
 
 try {
 	for (const target of targets) await fetchTarget(target)
+	if (process.platform === 'darwin' && ['darwin-arm64', 'darwin-x64'].every((t) => fs.existsSync(path.join(outRoot, t, 'ffmpeg')))) makeUniversal()
 } catch (error) {
 	console.error(`fetch-ffmpeg failed: ${error.message}`)
 	process.exit(1)

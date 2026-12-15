@@ -135,21 +135,21 @@
 				{
 					"target": "dmg",
 					"arch": [
-						"arm64"
+						"universal"
 					]
 				}
 			],
 			"extraResources": [
 				{
-					"from": "vendor/ffmpeg/darwin-${arch}/ffmpeg",
+					"from": "vendor/ffmpeg/darwin-universal/ffmpeg",
 					"to": "ffmpeg"
 				},
 				{
-					"from": "vendor/ffmpeg/darwin-${arch}/ffmpeg.LICENSE",
+					"from": "vendor/ffmpeg/darwin-universal/ffmpeg.LICENSE",
 					"to": "ffmpeg.LICENSE"
 				},
 				{
-					"from": "vendor/ffmpeg/darwin-${arch}/ffmpeg.README",
+					"from": "vendor/ffmpeg/darwin-universal/ffmpeg.README",
 					"to": "ffmpeg.README"
 				}
 			],
