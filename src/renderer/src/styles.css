@@ -143,8 +143,11 @@ html[data-platform='win32'] .app-header {
 	padding: 16px 4%;
 }
 
+/* Element Plus clips the tab content (overflow: hidden): a tab taller than the window (Settings) scrolls in its pane.
+   The Downloads tab fits the pane and scrolls its own list. */
 .main-tabs > .el-tabs__content > .el-tab-pane {
 	height: 100%;
+	overflow-y: auto;
 }
 
 /* ---- Download tab ---- */
