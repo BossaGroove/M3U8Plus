@@ -5,6 +5,7 @@ import MergeTab from './components/MergeTab.vue'
 import RecoveryDialog from './components/RecoveryDialog.vue'
 import SettingsTab from './components/SettingsTab.vue'
 import TaskList from './components/TaskList.vue'
+import UpdateDialog from './components/UpdateDialog.vue'
 import { useConfig } from './composables/useConfig'
 import { useTasks } from './composables/useTasks'
 import { elementLocale, useT } from './i18n'
@@ -33,6 +34,7 @@ onMounted(() => {
 				<el-tab-pane :label="t('tabs.settings')" name="setting"><SettingsTab /></el-tab-pane>
 			</el-tabs>
 			<RecoveryDialog />
+			<UpdateDialog />
 		</div>
 	</el-config-provider>
 </template>

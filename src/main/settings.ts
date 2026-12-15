@@ -40,6 +40,16 @@ export interface Settings {
 	segmentTimeout: number
 	/** How many times a failing segment is retried before the download stops as failed. */
 	segmentRetries: number
+	/** Software Update: check at launch and once a day. */
+	updateAutoCheck: boolean
+	/** Software Update: download a found update in the background and install it when the app quits. */
+	updateAutoInstall: boolean
+	/** Software Update: offer beta versions (GitHub pre-releases) too. */
+	updateBeta: boolean
+	/** When the last update check finished ("yyyy-mm-dd HH:MM:ss"), '' if never. */
+	updateLastChecked: string
+	/** The version Skip This Version was chosen for, '' for none. */
+	updateSkipped: string
 }
 
 const options: Options<Settings> = {
@@ -54,7 +64,12 @@ const options: Options<Settings> = {
 		maxConcurrentDownloads: CONCURRENT_DOWNLOADS.default,
 		connectionsPerDownload: CONNECTIONS_PER_DOWNLOAD.default,
 		segmentTimeout: SEGMENT_TIMEOUT.default,
-		segmentRetries: SEGMENT_RETRIES.default
+		segmentRetries: SEGMENT_RETRIES.default,
+		updateAutoCheck: true,
+		updateAutoInstall: false,
+		updateBeta: false,
+		updateLastChecked: '',
+		updateSkipped: ''
 	}
 }
 

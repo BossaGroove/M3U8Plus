@@ -1,5 +1,6 @@
 import { app, Menu, type MenuItemConstructorOptions } from 'electron'
 import { t } from './i18n'
+import { checkForUpdatesFromMenu } from './updater'
 import { showSettings } from './windows'
 
 /** The About panel's copyright line: the same text electron-builder writes into packaged builds (build.copyright). */
@@ -21,6 +22,7 @@ export function installAppMenu(): void {
 			label: name,
 			submenu: [
 				{ role: 'about', label: t('native.menu.about', { name }) },
+				{ label: t('native.menu.checkForUpdates'), click: checkForUpdatesFromMenu },
 				separator,
 				{ label: t('native.menu.settings'), accelerator: 'CommandOrControl+,', click: showSettings },
 				separator,

@@ -28,6 +28,7 @@ import { getTasks, removeTask, removeTasks, running, saveTasks } from './tasks/s
 import { nameClash, taskDir, videoName } from './tasks/taskDir'
 import { taskDetails } from './tasks/details'
 import { applyConnectionsPerDownload, cancelDownload, deleteTaskFiles, isDownloadActive, pauseDownload, queueDownload, resumeDownload } from './tasks/vod'
+import { applyUpdaterProxy, checkForUpdates, installUpdate, setUpdateSetting, skipVersion, updateState } from './updater'
 import { formatTime } from './util'
 import { applyTheme, createPlayerWindow, getMainWindow, sendToRenderer } from './windows'
 
@@ -404,10 +405,32 @@ export function registerIpcHandlers(onLanguageChange: (language: LanguageSetting
 
 	handle('config:get', () => currentConfig())
 
+	handle('update:get', () => updateState())
+	handle('update:check', () => checkForUpdates('manual'))
+	handle('update:install', () => installUpdate())
+	handle('update:skip', (_event, version) => {
+		assertString(version, 'version')
+		if (version.length > 64) throw new TypeError('version is too long')
+		return skipVersion(version)
+	})
+	handle('config:set-update-auto-check', (_event, on) => {
+		assertBoolean(on, 'on')
+		return setUpdateSetting('updateAutoCheck', on)
+	})
+	handle('config:set-update-auto-install', (_event, on) => {
+		assertBoolean(on, 'on')
+		return setUpdateSetting('updateAutoInstall', on)
+	})
+	handle('config:set-update-beta', (_event, on) => {
+		assertBoolean(on, 'on')
+		return setUpdateSetting('updateBeta', on)
+	})
+
 	handle('config:set-proxy', (_event, proxy) => {
 		assertString(proxy, 'proxy')
 		settings.set('config_proxy', proxy)
 		setProxy(proxy)
+		applyUpdaterProxy(proxy)
 	})
 
 	handle('config:set-start-immediately', (_event, start) => {

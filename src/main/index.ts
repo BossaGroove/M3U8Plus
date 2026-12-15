@@ -13,6 +13,7 @@ import { getTasks, loadTasks } from './tasks/state'
 import { restoreTasks } from './tasks/vod'
 import { applyTheme, broadcast, createMainWindow, focusMainWindow, getMainWindow, showMainWindow } from './windows'
 import { applyTestBackground } from './testMode'
+import { startUpdater } from './updater'
 
 // Only one copy of the app may run; a second launch focuses the first one.
 if (!app.requestSingleInstanceLock()) {
@@ -88,6 +89,7 @@ function start(): void {
 		setRequestTimeout(getSegmentTimeout())
 		// After the proxy is set: waiting tasks carry on; interrupted ones become Paused.
 		restoreTasks(getTasks())
+		startUpdater()
 	})
 
 	app.on('window-all-closed', () => {

@@ -229,7 +229,31 @@
 		},
 		"saveDirRequired": "请先设置存储路径，再开始下载视频",
 		"startImmediately": "立即开始下载",
-		"startImmediatelyHint": "关闭时：新建下载和全部下载只会把任务加入列表（未开始），选择后点击“开始”才下载。直播总是立即录制。"
+		"startImmediatelyHint": "关闭时：新建下载和全部下载只会把任务加入列表（未开始），选择后点击“开始”才下载。直播总是立即录制。",
+		"update": {
+			"title": "软件更新",
+			"autoCheck": "自动检查更新",
+			"autoCheckHint": "在启动时及每天检查一次。M3U8 Plus 只读取它在 GitHub 上的发布信息，不会发送任何关于你或你的下载的数据。",
+			"autoInstall": "自动下载并安装",
+			"autoInstallHint": "新版本会在后台下载，并在你退出 M3U8 Plus 时安装。",
+			"beta": "包括测试版",
+			"betaHint": "测试版可能不如正式版稳定。",
+			"lastChecked": "上次检查",
+			"never": "从未",
+			"checkNow": "立即检查",
+			"restartNow": "重新启动并安装",
+			"version": "版本",
+			"whatsNew": "{version} 的新功能",
+			"status": {
+				"checking": "正在检查…",
+				"none": "已是最新版本",
+				"available": "有新版本 {version}",
+				"downloading": "正在下载 {version}：{percent}%",
+				"ready": "{version} 将在退出时安装",
+				"error": "无法检查更新",
+				"unsupported": "开发版本不适用"
+			}
+		}
 	},
 	"player": {
 		"title": "播放器",
@@ -262,7 +286,8 @@
 			"minimize": "最小化",
 			"zoom": "缩放",
 			"close": "关闭窗口",
-			"front": "前置全部窗口"
+			"front": "前置全部窗口",
+			"checkForUpdates": "检查更新…"
 		},
 		"contextMenu": {
 			"cut": "剪切",
@@ -332,5 +357,17 @@
 	},
 	"editTask": {
 		"title": "编辑下载"
+	},
+	"update": {
+		"title": "M3U8 Plus {version} 已发布",
+		"current": "你当前使用 {version}。",
+		"skip": "跳过此版本",
+		"later": "稍后",
+		"install": "安装并重新启动",
+		"downloading": "正在下载… {percent}%",
+		"upToDate": "M3U8 Plus {version} 已是最新版本。",
+		"failed": "无法检查更新，详情请查看日志。",
+		"unsupported": "开发版本不支持更新。",
+		"noNotes": "没有发布说明。"
 	}
 }

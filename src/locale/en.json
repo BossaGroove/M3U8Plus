@@ -229,7 +229,31 @@
 		},
 		"saveDirRequired": "Set a save folder before downloading videos",
 		"startImmediately": "Start Downloads Immediately",
-		"startImmediatelyHint": "Off: New Download and Download All only add the tasks to the list (Not started); select them and click Start. Live streams always start recording."
+		"startImmediatelyHint": "Off: New Download and Download All only add the tasks to the list (Not started); select them and click Start. Live streams always start recording.",
+		"update": {
+			"title": "Software Update",
+			"autoCheck": "Check for Updates Automatically",
+			"autoCheckHint": "At launch and once a day. M3U8 Plus only reads its own releases on GitHub and sends nothing about you or your downloads.",
+			"autoInstall": "Download and Install Automatically",
+			"autoInstallHint": "A new version downloads in the background and installs when you quit M3U8 Plus.",
+			"beta": "Include Beta Versions",
+			"betaHint": "Beta versions may be less stable than regular releases.",
+			"lastChecked": "Last Checked",
+			"never": "Never",
+			"checkNow": "Check Now",
+			"restartNow": "Restart and Install",
+			"version": "Version",
+			"whatsNew": "What's New in {version}",
+			"status": {
+				"checking": "Checking…",
+				"none": "Up to date",
+				"available": "{version} available",
+				"downloading": "Downloading {version}: {percent}%",
+				"ready": "{version} installs when you quit",
+				"error": "Couldn't check for updates",
+				"unsupported": "Not in development builds"
+			}
+		}
 	},
 	"player": {
 		"title": "Player",
@@ -262,7 +286,8 @@
 			"minimize": "Minimize",
 			"zoom": "Zoom",
 			"close": "Close Window",
-			"front": "Bring All to Front"
+			"front": "Bring All to Front",
+			"checkForUpdates": "Check for Updates…"
 		},
 		"contextMenu": {
 			"cut": "Cut",
@@ -332,5 +357,17 @@
 	},
 	"editTask": {
 		"title": "Edit Download"
+	},
+	"update": {
+		"title": "M3U8 Plus {version} is available",
+		"current": "You have {version}.",
+		"skip": "Skip This Version",
+		"later": "Later",
+		"install": "Install and Restart",
+		"downloading": "Downloading… {percent}%",
+		"upToDate": "M3U8 Plus {version} is the newest version.",
+		"failed": "Couldn't check for updates. Details are in the log.",
+		"unsupported": "Updates aren't available in development builds.",
+		"noNotes": "No release notes."
 	}
 }

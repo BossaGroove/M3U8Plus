@@ -11,9 +11,11 @@ local playlists, and merging segments into MP4 with ffmpeg. See
 
 ## Hard rules
 
-- **No tracking.** No analytics, telemetry, update pings or other third-party
-  network calls. The app only contacts the stream URLs the user enters,
-  through the proxy they configure.
+- **No tracking.** No analytics, telemetry or other third-party network calls.
+  The app contacts the stream URLs the user enters and, for Software Update
+  (`src/main/updater.ts`, electron-updater), this repo's GitHub Releases, which
+  the user can turn off; both go through the proxy they configure. An update
+  check sends nothing about the user.
 - **The UI stays sandboxed.** Windows run with `sandbox: true`,
   `contextIsolation: true` and no `nodeIntegration`. A new capability gets a
   typed channel in `src/shared/ipc.ts` (including the runtime allowlist), a

@@ -1,6 +1,6 @@
 import type { Quality } from './quality'
 import type { LanguageSetting, Locale } from './i18n'
-import type { BulkAction, ConfigDirReply, LanguageReply, MergeTsRequest, MergeTsStatus, RecoveredFile, TaskAddBatchReply, TaskAddBatchRequest, TaskAddReply, TaskAddRequest, TaskDetails, TaskEditRequest, Theme, VideoTask } from './types'
+import type { BulkAction, ConfigDirReply, LanguageReply, MergeTsRequest, MergeTsStatus, RecoveredFile, TaskAddBatchReply, TaskAddBatchRequest, TaskAddReply, TaskAddRequest, TaskDetails, TaskEditRequest, Theme, UpdateState, UpdateTrigger, VideoTask } from './types'
 
 /**
  * Request/response calls from the UI to the main process (ipcRenderer.invoke ->
@@ -63,6 +63,17 @@ export interface InvokeChannels {
 	/** Saved files that were damaged at launch and set aside; each is returned once. */
 	'app:recovered-files': [[], RecoveredFile[]]
 	'player:open': [[videoPath: string], void]
+	/** Settings → Software Update and where it stands. */
+	'update:get': [[], UpdateState]
+	/** Check Now: checks for an update; the outcome comes as update-state (trigger manual). */
+	'update:check': [[], void]
+	/** Install and Restart: downloads the update offered, if it isn't yet, then restarts into it. */
+	'update:install': [[], void]
+	/** Skip This Version: automatic checks stop offering this version. */
+	'update:skip': [[version: string], UpdateState]
+	'config:set-update-auto-check': [[on: boolean], UpdateState]
+	'config:set-update-auto-install': [[on: boolean], UpdateState]
+	'config:set-update-beta': [[on: boolean], UpdateState]
 }
 
 /** Push messages from the main process to the UI, with their arguments. */
@@ -77,6 +88,8 @@ export interface EventChannels {
 	'show-settings': []
 	/** Sent to every window when the theme changes. */
 	'theme-changed': [theme: Theme]
+	/** Software Update changed: a check started or ended, a download progressed, a setting changed. */
+	'update-state': [state: UpdateState, trigger: UpdateTrigger]
 }
 
 export type InvokeChannel = keyof InvokeChannels
@@ -117,7 +130,14 @@ export const INVOKE_CHANNELS: readonly InvokeChannel[] = [
 	'shell:open-dir',
 	'shell:open-log-dir',
 	'app:recovered-files',
-	'player:open'
+	'player:open',
+	'update:get',
+	'update:check',
+	'update:install',
+	'update:skip',
+	'config:set-update-auto-check',
+	'config:set-update-auto-install',
+	'config:set-update-beta'
 ]
 export const EVENT_CHANNELS: readonly EventChannel[] = [
 	'task-notify-create',
@@ -126,7 +146,8 @@ export const EVENT_CHANNELS: readonly EventChannel[] = [
 	'start-merge-ts-status',
 	'locale-changed',
 	'show-settings',
-	'theme-changed'
+	'theme-changed',
+	'update-state'
 ]
 
 /** What the preload script exposes to the UI as `window.api`. */

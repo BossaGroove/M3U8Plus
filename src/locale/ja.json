@@ -229,7 +229,31 @@
 		},
 		"saveDirRequired": "動画をダウンロードする前に保存先を設定してください",
 		"startImmediately": "すぐにダウンロードを開始",
-		"startImmediatelyHint": "オフ：新規ダウンロードと一括ダウンロードはタスクを一覧に追加するだけです（未開始）。選択して「開始」を押すとダウンロードします。ライブ配信は常にすぐ録画します。"
+		"startImmediatelyHint": "オフ：新規ダウンロードと一括ダウンロードはタスクを一覧に追加するだけです（未開始）。選択して「開始」を押すとダウンロードします。ライブ配信は常にすぐ録画します。",
+		"update": {
+			"title": "ソフトウェア・アップデート",
+			"autoCheck": "アップデートを自動的に確認",
+			"autoCheckHint": "起動時と1日1回確認します。M3U8 Plus は GitHub 上の自身のリリース情報を読むだけで、あなたやダウンロードについての情報は送信しません。",
+			"autoInstall": "自動的にダウンロードしてインストール",
+			"autoInstallHint": "新しいバージョンをバックグラウンドでダウンロードし、M3U8 Plus の終了時にインストールします。",
+			"beta": "ベータ版も含める",
+			"betaHint": "ベータ版は通常版より不安定な場合があります。",
+			"lastChecked": "最終確認",
+			"never": "なし",
+			"checkNow": "今すぐ確認",
+			"restartNow": "再起動してインストール",
+			"version": "バージョン",
+			"whatsNew": "{version} の新機能",
+			"status": {
+				"checking": "確認中…",
+				"none": "最新です",
+				"available": "{version} があります",
+				"downloading": "{version} をダウンロード中：{percent}%",
+				"ready": "{version} は終了時にインストールされます",
+				"error": "アップデートを確認できませんでした",
+				"unsupported": "開発ビルドでは使えません"
+			}
+		}
 	},
 	"player": {
 		"title": "プレーヤー",
@@ -262,7 +286,8 @@
 			"minimize": "しまう",
 			"zoom": "拡大/縮小",
 			"close": "ウインドウを閉じる",
-			"front": "すべてを手前に移動"
+			"front": "すべてを手前に移動",
+			"checkForUpdates": "アップデートを確認…"
 		},
 		"contextMenu": {
 			"cut": "カット",
@@ -332,5 +357,17 @@
 	},
 	"editTask": {
 		"title": "ダウンロードを編集"
+	},
+	"update": {
+		"title": "M3U8 Plus {version} が利用可能です",
+		"current": "現在のバージョンは {version} です。",
+		"skip": "このバージョンをスキップ",
+		"later": "あとで",
+		"install": "インストールして再起動",
+		"downloading": "ダウンロード中… {percent}%",
+		"upToDate": "M3U8 Plus {version} は最新バージョンです。",
+		"failed": "アップデートを確認できませんでした。詳細はログにあります。",
+		"unsupported": "開発ビルドではアップデートを利用できません。",
+		"noNotes": "リリースノートはありません。"
 	}
 }

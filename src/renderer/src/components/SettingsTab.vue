@@ -1,15 +1,46 @@
 <script setup lang="ts">
 import { FolderOpened, View } from '@element-plus/icons-vue'
+import { computed, onMounted } from 'vue'
 import { LOCALE_NAMES, LOCALES } from '../../../shared/i18n'
 import { QUALITIES } from '../../../shared/quality'
 import { CONCURRENT_DOWNLOADS, CONNECTIONS_PER_DOWNLOAD, SEGMENT_RETRIES, SEGMENT_TIMEOUT, THEMES } from '../../../shared/types'
 import { api } from '../api'
 import { useConfig } from '../composables/useConfig'
+import { useUpdates } from '../composables/useUpdates'
 import { useT } from '../i18n'
+import { whatsNew } from '../whatsNew'
 import SettingLabel from './SettingLabel.vue'
 
 const t = useT()
 const { config, chooseSaveDir, saveProxy, saveStartImmediately, saveAllowInvalidCertificates, saveLanguage, saveTheme, saveQuality, saveMaxDownloads, saveConnections, saveSegmentTimeout, saveSegmentRetries } = useConfig()
+const updates = useUpdates()
+const update = updates.state
+
+onMounted(() => void updates.load())
+
+/** Where Software Update stands, next to Last Checked ('' while idle). */
+const updateStatus = computed(() => {
+	const status = update.status
+	switch (status.state) {
+		case 'checking':
+			return t('settings.update.status.checking')
+		case 'none':
+			return t('settings.update.status.none')
+		case 'available':
+			return t('settings.update.status.available', { version: status.version })
+		case 'downloading':
+			return t('settings.update.status.downloading', { version: status.version, percent: status.percent })
+		case 'ready':
+			return t('settings.update.status.ready', { version: status.version })
+		case 'error':
+			return t('settings.update.status.error')
+		case 'unsupported':
+			return t('settings.update.status.unsupported')
+		default:
+			return ''
+	}
+})
+const notes = computed(() => (update.version ? whatsNew(update.version) : []))
 </script>
 
 <template>
@@ -123,6 +154,64 @@ const { config, chooseSaveDir, saveProxy, saveStartImmediately, saveAllowInvalid
 			<SettingLabel :label="t('settings.logs')" />
 			<div class="row-body">
 				<el-button type="primary" :icon="View" @click="api.invoke('shell:open-log-dir')">{{ t('settings.openLogs') }}</el-button>
+			</div>
+		</div>
+
+		<div class="settings-divider" role="separator"></div>
+		<div class="form-row">
+			<span></span>
+			<div class="row-body">
+				<h3 class="settings-section-title">{{ t('settings.update.title') }}</h3>
+			</div>
+		</div>
+		<div class="form-row">
+			<SettingLabel :label="t('settings.update.autoCheck')" :hint="t('settings.update.autoCheckHint')" />
+			<div class="row-body">
+				<el-switch v-model="update.autoCheck" class="update-auto-check" :aria-label="t('settings.update.autoCheck')" @change="updates.saveAutoCheck" />
+			</div>
+		</div>
+		<div class="form-row">
+			<SettingLabel :label="t('settings.update.autoInstall')" :hint="t('settings.update.autoInstallHint')" />
+			<div class="row-body">
+				<el-switch v-model="update.autoInstall" class="update-auto-install" :aria-label="t('settings.update.autoInstall')" @change="updates.saveAutoInstall" />
+			</div>
+		</div>
+		<div class="form-row">
+			<SettingLabel :label="t('settings.update.beta')" :hint="t('settings.update.betaHint')" />
+			<div class="row-body">
+				<el-switch v-model="update.beta" class="update-beta" :aria-label="t('settings.update.beta')" @change="updates.saveBeta" />
+			</div>
+		</div>
+		<div class="form-row">
+			<SettingLabel :label="t('settings.update.lastChecked')" />
+			<div class="row-body">
+				<span class="update-last-checked">{{ update.lastChecked || t('settings.update.never') }}</span>
+				<span v-if="updateStatus" class="update-status">{{ updateStatus }}</span>
+				<el-button class="update-check-now" :loading="update.status.state === 'checking'" @click="updates.check">{{ t('settings.update.checkNow') }}</el-button>
+				<el-button v-if="update.status.state === 'ready'" type="primary" class="update-restart" @click="updates.install">{{ t('settings.update.restartNow') }}</el-button>
+			</div>
+		</div>
+		<div class="form-row">
+			<SettingLabel :label="t('settings.update.version')" />
+			<div class="row-body">
+				<span class="app-version">{{ update.version }}</span>
+			</div>
+		</div>
+		<div v-if="notes.length" class="form-row whats-new-row">
+			<SettingLabel :label="t('settings.update.whatsNew', { version: update.version })" />
+			<div class="row-body">
+				<div class="whats-new">
+					<template v-for="(block, index) in notes" :key="index">
+						<div v-if="block.kind === 'heading'" class="whats-new-heading">{{ block.text }}</div>
+						<div v-else :class="block.kind === 'item' ? 'whats-new-item' : 'whats-new-text'">
+							<template v-for="(span, n) in block.spans" :key="n">
+								<strong v-if="span.bold">{{ span.text }}</strong>
+								<code v-else-if="span.code">{{ span.text }}</code>
+								<template v-else>{{ span.text }}</template>
+							</template>
+						</div>
+					</template>
+				</div>
 			</div>
 		</div>
 	</div>

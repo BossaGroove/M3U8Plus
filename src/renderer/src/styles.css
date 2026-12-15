@@ -600,6 +600,96 @@ html[data-platform='win32'] .app-header {
 	width: 120px;
 }
 
+/* Settings → Software Update: a divider and a title over its rows. */
+.settings-divider {
+	grid-column: 1 / -1;
+	border-top: 1px solid var(--el-border-color-lighter);
+	margin-top: 8px;
+}
+
+.settings-section-title {
+	margin: 0;
+	font-size: 15px;
+	font-weight: 600;
+	color: var(--el-text-color-primary);
+}
+
+.update-last-checked,
+.app-version {
+	font-size: 14px;
+	color: var(--el-text-color-primary);
+}
+
+.update-status {
+	font-size: 13px;
+	color: var(--el-text-color-secondary);
+}
+
+.whats-new-row .row-label {
+	align-self: start;
+	padding-top: 10px;
+}
+
+.whats-new {
+	flex: 1;
+	min-width: 0;
+	max-width: 720px;
+	padding: 10px 14px;
+	border: 1px solid var(--el-border-color-lighter);
+	border-radius: 6px;
+	background: var(--el-bg-color);
+	font-size: 13px;
+	line-height: 1.6;
+	color: var(--el-text-color-regular);
+}
+
+.whats-new-heading {
+	margin-top: 6px;
+	font-weight: 600;
+	color: var(--el-text-color-primary);
+}
+
+.whats-new-heading:first-child {
+	margin-top: 0;
+}
+
+.whats-new-item {
+	position: relative;
+	padding-left: 14px;
+}
+
+.whats-new-item::before {
+	content: '•';
+	position: absolute;
+	left: 2px;
+}
+
+.whats-new code {
+	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+	font-size: 12px;
+}
+
+/* The update prompt's release notes: text, kept to a readable height. */
+.update-current {
+	margin: 0 0 10px;
+	color: var(--el-text-color-secondary);
+}
+
+.update-notes {
+	max-height: 260px;
+	overflow-y: auto;
+	padding: 8px 12px;
+	border: 1px solid var(--el-border-color-lighter);
+	border-radius: 6px;
+	white-space: pre-wrap;
+	font-size: 13px;
+	line-height: 1.6;
+}
+
+.update-progress {
+	margin-top: 12px;
+}
+
 /* The help icon after a label: its explanation shows as a tooltip on hover or focus. */
 .row-help {
 	margin-left: 4px;

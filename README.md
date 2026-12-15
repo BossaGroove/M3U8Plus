@@ -13,8 +13,9 @@ into one MP4 with the bundled FFmpeg.
 - **Never starts over**: pause, quit, resume; a failed segment is retried; an
   expired link can be swapped for a new one and the segments already
   downloaded are kept
-- **Private**: no analytics, no telemetry, no update checks; the app only
-  talks to the streams you give it
+- **Private**: no analytics, no telemetry; besides the streams you give it,
+  the app only checks its own GitHub Releases for updates, which you can turn
+  off
 
 ![The download list: finished, stopped, downloading and live downloads, with the selected one's details below](docs/images/downloads.png)
 
@@ -43,7 +44,7 @@ into one MP4 with the bundled FFmpeg.
 
 ## Install
 
-Download `M3U8 Plus-mac_universal-x.y.z.dmg` from
+Download `M3U8-Plus-mac_universal-x.y.z.dmg` from
 [Releases](https://github.com/BossaGroove/M3U8Plus/releases/latest), open it,
 and drag **M3U8 Plus** into Applications.
 
@@ -58,7 +59,7 @@ this in Terminal, then open it as usual:
 xattr -cr "/Applications/M3U8 Plus.app"
 ```
 
-**Windows (x64):** `M3U8 Plus-win_x64-x.y.z.exe` (installer) and a `.zip` are
+**Windows (x64):** `M3U8-Plus-win_x64-x.y.z.exe` (installer) and a `.zip` are
 on the same page, provided as is: they're built with each release but never
 tested.
 
@@ -98,6 +99,10 @@ tested.
   and the request it came from.
 - **Batch downloads**: paste a list, or import a CSV file, with a file name
   per video; every line is checked before anything starts.
+- **Software Update** (Settings): checks for a new version at launch and once
+  a day, or on demand (also M3U8 Plus → Check for Updates…), and shows what's
+  new. Updates can download in the background and install when you quit;
+  beta versions are optional.
 - **Local M3U8 files**, with a URL prefix for files whose segments are online.
   **Merge Segments** joins TS files you already have (fast, or a slower repair
   merge that re-encodes). **Play** finished videos in the built-in player.
@@ -160,17 +165,18 @@ every line first — links, file names the Mac can't store, names already used
   the default one is downloaded. Live streams whose audio comes in a separate
   playlist are recorded without sound.
 - **No subtitles.** Subtitle tracks aren't downloaded.
-- **No automatic updates.** The app never checks for new versions; see
-  [Releases](https://github.com/BossaGroove/M3U8Plus/releases).
 - **macOS first.** The Windows build is provided as is (built, never run or
   tested); there's no Linux build.
 
 ## Privacy
 
-M3U8 Plus has no analytics, telemetry, crash reporting or update checks. It
-connects only to the stream links you give it (through your proxy, if you set
-one). Its log files (Settings → Open Log Folder) never contain cookies, header
-values, keys, or the tokens in a link's query string.
+M3U8 Plus has no analytics, telemetry or crash reporting. It connects to the
+stream links you give it and, for Software Update, to this project's GitHub
+Releases, both through your proxy if you set one. An update check sends
+nothing about you or your downloads (GitHub sees an IP address, as with any
+download), and Settings → Software Update → Check for Updates Automatically
+turns it off. Its log files (Settings → Open Log Folder) never contain
+cookies, header values, keys, or the tokens in a link's query string.
 
 ## Building from source
 

@@ -229,7 +229,31 @@
 		},
 		"saveDirRequired": "Bitte vor dem Download einen Speicherort festlegen",
 		"startImmediately": "Downloads sofort starten",
-		"startImmediatelyHint": "Aus: Neuer Download und „Alle herunterladen“ fügen die Aufgaben nur der Liste hinzu (Nicht gestartet); auswählen und „Starten“ klicken. Live-Streams werden immer sofort aufgenommen."
+		"startImmediatelyHint": "Aus: Neuer Download und „Alle herunterladen“ fügen die Aufgaben nur der Liste hinzu (Nicht gestartet); auswählen und „Starten“ klicken. Live-Streams werden immer sofort aufgenommen.",
+		"update": {
+			"title": "Softwareaktualisierung",
+			"autoCheck": "Automatisch nach Updates suchen",
+			"autoCheckHint": "Beim Start und einmal täglich. M3U8 Plus liest nur seine eigenen Releases auf GitHub und sendet nichts über dich oder deine Downloads.",
+			"autoInstall": "Automatisch laden und installieren",
+			"autoInstallHint": "Eine neue Version wird im Hintergrund geladen und beim Beenden von M3U8 Plus installiert.",
+			"beta": "Betaversionen einbeziehen",
+			"betaHint": "Betaversionen können weniger stabil sein als reguläre Versionen.",
+			"lastChecked": "Zuletzt geprüft",
+			"never": "Nie",
+			"checkNow": "Jetzt prüfen",
+			"restartNow": "Neu starten und installieren",
+			"version": "Version",
+			"whatsNew": "Neu in {version}",
+			"status": {
+				"checking": "Wird geprüft …",
+				"none": "Aktuell",
+				"available": "{version} verfügbar",
+				"downloading": "{version} wird geladen: {percent} %",
+				"ready": "{version} wird beim Beenden installiert",
+				"error": "Updates konnten nicht geprüft werden",
+				"unsupported": "Nicht in Entwicklungsversionen"
+			}
+		}
 	},
 	"player": {
 		"title": "Player",
@@ -262,7 +286,8 @@
 			"minimize": "Im Dock ablegen",
 			"zoom": "Zoomen",
 			"close": "Fenster schließen",
-			"front": "Alle nach vorne bringen"
+			"front": "Alle nach vorne bringen",
+			"checkForUpdates": "Nach Updates suchen …"
 		},
 		"contextMenu": {
 			"cut": "Ausschneiden",
@@ -332,5 +357,17 @@
 	},
 	"editTask": {
 		"title": "Download bearbeiten"
+	},
+	"update": {
+		"title": "M3U8 Plus {version} ist verfügbar",
+		"current": "Installiert ist {version}.",
+		"skip": "Diese Version überspringen",
+		"later": "Später",
+		"install": "Installieren und neu starten",
+		"downloading": "Wird geladen … {percent} %",
+		"upToDate": "M3U8 Plus {version} ist die neueste Version.",
+		"failed": "Updates konnten nicht geprüft werden. Details stehen im Log.",
+		"unsupported": "In Entwicklungsversionen gibt es keine Updates.",
+		"noNotes": "Keine Versionshinweise."
 	}
 }

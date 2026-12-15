@@ -263,6 +263,37 @@ export interface ConfigDirReply {
 	segmentRetries: number
 }
 
+/**
+ * Where Software Update stands. unsupported: a development build (no update feed). error: the check or download
+ * failed (details in the log). ready: downloaded; it installs when the app quits, or at once with update:install.
+ */
+export type UpdateStatus =
+	| { state: 'idle' }
+	| { state: 'unsupported' }
+	| { state: 'checking' }
+	| { state: 'none' }
+	| { state: 'available'; version: string; notes: string }
+	| { state: 'downloading'; version: string; notes: string; percent: number }
+	| { state: 'ready'; version: string; notes: string }
+	| { state: 'error' }
+
+/** Settings → Software Update, and where it stands (update:get, update-state). */
+export interface UpdateState {
+	autoCheck: boolean
+	autoInstall: boolean
+	beta: boolean
+	/** When the last check finished ("yyyy-mm-dd HH:MM:ss"), or '' if never. */
+	lastChecked: string
+	/** The version Skip This Version was chosen for ('' for none): automatic checks don't offer it again. */
+	skipped: string
+	/** This app's version. */
+	version: string
+	status: UpdateStatus
+}
+
+/** Why an update-state message was sent: a check the user asked for, an automatic one, or another change. */
+export type UpdateTrigger = 'manual' | 'auto' | 'change'
+
 interface IntRange {
 	min: number
 	max: number
