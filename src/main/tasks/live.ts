@@ -15,17 +15,31 @@ import { fetchInit, initPath, initRefusal, mapId } from './init'
 import { SegmentJob } from './segment'
 import { defaultFileName, taskDir, videoName } from './taskDir'
 
-/**
- * Records a live playlist: re-reads it roughly once per playlist duration,
- * downloads segments it hasn't seen yet and pipes them straight into ffmpeg,
- * until the task is stopped or the playlist stops returning segments.
- */
 /** When each running recording started (Date.now()), for the time active. */
 const recordingStartedAt = new Map<number, number>()
+
+/** Each running recording's waits (playlist reloads, 429 pauses) end at once when this aborts (D33). */
+const wakers = new Map<number, AbortController>()
+
+/**
+ * Stop and Delete: the recording ends after the segment it's writing, without waiting for its next reload (D33).
+ * False if it isn't running.
+ */
+export function stopRecording(id: number): boolean {
+	if (!running.get(id)) return false
+	running.set(id, false)
+	wakers.get(id)?.abort()
+	return true
+}
 
 /** When a running recording started, or undefined when it isn't running. */
 export const recordingSince = (id: number): number | undefined => recordingStartedAt.get(id)
 
+/**
+ * Records a live playlist: re-reads it once per target duration (half that while it doesn't change), downloads the
+ * segments it hasn't seen yet and pipes them straight into ffmpeg, until the task is stopped, the playlist ends
+ * (#EXT-X-ENDLIST) or it stops returning segments.
+ */
 export async function startDownloadLive(input: DownloadInput, jar?: CookieJar): Promise<void> {
 	const id = nextTaskId()
 	const { headers, myKeyIV, url } = input
@@ -69,11 +83,14 @@ export async function startDownloadLive(input: DownloadInput, jar?: CookieJar): 
 	// fMP4 / CMAF: the init section last written to ffmpeg, and how many were fetched.
 	let initWritten = ''
 	let initCount = 0
+	const wake = new AbortController()
 	running.set(id, true)
+	wakers.set(id, wake)
 	recordingStartedAt.set(id, Date.now())
 
 	while (running.get(id)) {
 		try {
+			const reloadStart = Date.now()
 			let body: string | undefined
 			try {
 				const fetched = await fetchText(url, headers, jar)
@@ -98,13 +115,10 @@ export async function startDownloadLive(input: DownloadInput, jar?: CookieJar): 
 			logger.info(`live playlist: ${segments.length} segments`)
 			if (!segments.length) break
 
-			// Time the next playlist reload from when this round of downloads started.
-			const roundStart = Date.now()
-			let roundDuration = 0
+			const changed = segments.some((segment) => !seen.has(segment.uri))
 			for (const [position, segment] of segments.entries()) {
 				if (seen.has(segment.uri)) continue
 				if (!running.get(id)) break
-				roundDuration += segment.duration * 1000
 
 				const filePath = path.join(dir, segmentFileName(countDownloaded))
 				// Downloaded and, for an encrypted stream, decrypted (playlist key or the custom key; the IV from the
@@ -131,7 +145,7 @@ export async function startDownloadLive(input: DownloadInput, jar?: CookieJar): 
 					// Asked to slow down (429): wait as asked, without counting it, up to ten times.
 					if (result === 'throttled' && throttles++ < 10) {
 						attempt--
-						await sleep(job.retryAfterMs ?? 2000 * throttles)
+						await sleep(job.retryAfterMs ?? 2000 * throttles, wake.signal)
 						continue
 					}
 					if (result === 'keyInvalid' || result === 'certificateInvalid') {
@@ -200,10 +214,15 @@ export async function startDownloadLive(input: DownloadInput, jar?: CookieJar): 
 				}
 			}
 
+			// The stream ended: what the playlist lists is all there is (D33).
+			if (manifest.endList) break
 			if (running.get(id)) {
-				// Reload the playlist one second before the new segments would run out.
-				const wait = roundDuration - 1000 - (Date.now() - roundStart)
-				if (wait > 0) await sleep(wait)
+				// HLS (RFC 8216 §6.3.4): reload one target duration after the last reload began when the playlist had
+				// changed, half that when it hadn't (D33: it reloaded at once, as fast as the server answered).
+				const longest = Math.max(0, ...segments.map((segment) => (Number.isFinite(segment.duration) ? segment.duration : 0)))
+				const target = Math.min(60, Math.max(1, manifest.targetDuration ?? (longest || 6))) * 1000
+				const wait = (changed ? target : target / 2) - (Date.now() - reloadStart)
+				if (wait > 0) await sleep(wait, wake.signal)
 			}
 		} catch (error) {
 			// Previously this read error.response.body, which threw for non-HTTP errors and
@@ -214,6 +233,9 @@ export async function startDownloadLive(input: DownloadInput, jar?: CookieJar): 
 	}
 
 	controller.abort()
+	// Ended (stopped, the stream's end, an error): no longer running, so Clear Finished takes it once Done (D56).
+	running.delete(id)
+	wakers.delete(id)
 	ffmpeg?.end()
 	video.activeSeconds = Math.round((video.activeSeconds ?? 0) + (Date.now() - (recordingStartedAt.get(id) ?? Date.now())) / 1000)
 	recordingStartedAt.delete(id)

@@ -20,9 +20,9 @@ import { testBackground } from './testMode'
 import { headerNames } from './redact'
 import { getConnectionsPerDownload, getDefaultQuality, getMaxConcurrentDownloads, getSaveDir, getSegmentRetries, getSegmentTimeout, getStartImmediately, getTheme, settings } from './settings'
 import { addDefaultOriginReferer, parseHeaders } from './tasks/headers'
-import { startDownloadLive } from './tasks/live'
+import { startDownloadLive, stopRecording } from './tasks/live'
 import { mergeTsFiles } from './tasks/merge'
-import { EncryptionError, loadPlaylist, PlaylistError, variantQuality } from './tasks/playlist'
+import { EncryptionError, isVodPlaylist, loadPlaylist, PlaylistError, variantQuality } from './tasks/playlist'
 import { pumpQueue } from './tasks/queue'
 import { getTasks, removeTask, removeTasks, running, saveTasks } from './tasks/state'
 import { defaultFileName, nameClash, taskDir, videoName } from './tasks/taskDir'
@@ -140,7 +140,7 @@ function playlistRefusal(error: unknown): TaskAddReply {
 /** Stops a task and removes it; `deleteFiles` also deletes an on-demand task's files. */
 async function deleteTask(task: VideoTask, deleteFiles: boolean): Promise<void> {
 	// Stop first, so nothing writes into the folder once the record is gone.
-	if (task.isLiving) running.set(task.id, false)
+	if (task.isLiving) stopRecording(task.id)
 	else await cancelDownload(task.id)
 	removeTask(task)
 	if (deleteFiles && !task.isLiving) deleteTaskFiles(task)
@@ -155,9 +155,7 @@ function startTask(task: VideoTask, action: 'start' | 'retry'): boolean {
 function stopTask(task: VideoTask): boolean {
 	if (!canStop(task)) return false
 	if (!task.isLiving) return pauseDownload(task)
-	if (!running.get(task.id)) return false
-	running.set(task.id, false)
-	return true
+	return stopRecording(task.id)
 }
 
 /** A list of task ids (numbers), as the selection sends them. */
@@ -241,7 +239,7 @@ export function registerIpcHandlers(onLanguageChange: (language: LanguageSetting
 
 		const count = manifest.segments.length
 		if (count > 0) {
-			if (manifest.endList) {
+			if (isVodPlaylist(manifest)) {
 				const duration = manifest.segments.reduce((sum, segment) => sum + segment.duration, 0)
 				const start = getStartImmediately()
 				const startedNow = queueDownload(input, start)
@@ -393,7 +391,7 @@ export function registerIpcHandlers(onLanguageChange: (language: LanguageSetting
 		const duration = Math.round(manifest.segments.reduce((sum, segment) => sum + (Number.isFinite(segment.duration) ? segment.duration : 0), 0))
 		const countDiffers = task.segment_total > 0 && count !== task.segment_total
 		const lengthDiffers = task.duration !== undefined && task.duration > 0 && Math.abs(duration - task.duration) > 2
-		if (!manifest.endList || count === 0 || countDiffers || lengthDiffers) {
+		if (!isVodPlaylist(manifest) || count === 0 || countDiffers || lengthDiffers) {
 			return {
 				code: -1,
 				messageKey: 'editMismatch',

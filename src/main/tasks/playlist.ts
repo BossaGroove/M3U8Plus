@@ -121,6 +121,12 @@ export async function loadMediaPlaylist(src: string, headers: Record<string, str
 	return { url, manifest: parsePlaylist(body) }
 }
 
+/**
+ * A playlist that won't change, downloaded as on-demand: ended (#EXT-X-ENDLIST) or declared VOD (a VOD playlist
+ * without ENDLIST used to be recorded as live, D33). Anything else is recorded live.
+ */
+export const isVodPlaylist = (manifest: Manifest): boolean => manifest.endList === true || manifest.playlistType === 'VOD'
+
 /** What the details panel shows of a chosen variant: its resolution and bandwidth, as far as the master lists them. */
 export function variantQuality(variant: PlaylistVariant): NonNullable<VideoTask['quality']> {
 	const { RESOLUTION: resolution, BANDWIDTH: bandwidth } = variant.attributes as { RESOLUTION?: { width?: number; height?: number }; BANDWIDTH?: number }
