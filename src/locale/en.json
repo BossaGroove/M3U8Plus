@@ -42,6 +42,7 @@
 		"title": "Delete Download",
 		"message": "Delete “{name}”?",
 		"messageRunning": "Delete “{name}”? Its download stops.",
+		"messageRecording": "Delete “{name}”? The recording stops.",
 		"deleteFiles": "Also delete the segments downloaded",
 		"cancel": "Cancel",
 		"confirm": "Delete",
@@ -320,8 +321,8 @@
 			"openFolder": "Open Download Folder",
 			"copyLink": "Copy Link",
 			"edit": "Edit…",
-			"delete": "Delete…",
-			"deleteCount": "Delete {count} Downloads…"
+			"delete": "Delete",
+			"deleteCount": "Delete {count} Downloads"
 		}
 	},
 	"recovery": {

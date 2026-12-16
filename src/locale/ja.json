@@ -42,6 +42,7 @@
 		"title": "ダウンロードの削除",
 		"message": "「{name}」を削除しますか？",
 		"messageRunning": "「{name}」を削除しますか？ダウンロードは停止します。",
+		"messageRecording": "「{name}」を削除しますか？録画は停止します。",
 		"deleteFiles": "ダウンロード済みのセグメントも削除する",
 		"cancel": "キャンセル",
 		"confirm": "削除",
@@ -320,8 +321,8 @@
 			"openFolder": "ダウンロードフォルダを開く",
 			"copyLink": "リンクをコピー",
 			"edit": "編集…",
-			"delete": "削除…",
-			"deleteCount": "{count} 件のダウンロードを削除…"
+			"delete": "削除",
+			"deleteCount": "{count} 件のダウンロードを削除"
 		}
 	},
 	"recovery": {

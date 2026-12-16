@@ -42,6 +42,7 @@
 		"title": "Download löschen",
 		"message": "„{name}“ löschen?",
 		"messageRunning": "„{name}“ löschen? Der Download wird gestoppt.",
+		"messageRecording": "„{name}“ löschen? Die Aufnahme wird beendet.",
 		"deleteFiles": "Heruntergeladene Segmente ebenfalls löschen",
 		"cancel": "Abbrechen",
 		"confirm": "Löschen",
@@ -320,8 +321,8 @@
 			"openFolder": "Download-Ordner öffnen",
 			"copyLink": "Link kopieren",
 			"edit": "Bearbeiten …",
-			"delete": "Löschen …",
-			"deleteCount": "{count} Downloads löschen …"
+			"delete": "Löschen",
+			"deleteCount": "{count} Downloads löschen"
 		}
 	},
 	"recovery": {

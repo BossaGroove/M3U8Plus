@@ -42,6 +42,7 @@
 		"title": "删除下载",
 		"message": "确定删除“{name}”？",
 		"messageRunning": "确定删除“{name}”？下载会停止。",
+		"messageRecording": "确定删除“{name}”？录制会停止。",
 		"deleteFiles": "同时删除已下载的片段",
 		"cancel": "取消",
 		"confirm": "删除",
@@ -320,8 +321,8 @@
 			"openFolder": "打开下载文件夹",
 			"copyLink": "复制链接",
 			"edit": "编辑…",
-			"delete": "删除…",
-			"deleteCount": "删除 {count} 个下载…"
+			"delete": "删除",
+			"deleteCount": "删除 {count} 个下载"
 		}
 	},
 	"recovery": {

@@ -42,6 +42,7 @@
 		"title": "刪除下載",
 		"message": "確定刪除「{name}」？",
 		"messageRunning": "確定刪除「{name}」？下載會停止。",
+		"messageRecording": "確定刪除「{name}」？錄製會停止。",
 		"deleteFiles": "同時刪除已下載的片段",
 		"cancel": "取消",
 		"confirm": "刪除",
@@ -320,8 +321,8 @@
 			"openFolder": "開啟下載資料夾",
 			"copyLink": "複製連結",
 			"edit": "編輯…",
-			"delete": "刪除…",
-			"deleteCount": "刪除 {count} 個下載…"
+			"delete": "刪除",
+			"deleteCount": "刪除 {count} 個下載"
 		}
 	},
 	"recovery": {

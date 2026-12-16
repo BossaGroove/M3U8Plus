@@ -8,6 +8,7 @@ import { api } from '../api'
 import { useConfig } from '../composables/useConfig'
 import { useTasks } from '../composables/useTasks'
 import { useT } from '../i18n'
+import { isWindows } from '../platform'
 import { rowProgress, speedOf, statusText, timeLeftOf } from '../progress'
 import DeleteTaskDialog from './DeleteTaskDialog.vue'
 import NewTaskDialog from './NewTaskDialog.vue'
@@ -103,10 +104,13 @@ function toggleAll(): void {
 	else selectAll()
 }
 
-/** Unfinished downloads ask whether to delete their segments too; finished tasks and live recordings go at once. */
+/**
+ * Unfinished downloads ask whether to delete their segments too, and a running live recording asks first (U9: it
+ * ended at once, and a live stream can't be recorded again); finished tasks go at once.
+ */
 function askDelete(chosen: VideoTask[] = selectedTasks.value): void {
 	if (!chosen.length) return
-	if (chosen.some(isUnfinishedVod)) pendingDelete.value = chosen
+	if (chosen.some((task) => isUnfinishedVod(task) || (task.isLiving && canStop(task)))) pendingDelete.value = chosen
 	else void removeMany(chosen.map((task) => task.id))
 }
 
@@ -126,7 +130,8 @@ function onKeydown(event: KeyboardEvent): void {
 		event.preventDefault()
 		selectAll()
 	} else if (event.key === 'Escape') clearSelection()
-	else if (event.key === 'Delete' || event.key === 'Backspace') {
+	// ⌘⌫ on macOS, as in Finder (U9: a plain Delete or Backspace deleted at once); Delete on Windows.
+	else if (isWindows ? event.key === 'Delete' : event.metaKey && (event.key === 'Backspace' || event.key === 'Delete')) {
 		event.preventDefault()
 		askDelete()
 	} else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
