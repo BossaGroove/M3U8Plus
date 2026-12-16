@@ -5,7 +5,8 @@
 	"common": {
 		"notice": "Notice",
 		"ok": "OK",
-		"cancel": "Cancel"
+		"cancel": "Cancel",
+		"failed": "That didn't work. Details are in the log."
 	},
 	"tabs": {
 		"download": "Downloads",
@@ -170,7 +171,8 @@
 		"noUrlColumn": "The header row has no “url” column",
 		"noRows": "The file has no rows under the header",
 		"notUtf8": "The file isn't UTF-8 text; save it as CSV UTF-8",
-		"fileTooLarge": "The file is larger than {max} MB"
+		"fileTooLarge": "The file is larger than {max} MB",
+		"tooManyLines": "Too many lines: at most {max} at a time"
 	},
 	"merge": {
 		"segments": "Segments",

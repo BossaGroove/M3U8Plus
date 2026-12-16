@@ -5,7 +5,8 @@
 	"common": {
 		"notice": "お知らせ",
 		"ok": "OK",
-		"cancel": "キャンセル"
+		"cancel": "キャンセル",
+		"failed": "操作に失敗しました。詳細はログにあります。"
 	},
 	"tabs": {
 		"download": "M3U8 ダウンロード",
@@ -170,7 +171,8 @@
 		"noUrlColumn": "見出し行に「url」列がありません",
 		"noRows": "見出し行の下にデータがありません",
 		"notUtf8": "UTF-8 のテキストではありません。CSV UTF-8 で保存してください",
-		"fileTooLarge": "ファイルが {max} MB を超えています"
+		"fileTooLarge": "ファイルが {max} MB を超えています",
+		"tooManyLines": "行が多すぎます：一度に {max} 行まで"
 	},
 	"merge": {
 		"segments": "セグメント",

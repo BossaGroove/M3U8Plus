@@ -2,11 +2,11 @@
 import { Upload } from '@element-plus/icons-vue'
 import { ElMessage, ElNotification } from 'element-plus'
 import { ref } from 'vue'
-import { CSV_FILE_MAX_MB, checkEntries, parseCsvFile, parseSources, toSourcesLine } from '../../../shared/batch'
+import { BATCH_MAX_ENTRIES, CSV_FILE_MAX_MB, checkEntries, parseCsvFile, parseSources, toSourcesLine } from '../../../shared/batch'
 import type { Problem } from '../../../shared/types'
 import { api } from '../api'
 import { useConfig } from '../composables/useConfig'
-import { useT } from '../i18n'
+import { i18n, useT } from '../i18n'
 import { isWindows } from '../platform'
 import ProblemsDialog from './ProblemsDialog.vue'
 import SettingLabel from './SettingLabel.vue'
@@ -38,6 +38,8 @@ async function submit(): Promise<void> {
 		ElMessage({ type: 'error', message: t('batch.invalidSource'), offset: 100, duration: 1000 })
 		return
 	}
+	// The main process takes at most this many in one batch: said here, instead of nothing happening (D52).
+	if (parsed.entries.length > BATCH_MAX_ENTRIES) return showProblems(t('batch.problemsTitle'), [{ key: 'tooManyLines', params: { max: BATCH_MAX_ENTRIES.toLocaleString(i18n.global.locale.value) } }])
 	const checked = checkEntries(parsed.entries, isWindows)
 	const found = [...parsed.problems, ...checked.problems].sort((a, b) => (a.line ?? 0) - (b.line ?? 0))
 	if (found.length) return showProblems(t('batch.problemsTitle'), found)

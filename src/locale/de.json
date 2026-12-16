@@ -5,7 +5,8 @@
 	"common": {
 		"notice": "Hinweis",
 		"ok": "OK",
-		"cancel": "Abbrechen"
+		"cancel": "Abbrechen",
+		"failed": "Das hat nicht funktioniert. Details stehen im Protokoll."
 	},
 	"tabs": {
 		"download": "Downloads",
@@ -170,7 +171,8 @@
 		"noUrlColumn": "Die Kopfzeile hat keine Spalte „url“",
 		"noRows": "Unter der Kopfzeile stehen keine Zeilen",
 		"notUtf8": "Die Datei ist kein UTF-8-Text; bitte als „CSV UTF-8“ speichern",
-		"fileTooLarge": "Die Datei ist größer als {max} MB"
+		"fileTooLarge": "Die Datei ist größer als {max} MB",
+		"tooManyLines": "Zu viele Zeilen: höchstens {max} auf einmal"
 	},
 	"merge": {
 		"segments": "Segmente",

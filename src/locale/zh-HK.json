@@ -5,7 +5,8 @@
 	"common": {
 		"notice": "提示",
 		"ok": "確定",
-		"cancel": "取消"
+		"cancel": "取消",
+		"failed": "操作失敗，詳情請查看記錄。"
 	},
 	"tabs": {
 		"download": "M3U8 影片下載",
@@ -170,7 +171,8 @@
 		"noUrlColumn": "標題列沒有「url」欄",
 		"noRows": "標題列下面沒有資料",
 		"notUtf8": "檔案不是 UTF-8 文字，請另存為 CSV UTF-8",
-		"fileTooLarge": "檔案大於 {max} MB"
+		"fileTooLarge": "檔案大於 {max} MB",
+		"tooManyLines": "行數太多：每次最多 {max} 行"
 	},
 	"merge": {
 		"segments": "影片片段",

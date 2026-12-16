@@ -15,6 +15,9 @@ export const CSV_PROBLEMS: readonly ProblemKey[] = ['unclosedQuote', 'textAfterQ
 /** Imported files larger than this are refused. */
 export const CSV_FILE_MAX_MB = 5
 
+/** At most this many lines in one batch (the window checks, and the main process again). */
+export const BATCH_MAX_ENTRIES = 10_000
+
 const URL_HEADER = 'url'
 const FILE_NAME_HEADERS = ['filename', 'file name', 'file_name']
 

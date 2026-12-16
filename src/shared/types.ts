@@ -196,6 +196,8 @@ export type ProblemKey =
 	| 'noRows'
 	| 'notUtf8'
 	| 'fileTooLarge'
+	/** More lines than one batch takes (params.max) (D52). */
+	| 'tooManyLines'
 
 export interface Problem {
 	/** Line (or CSV row) it concerns; absent for the whole file. */

@@ -4,7 +4,7 @@ import { BrowserWindow, dialog, ipcMain, Menu, shell, type IpcMainInvokeEvent, t
 import { CookieJar } from 'tough-cookie'
 import type { InvokeArgs, InvokeChannel, InvokeResult } from '../shared/ipc'
 import { isConcurrentDownloads, isConnectionsPerDownload, isSegmentRetries, isSegmentTimeout, isTheme, type BulkAction, type VideoTask, type ConfigDirReply, type DownloadInput, type MergeTsRequest, type Problem, type SourceEntry, type TaskAddBatchRequest, type TaskAddReply, type TaskAddRequest, type TaskEditRequest } from '../shared/types'
-import { checkEntries } from '../shared/batch'
+import { BATCH_MAX_ENTRIES, checkEntries } from '../shared/batch'
 import { fileUrlFromPath } from '../shared/fileUrl'
 import { isCustomKey, normalizeCustomKey } from '../shared/customKey'
 import { fileNameProblem, nameKey, normalizeFileName } from '../shared/fileName'
@@ -71,10 +71,8 @@ function assertObject<T extends object>(value: unknown, name: string): asserts v
 }
 
 /** Most batch entries one request may carry. */
-const MAX_BATCH_ENTRIES = 10000
-
 function assertEntries(value: unknown): asserts value is SourceEntry[] {
-	if (!Array.isArray(value) || value.length > MAX_BATCH_ENTRIES) throw new TypeError(`entries must be an array of at most ${MAX_BATCH_ENTRIES}`)
+	if (!Array.isArray(value) || value.length > BATCH_MAX_ENTRIES) throw new TypeError(`entries must be an array of at most ${BATCH_MAX_ENTRIES}`)
 	for (const entry of value as unknown[]) {
 		assertObject<SourceEntry>(entry, 'entry')
 		if (!Number.isInteger(entry.line)) throw new TypeError('entry.line must be an integer')
