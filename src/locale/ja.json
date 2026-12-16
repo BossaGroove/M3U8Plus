@@ -183,7 +183,7 @@
 		"chooseFiles": "TS ファイルを選択",
 		"selected": "{count} 個のセグメントを選択",
 		"name": "結合名",
-		"namePlaceholder": "[任意] 未入力の場合は現在のタイムスタンプ",
+		"namePlaceholder": "[任意] 未入力の場合は現在の日時",
 		"fast": "高速結合",
 		"repair": "修復結合（低速・再エンコード）",
 		"count": "{count} 個のセグメントを読み込み済み",
@@ -191,7 +191,6 @@
 		"clear": "クリア",
 		"progress": "進行状況",
 		"result": "結果",
-		"openFolder": "フォルダを開く",
 		"play": "動画を再生",
 		"log": "ログ",
 		"stage": {

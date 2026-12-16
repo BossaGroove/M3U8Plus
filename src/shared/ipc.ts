@@ -1,6 +1,6 @@
 import type { Quality } from './quality'
 import type { LanguageSetting, Locale } from './i18n'
-import type { BulkAction, ConfigDirReply, LanguageReply, MergeTsRequest, MergeTsStatus, RecoveredFile, TaskAddBatchReply, TaskAddBatchRequest, TaskAddReply, TaskAddRequest, TaskDetails, TaskEditRequest, Theme, UpdateState, UpdateTrigger, VideoTask } from './types'
+import type { BulkAction, ConfigDirReply, LanguageReply, MergeTsRequest, MergeTsStatus, Problem, RecoveredFile, TaskAddBatchReply, TaskAddBatchRequest, TaskAddReply, TaskAddRequest, TaskDetails, TaskEditRequest, Theme, UpdateState, UpdateTrigger, VideoTask } from './types'
 
 /**
  * Request/response calls from the UI to the main process (ipcRenderer.invoke ->
@@ -60,7 +60,8 @@ export interface InvokeChannels {
 	'dialog:choose-ts': [[], string[] | null]
 	/** Full paths of the .ts files in a folder (for a folder dropped on the merge tab). */
 	'fs:list-ts': [[dir: string], string[]]
-	'merge:start': [[request: MergeTsRequest], void]
+	/** Starts a merge; a name that can't be used comes back as a problem, and nothing starts. */
+	'merge:start': [[request: MergeTsRequest], { problem?: Problem }]
 	/** Opens the folder (or its nearest existing parent) in Finder / Explorer; returns what was opened. */
 	'shell:open-dir': [[dir: string], string]
 	'shell:open-log-dir': [[], string]

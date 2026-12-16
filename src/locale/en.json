@@ -183,7 +183,7 @@
 		"chooseFiles": "Choose TS files",
 		"selected": "{count} segment selected | {count} segments selected",
 		"name": "Merge Name",
-		"namePlaceholder": "[Optional] Defaults to the current timestamp",
+		"namePlaceholder": "[Optional] Defaults to the date and time",
 		"fast": "Fast merge",
 		"repair": "Repair merge (slow, re-encodes)",
 		"count": "{count} segment imported | {count} segments imported",
@@ -191,7 +191,6 @@
 		"clear": "Clear",
 		"progress": "Progress",
 		"result": "Result",
-		"openFolder": "Open Folder",
 		"play": "Play Video",
 		"log": "Log",
 		"stage": {

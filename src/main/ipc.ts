@@ -22,7 +22,7 @@ import { headerNames } from './redact'
 import { getConnectionsPerDownload, getDefaultQuality, getLanguage, getMaxConcurrentDownloads, getProxyText, getSaveDir, getSegmentRetries, getSegmentTimeout, getStartImmediately, getTheme, settings } from './settings'
 import { addDefaultOriginReferer, parseHeaders } from './tasks/headers'
 import { startDownloadLive, stopRecording } from './tasks/live'
-import { isMergeOutput, mergeTsFiles } from './tasks/merge'
+import { isMergeOutput, mergeNameClash, mergeTsFiles } from './tasks/merge'
 import { EncryptionError, isVodPlaylist, loadPlaylist, PlaylistError, VariantMismatch, variantQuality } from './tasks/playlist'
 import { pumpQueue } from './tasks/queue'
 import { getTasks, removeTask, removeTasks, running, saveTasks } from './tasks/state'
@@ -596,10 +596,19 @@ export function registerIpcHandlers(onLanguageChange: (language: LanguageSetting
 		return listDir(dir).filter(isTsFile)
 	})
 
+	// Everything checked (D46: only that ts_files was a list; the name went into a path as it came, so "a/b" nested
+	// folders and "../x" wrote outside the save folder). A name that can't be used comes back as a problem.
 	handle('merge:start', (_event, request) => {
 		assertObject<MergeTsRequest>(request, 'request')
-		if (!Array.isArray(request.ts_files)) throw new TypeError('ts_files must be an array')
-		run(mergeTsFiles(request))
+		if (!Array.isArray(request.ts_files) || request.ts_files.length === 0) throw new TypeError('ts_files must be a non-empty array')
+		for (const file of request.ts_files) assertString(file, 'ts_files[]')
+		if (request.mergeType !== 'speed' && request.mergeType !== 'transcoding') throw new TypeError('mergeType must be speed or transcoding')
+		assertString(request.name, 'name')
+		const name = normalizeFileName(request.name)
+		const problem = name ? (fileNameProblem(name, isWindows) ?? mergeNameClash(name)) : null
+		if (problem) return { problem }
+		run(mergeTsFiles({ ts_files: request.ts_files, mergeType: request.mergeType, name }))
+		return {}
 	})
 
 	handle('shell:open-dir', (_event, dir) => {

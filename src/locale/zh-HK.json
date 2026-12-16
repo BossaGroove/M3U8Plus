@@ -183,7 +183,7 @@
 		"chooseFiles": "選擇 TS 檔案",
 		"selected": "已選擇 {count} 個影片片段",
 		"name": "合併名稱",
-		"namePlaceholder": "[選填] 預設為目前的時間戳記",
+		"namePlaceholder": "[選填] 預設為目前的日期和時間",
 		"fast": "快速合併",
 		"repair": "修復合併（較慢，會重新編碼）",
 		"count": "共匯入 {count} 個影片片段",
@@ -191,7 +191,6 @@
 		"clear": "清除",
 		"progress": "合併進度",
 		"result": "查看檔案",
-		"openFolder": "開啟資料夾",
 		"play": "播放影片",
 		"log": "記錄",
 		"stage": {

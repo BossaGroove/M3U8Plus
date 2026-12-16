@@ -183,7 +183,7 @@
 		"chooseFiles": "选择TS文件",
 		"selected": "已选择 {count} 个视频片段",
 		"name": "合并名称",
-		"namePlaceholder": "[可空] 默认当前时间戳",
+		"namePlaceholder": "[可空] 默认当前日期和时间",
 		"fast": "快速合并",
 		"repair": "修复合并（慢，转码）",
 		"count": "共导入 {count} 个视频片段",
@@ -191,7 +191,6 @@
 		"clear": "清空",
 		"progress": "合并进度",
 		"result": "查看文件",
-		"openFolder": "打开文件夹",
 		"play": "播放视频",
 		"log": "日志",
 		"stage": {

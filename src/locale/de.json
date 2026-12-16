@@ -183,7 +183,7 @@
 		"chooseFiles": "TS-Dateien auswählen",
 		"selected": "{count} Segment ausgewählt | {count} Segmente ausgewählt",
 		"name": "Name",
-		"namePlaceholder": "[Optional] Standard: aktueller Zeitstempel",
+		"namePlaceholder": "[Optional] Standard: aktuelles Datum und Uhrzeit",
 		"fast": "Schnell zusammenfügen",
 		"repair": "Reparieren (langsam, neu kodieren)",
 		"count": "{count} Segment importiert | {count} Segmente importiert",
@@ -191,7 +191,6 @@
 		"clear": "Leeren",
 		"progress": "Fortschritt",
 		"result": "Ergebnis",
-		"openFolder": "Ordner öffnen",
 		"play": "Video abspielen",
 		"log": "Protokoll",
 		"stage": {
