@@ -8,9 +8,11 @@ import { api } from '../api'
 const tasks = ref<VideoTask[]>([])
 let subscribed = false
 
-/** Selected task ids, and the one clicked last (the details panel shows it; ⇧-click selects from it). */
+/** Selected task ids, and the one clicked or arrowed to last (the details panel shows it). */
 const selected = ref<number[]>([])
 const focused = ref<number | null>(null)
+/** The fixed end of a ⇧ range (⇧-click, ⇧↑ / ⇧↓): the row last clicked, ⌘-clicked or arrowed to without ⇧ (U13). */
+const anchor = ref<number | null>(null)
 
 function replace(task: VideoTask): void {
 	const index = tasks.value.findIndex((t) => t.id === task.id)
@@ -22,6 +24,7 @@ watch(tasks, (list) => {
 	const ids = new Set(list.map((task) => task.id))
 	if (selected.value.some((id) => !ids.has(id))) selected.value = selected.value.filter((id) => ids.has(id))
 	if (focused.value !== null && !ids.has(focused.value)) focused.value = selected.value[selected.value.length - 1] ?? null
+	if (anchor.value !== null && !ids.has(anchor.value)) anchor.value = focused.value
 })
 
 /** Called with each task added while the window is open (the list scrolls it into view). */
@@ -66,6 +69,7 @@ export function useTasks() {
 	function selectOnly(id: number): void {
 		selected.value = [id]
 		focused.value = id
+		anchor.value = id
 	}
 
 	/** The checkbox or ⌘-click: adds or removes one task. */
@@ -77,15 +81,22 @@ export function useTasks() {
 			selected.value = [...selected.value, id]
 			focused.value = id
 		}
+		anchor.value = focused.value
 	}
 
-	/** ⇧-click: every task from the last clicked one to this one. */
+	/**
+	 * ⇧-click and ⇧↑ / ⇧↓: every task from the anchor to this one, which becomes the focused one. The anchor stays,
+	 * so going back shrinks the range, as in Finder.
+	 */
 	function selectRange(id: number): void {
 		const ids = tasks.value.map((task) => task.id)
-		const from = focused.value === null ? -1 : ids.indexOf(focused.value)
+		const start = anchor.value ?? focused.value
+		const from = start === null ? -1 : ids.indexOf(start)
 		if (from < 0) return selectOnly(id)
 		const to = ids.indexOf(id)
 		selected.value = ids.slice(Math.min(from, to), Math.max(from, to) + 1)
+		focused.value = id
+		anchor.value = ids[from]
 	}
 
 	function selectAll(): void {
@@ -96,6 +107,7 @@ export function useTasks() {
 	function clearSelection(): void {
 		selected.value = []
 		focused.value = null
+		anchor.value = null
 	}
 
 	function onAdded(listener: (task: VideoTask) => void): () => void {

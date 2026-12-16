@@ -115,7 +115,11 @@ onBeforeUnmount(unsubscribe)
 			<span class="row-label">{{ t('merge.segments') }}</span>
 			<div class="row-field drop-zone" @drop.prevent="onDrop" @dragover.prevent @dragenter.prevent>
 				<el-input v-model="inputText" :placeholder="t('merge.segmentsPlaceholder')" clearable>
-					<template #suffix><el-icon class="clickable" :title="t('merge.chooseFiles')" @click="chooseFiles"><FolderOpened /></el-icon></template>
+					<template #suffix>
+						<button type="button" class="icon-button choose-files" :title="t('merge.chooseFiles')" :aria-label="t('merge.chooseFiles')" @click="chooseFiles">
+							<el-icon><FolderOpened /></el-icon>
+						</button>
+					</template>
 				</el-input>
 			</div>
 		</div>

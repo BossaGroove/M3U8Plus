@@ -561,8 +561,26 @@ html[data-platform='win32'] .app-header {
 	width: 100%;
 }
 
-.clickable {
+/* An icon that does something (choose a file): a real button, so the keyboard reaches it (U13). */
+.icon-button {
+	display: inline-flex;
+	align-items: center;
+	padding: 2px;
+	border: 0;
+	border-radius: 4px;
+	background: none;
+	color: inherit;
+	font: inherit;
 	cursor: pointer;
+}
+
+.icon-button:hover {
+	color: var(--brand-text);
+}
+
+.icon-button:focus-visible {
+	outline: 2px solid var(--focus-ring);
+	outline-offset: 0;
 }
 
 .dialog-footer {

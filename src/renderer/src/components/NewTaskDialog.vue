@@ -41,10 +41,15 @@ let kept: { key: string; prefix: string } | null = null
 /** Why the edited source can't be used (another video, a refusal): shown in the footer; the dialog stays open. */
 const refusal = ref('')
 const fileNameInput = ref<InputInstance>()
+const sourceInput = ref<InputInstance>()
 
-/** Opened with a pasted URL (⌘V on the Downloads tab): the cursor goes to File Name, ready to paste a name. */
+/**
+ * Opened with a pasted URL (⌘V on the Downloads tab): the cursor goes to File Name, ready to paste a name;
+ * otherwise to Source (U13).
+ */
 function onOpened(): void {
 	if (!editing.value && props.source) fileNameInput.value?.focus()
+	else sourceInput.value?.focus()
 }
 
 const m3u8Url = ref('')
@@ -225,9 +230,13 @@ async function submit(): Promise<void> {
 		<el-form label-width="auto" class="new-task-form">
 			<el-form-item :label="t('newTask.source')">
 				<div class="drop-zone" @drop.prevent="onDrop" @dragover.prevent @dragenter.prevent>
-					<el-input v-model="m3u8Url" :placeholder="t('newTask.sourcePlaceholder')" @input="onUrlChange" @keydown="onEnter">
+					<el-input ref="sourceInput" v-model="m3u8Url" :placeholder="t('newTask.sourcePlaceholder')" @input="onUrlChange" @keydown="onEnter">
 						<template #prefix><el-icon><Link /></el-icon></template>
-						<template #suffix><el-icon class="clickable" :title="t('newTask.chooseFile')" @click="chooseFile"><FolderOpened /></el-icon></template>
+						<template #suffix>
+							<button type="button" class="icon-button choose-file" :title="t('newTask.chooseFile')" :aria-label="t('newTask.chooseFile')" @click="chooseFile">
+								<el-icon><FolderOpened /></el-icon>
+							</button>
+						</template>
 					</el-input>
 				</div>
 			</el-form-item>

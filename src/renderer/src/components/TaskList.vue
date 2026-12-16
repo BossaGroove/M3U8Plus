@@ -135,10 +135,8 @@ function onKeydown(event: KeyboardEvent): void {
 		if (!ids.length) return
 		const at = focused.value === null ? -1 : ids.indexOf(focused.value)
 		const next = ids[Math.max(0, Math.min(ids.length - 1, at + (event.key === 'ArrowDown' ? 1 : -1)))]
-		if (event.shiftKey && focused.value !== null) {
-			if (!selected.value.includes(next)) toggle(next)
-			else focused.value = next
-		} else selectOnly(next)
+		if (event.shiftKey && focused.value !== null) selectRange(next)
+		else selectOnly(next)
 		scrollToTask(next)
 	}
 }
