@@ -69,6 +69,7 @@
 			"liveRecording": "Aufnahme {time}",
 			"liveFailed": "Beendet, nichts heruntergeladen",
 			"liveInterrupted": "Aufnahme unterbrochen",
+			"recordingFailed": "Aufnahme fehlgeschlagen: ffmpeg wurde beendet (Details im Protokoll)",
 			"queued": "In der Warteschlange",
 			"paused": "Gestoppt",
 			"pausedAt": "Gestoppt bei {percent} %",

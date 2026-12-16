@@ -32,6 +32,8 @@ export type TaskStatusKey =
 	| 'mergeFailed'
 	/** The task's folder couldn't be made or written (params.code: EACCES, ENOSPC…): Retry once it can (D37). */
 	| 'writeFailed'
+	/** A live recording's ffmpeg stopped (a full disk, a stream it can't copy): the recording ended there (D40). */
+	| 'recordingFailed'
 	| 'liveRecording'
 	| 'liveFailed'
 	/** Waiting in the download queue. */

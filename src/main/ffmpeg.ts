@@ -82,6 +82,11 @@ export class FfmpegProcess {
 		this.done.catch(() => undefined)
 	}
 
+	/** False once ffmpeg has exited (finished, failed or killed): writing then goes nowhere. */
+	get alive(): boolean {
+		return !this.exited
+	}
+
 	/** Writes a chunk, waiting while ffmpeg's input buffer is full. No-op once ffmpeg has exited. */
 	async write(chunk: Buffer): Promise<void> {
 		const stdin = this.child.stdin

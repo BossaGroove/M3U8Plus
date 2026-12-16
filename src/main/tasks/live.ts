@@ -99,6 +99,7 @@ export async function startDownloadLive(input: DownloadInput, jar?: CookieJar): 
 	const pathOf = (uri: string): string => uri.split(/[?#]/)[0]
 	let ffmpeg: FfmpegProcess | null = null
 	let outputStarted = false
+	let noFfmpeg = false
 	// fMP4 / CMAF: the init section last written to ffmpeg, and how many were fetched.
 	let initWritten = ''
 	let initCount = 0
@@ -242,12 +243,24 @@ export async function startDownloadLive(input: DownloadInput, jar?: CookieJar): 
 									sendToRenderer('task-notify-end', video)
 									saveTasks()
 								},
-								(error: unknown) => logger.info(errorMessage(error))
+								(error: unknown) => {
+									// ffmpeg stopped (a full disk, a stream it can't copy): the recording ends now, saying so.
+									// It went on fetching segments into nothing, deleting each, and stayed "Recording" (D40).
+									logger.error(`live: ffmpeg stopped: ${errorMessage(error)}`)
+									video.videopath = ''
+									video.status = { key: 'recordingFailed' }
+									sendToRenderer('task-notify-end', video)
+									saveTasks()
+									if (running.get(id)) {
+										running.set(id, false)
+										wake.abort()
+									}
+								}
 							).catch((error: unknown) => logger.error(error))
 						} else {
-							video.videopath = outPath
-							video.status = { key: 'doneNoFfmpeg' }
-							sendToRenderer('task-notify-update', video)
+							// No ffmpeg: the segments stay in the folder, and the recording ends as done without a video.
+							outputStarted = true
+							noFfmpeg = true
 						}
 					}
 
@@ -265,6 +278,8 @@ export async function startDownloadLive(input: DownloadInput, jar?: CookieJar): 
 						initWritten = mapId(map)
 						initCount++
 					}
+					// ffmpeg has stopped: keep the segment (it would go nowhere) and end (D40).
+					if (ffmpeg && !ffmpeg.alive) break
 					if (ffmpeg) {
 						await ffmpeg.writeFile(filePath)
 						fs.unlinkSync(filePath)
@@ -315,6 +330,12 @@ export async function startDownloadLive(input: DownloadInput, jar?: CookieJar): 
 	if (countDownloaded <= 0) {
 		video.videopath = ''
 		video.status = stopStatus ?? { key: 'liveFailed' }
+		sendToRenderer('task-notify-end', video)
+		saveTasks()
+	} else if (noFfmpeg) {
+		// Every status update said "Recording"; the end says what happened (D40: it stayed "Recording" for good).
+		video.videopath = ''
+		video.status = { key: 'doneNoFfmpeg' }
 		sendToRenderer('task-notify-end', video)
 		saveTasks()
 	}

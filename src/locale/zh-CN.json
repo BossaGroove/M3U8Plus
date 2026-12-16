@@ -69,6 +69,7 @@
 			"liveRecording": "录制中 {time}",
 			"liveFailed": "已结束，没有下载任何内容",
 			"liveInterrupted": "录制已中断",
+			"recordingFailed": "录制失败：ffmpeg 已停止（详情请查看日志）",
 			"queued": "排队中",
 			"paused": "已停止",
 			"pausedAt": "已停止于 {percent}%",

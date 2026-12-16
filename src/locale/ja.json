@@ -69,6 +69,7 @@
 			"liveRecording": "録画中 {time}",
 			"liveFailed": "終了しました（何もダウンロードされませんでした）",
 			"liveInterrupted": "録画が中断されました",
+			"recordingFailed": "録画に失敗しました：ffmpeg が停止しました（詳細はログにあります）",
 			"queued": "待機中",
 			"paused": "停止中",
 			"pausedAt": "停止中（{percent}%）",

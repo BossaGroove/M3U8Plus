@@ -69,6 +69,7 @@
 			"liveRecording": "Recording {time}",
 			"liveFailed": "Finished, nothing was downloaded",
 			"liveInterrupted": "Recording interrupted",
+			"recordingFailed": "Recording failed: ffmpeg stopped (details are in the log)",
 			"queued": "Queued",
 			"paused": "Stopped",
 			"pausedAt": "Stopped at {percent}%",
