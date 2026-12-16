@@ -39,7 +39,7 @@ const headersText = computed({
 })
 /** Editing leaves New Download's own Custom Key and URL Prefix as they were. */
 let kept: { key: string; prefix: string } | null = null
-/** Why the edited source can't be used (another video, a refusal): shown in the footer; the dialog stays open. */
+/** Why the source can't be used (a refusal, another video when editing): shown in the footer; the dialog stays open. */
 const refusal = ref('')
 const fileNameInput = ref<InputInstance>()
 const sourceInput = ref<InputInstance>()
@@ -217,8 +217,9 @@ async function submit(): Promise<void> {
 			playlistUri.value = reply.preferred ?? reply.playlists[0].uri
 			return
 		}
-		// Editing: a source that can't be used is said here, and the dialog stays open to fix it.
-		if (task && reply.code !== 0 && reply.messageKey) {
+		// A source that can't be used is said here, and the dialog stays open to fix it (U8: adding closed it, so Source and
+		// File Name had to be typed again to add, say, the header the server wanted).
+		if (reply.code !== 0 && reply.messageKey) {
 			refusal.value = t(`addTask.${reply.messageKey}`, reply.params ?? {})
 			return
 		}
@@ -226,8 +227,8 @@ async function submit(): Promise<void> {
 		notify(reply)
 	} catch {
 		if (mine !== session) return
+		// Said in the footer, as refusals are; the dialog stays open.
 		failed.value = true
-		notify({ code: -1, messageKey: 'parseFailed' })
 	} finally {
 		if (mine === session) checking.value = false
 	}
