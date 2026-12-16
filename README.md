@@ -65,7 +65,7 @@ each release, untested and unsigned. Automatic updates require the installer.
   rest wait in order.
 - **Quality selection:** Settings → Default Quality: Always highest, 2160p,
   1080p, 720p or 480p. If the selected quality isn't offered, the next higher
-  one is used.
+  one is used, or the best available when none is higher.
 - **Stream formats:** MPEG-TS and fMP4/CMAF segments, byte-range playlists,
   separate audio playlists (the default track is merged in).
 - **Encryption:** AES-128 with keys from the playlist (including key rotation)
@@ -115,7 +115,7 @@ each release, untested and unsigned. Automatic updates require the installer.
 
 1. Open the video page in Chrome and open DevTools (⌥⌘I; F12 on Windows).
 2. In the **Network** tab, filter by `m3u8` and reload the page.
-3. Right-click the playlist request and choose **Copy → Copy link address**.
+3. Right-click the playlist request and choose **Copy → Copy URL**.
 4. In M3U8 Plus, press **⌘V** on the Downloads tab. New Download opens with the
    link filled in.
 
@@ -158,7 +158,8 @@ use) and adds nothing until all lines are valid.
 - AES-128 only: DRM-protected (FairPlay, Widevine, PlayReady) and SAMPLE-AES
   streams are rejected.
 - One audio track: for streams with several, the default track is downloaded.
-  Live streams with a separate audio playlist are recorded without audio.
+  Live streams with a separate audio playlist are recorded without audio, and
+  so is a quality picked from a local master playlist.
 - Subtitles are not downloaded.
 - Windows builds are untested; there is no Linux build.
 
@@ -174,8 +175,8 @@ use) and adds nothing until all lines are valid.
 
 ## Building from source
 
-Requirements: Node.js 22.12 or later, Yarn 1 (`npm install -g yarn`), Xcode
-Command Line Tools.
+Requirements: Node.js 22.12 or later, Yarn 1 (`npm install -g yarn`), Xcode 26
+or later (packaging compiles the app icon with Xcode's `actool`).
 
 ```bash
 git clone https://github.com/BossaGroove/M3U8Plus.git

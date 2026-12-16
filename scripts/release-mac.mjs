@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Release build for macOS: the universal DMG, signed with the Developer ID and notarized. Never publishes.
+// Release build for macOS: the universal DMG and ZIP (with latest-mac.yml, which Software Update reads), signed with
+// the Developer ID and notarized. Never publishes.
 //
 // Reads the same variables as MongoHub Plus's release (set in your shell, or as CI secrets):
 //   APPLE_ID, APPLE_TEAM_ID, APPLE_APP_PASSWORD
@@ -7,7 +8,8 @@
 //   MACOS_CERTIFICATE_P12, MACOS_CERTIFICATE_PASSWORD
 //       the Developer ID Application certificate as a base64 .p12, and its password; without them
 //       electron-builder signs with the Developer ID in this Mac's keychain
-// (SPARKLE_ED_PRIVATE_KEY isn't used: M3U8 Plus has no auto-update and never checks for new versions.)
+// (SPARKLE_ED_PRIVATE_KEY isn't used: Software Update is electron-updater, which checks a download against
+// latest-mac.yml's SHA-512 and the app's code signature.)
 //
 // Like MongoHub Plus's pipeline, each part is skipped with a warning while its variables are missing.
 // Values are never printed.
