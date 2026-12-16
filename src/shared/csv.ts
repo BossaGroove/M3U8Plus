@@ -18,15 +18,16 @@ export interface CsvError {
 	key: CsvErrorKey
 }
 
-export function parseCsv(text: string, delimiter: ',' | ';' = ','): { rows: CsvRow[]; errors: CsvError[] } {
+export function parseCsv(text: string, delimiter: ',' | ';' | '\t' = ','): { rows: CsvRow[]; errors: CsvError[] } {
 	const rows: CsvRow[] = []
 	const errors: CsvError[] = []
 	const n = text.length
 	let i = 0
 	let line = 1
 	const atLineEnd = (): boolean => i >= n || text[i] === '\n' || text[i] === '\r'
+	// Blank space around fields is ignored; a tab only when it isn't the delimiter.
 	const skipBlanks = (): void => {
-		while (i < n && (text[i] === ' ' || text[i] === '\t')) i++
+		while (i < n && (text[i] === ' ' || (text[i] === '\t' && delimiter !== '\t'))) i++
 	}
 
 	while (i < n) {

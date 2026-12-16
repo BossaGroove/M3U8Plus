@@ -39,23 +39,43 @@ export function parseSources(text: string): { entries: SourceEntry[]; problems: 
 /**
  * Reads an imported CSV file: a header row with a "url" column and an optional "filename"
  * column, in any order (other columns are ignored), separated by commas, or by semicolons as
- * Excel writes them in many European locales. A UTF-8 byte order mark is ignored.
+ * Excel writes them in many European locales. A UTF-8 byte order mark is ignored, and so is
+ * Excel's "sep=;" first line, which says the separator (D65).
  */
 export function parseCsvFile(text: string): { entries: SourceEntry[]; problems: Problem[] } {
-	const content = text.replace(/^﻿/, '')
-	const firstLine = content.slice(0, content.search(/\r|\n|$/))
-	const { rows, errors } = parseCsv(content, firstLine.includes(';') && !firstLine.includes(',') ? ';' : ',')
+	let content = text.replace(/^\uFEFF/, '')
+	let firstLine = content.slice(0, content.search(/\r|\n|$/))
+	const hint = /^sep=([,;\t])$/i.exec(firstLine)
+	if (hint) {
+		// Blanked rather than removed, so line numbers still match the file.
+		content = content.slice(firstLine.length)
+		const rest = content.replace(/^\r?\n/, '')
+		firstLine = rest.slice(0, rest.search(/\r|\n|$/))
+	}
+	// A lone "url" column is never split: links can hold commas (…/video_,480,720,.mp4.csmil/…), and a one-column
+	// file says nothing about its separator (D65: a semicolon export was read with commas, cutting such links).
+	const delimiter = hint ? (hint[1] as ',' | ';' | '\t') : /[,;]/.test(firstLine) ? (firstLine.includes(';') && !firstLine.includes(',') ? ';' : ',') : '\t'
+	const { rows, errors } = parseCsv(content, delimiter)
 	if (errors.length) return { entries: [], problems: errors.map(toProblem) }
 	const [header, ...data] = rows
 	const names = header?.fields.map((field) => field.toLowerCase()) ?? []
 	const urlColumn = names.indexOf(URL_HEADER)
 	if (urlColumn < 0) return { entries: [], problems: [{ line: header?.line ?? 1, key: 'noUrlColumn' }] }
-	if (data.length === 0) return { entries: [], problems: [{ key: 'noRows' }] }
 	const nameColumn = names.findIndex((name) => FILE_NAME_HEADERS.includes(name))
-	return {
-		entries: data.map((row) => ({ line: row.line, url: row.fields[urlColumn] ?? '', fileName: nameColumn < 0 ? '' : (row.fields[nameColumn] ?? '') })),
-		problems: []
+	const entries: SourceEntry[] = []
+	const problems: Problem[] = []
+	for (const row of data) {
+		// A row of empty cells (Excel writes ",,") is nothing; a row without a link, or with more cells than the header
+		// (a separator inside an unquoted value), is a problem: they used to vanish, or lose part of a link (D65).
+		if (row.fields.every((field) => field.trim() === '')) continue
+		const url = row.fields[urlColumn] ?? ''
+		if (row.fields.length > names.length) problems.push({ line: row.line, key: 'tooManyFields' })
+		else if (!url.trim()) problems.push({ line: row.line, key: 'missingUrl' })
+		else entries.push({ line: row.line, url, fileName: nameColumn < 0 ? '' : (row.fields[nameColumn] ?? '') })
 	}
+	if (problems.length) return { entries: [], problems }
+	if (entries.length === 0) return { entries: [], problems: [{ key: 'noRows' }] }
+	return { entries, problems: [] }
 }
 
 /** An entry as a line of the Sources box. */
