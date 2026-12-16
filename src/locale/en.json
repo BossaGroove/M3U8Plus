@@ -284,6 +284,8 @@
 			"hideOthers": "Hide Others",
 			"showAll": "Show All",
 			"quit": "Quit {name}",
+			"file": "File",
+			"newDownload": "New Download…",
 			"edit": "Edit",
 			"undo": "Undo",
 			"redo": "Redo",

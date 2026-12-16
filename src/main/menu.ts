@@ -1,7 +1,7 @@
 import { app, Menu, type MenuItemConstructorOptions } from 'electron'
 import { t } from './i18n'
 import { checkForUpdatesFromMenu } from './updater'
-import { showSettings } from './windows'
+import { showNewDownload, showSettings } from './windows'
 
 /** The About panel's copyright line: the same text electron-builder writes into packaged builds (build.copyright). */
 const COPYRIGHT = 'Copyright © 2026 BossaGroove'
@@ -34,6 +34,10 @@ export function installAppMenu(): void {
 				separator,
 				{ role: 'quit', label: t('native.menu.quit', { name }) }
 			]
+		},
+		{
+			label: t('native.menu.file'),
+			submenu: [{ id: 'new-download', label: t('native.menu.newDownload'), accelerator: 'CommandOrControl+N', click: showNewDownload }]
 		},
 		{
 			label: t('native.menu.edit'),

@@ -55,11 +55,13 @@ function openEdit(task: VideoTask): void {
 	dialogVisible.value = true
 }
 
-/** The Downloads tab is shown and no dialog is open (New Download, Delete, or another tab's). */
-function tabIsFree(): boolean {
-	if (activeTab.value !== 'download' || dialogVisible.value) return false
-	return ![...document.querySelectorAll<HTMLElement>('.el-overlay')].some((overlay) => overlay.style.display !== 'none')
+/** A dialog is open: New Download, Delete, or another tab's. */
+function dialogOpen(): boolean {
+	return dialogVisible.value || [...document.querySelectorAll<HTMLElement>('.el-overlay')].some((overlay) => overlay.style.display !== 'none')
 }
+
+/** The Downloads tab is shown and no dialog is open. */
+const tabIsFree = (): boolean => activeTab.value === 'download' && !dialogOpen()
 
 /**
  * ⌘V on the Downloads tab with a URL on the clipboard: New Download opens with it as the source. Only when
@@ -80,15 +82,26 @@ function onPaste(event: ClipboardEvent): void {
 onMounted(() => document.addEventListener('paste', onPaste))
 onBeforeUnmount(() => document.removeEventListener('paste', onPaste))
 
-/** ⌘N (Ctrl+N on Windows) on the Downloads tab: New Download, as its button (owner, 2026-12-16). */
-function onShortcut(event: KeyboardEvent): void {
-	const command = (isWindows ? event.ctrlKey : event.metaKey) && !event.altKey && !event.shiftKey
-	if (!command || event.key.toLowerCase() !== 'n' || event.repeat || !tabIsFree()) return
-	event.preventDefault()
+/**
+ * ⌘N, as File → New Download… on macOS (menu.ts) and Ctrl+N on Windows (no menu bar there): New Download from any
+ * tab, the Downloads tab shown; nothing while a dialog is open (owner, 2026-12-16).
+ */
+function newDownloadFromAnywhere(): void {
+	if (dialogOpen()) return
+	activeTab.value = 'download'
 	openNewTask()
 }
-onMounted(() => document.addEventListener('keydown', onShortcut))
-onBeforeUnmount(() => document.removeEventListener('keydown', onShortcut))
+const stopMenuNewDownload = api.on('show-new-download', newDownloadFromAnywhere)
+onBeforeUnmount(stopMenuNewDownload)
+function onShortcut(event: KeyboardEvent): void {
+	if (!event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || event.key.toLowerCase() !== 'n' || event.repeat) return
+	event.preventDefault()
+	newDownloadFromAnywhere()
+}
+if (isWindows) {
+	onMounted(() => document.addEventListener('keydown', onShortcut))
+	onBeforeUnmount(() => document.removeEventListener('keydown', onShortcut))
+}
 
 /** Double-click and Enter: the rule in startOrStop (finished tasks and live recordings: nothing). */
 function startOrStopTasks(chosen: VideoTask[]): void {

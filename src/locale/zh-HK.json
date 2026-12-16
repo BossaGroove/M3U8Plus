@@ -284,6 +284,8 @@
 			"hideOthers": "隱藏其他",
 			"showAll": "顯示全部",
 			"quit": "結束 {name}",
+			"file": "檔案",
+			"newDownload": "新增下載…",
 			"edit": "編輯",
 			"undo": "還原",
 			"redo": "重做",

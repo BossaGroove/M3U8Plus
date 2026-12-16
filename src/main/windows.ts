@@ -157,6 +157,13 @@ export function showSettings(): void {
 	sendToRenderer('show-settings')
 }
 
+/** App menu → File → New Download… (⌘N): brings the main window forward with New Download open. */
+export function showNewDownload(): void {
+	if (!mainWindow) createMainWindow()
+	if (mainWindow) present(mainWindow, true)
+	sendToRenderer('show-new-download')
+}
+
 /** Brings the existing window forward when a second copy of the app is launched. */
 export function focusMainWindow(): void {
 	// No window (it was closed): open a new one (this used to quit the running app: D24).

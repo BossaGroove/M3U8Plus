@@ -284,6 +284,8 @@
 			"hideOthers": "隐藏其他",
 			"showAll": "全部显示",
 			"quit": "退出 {name}",
+			"file": "文件",
+			"newDownload": "新建下载…",
 			"edit": "编辑",
 			"undo": "撤销",
 			"redo": "重做",

@@ -284,6 +284,8 @@
 			"hideOthers": "Andere ausblenden",
 			"showAll": "Alle einblenden",
 			"quit": "{name} beenden",
+			"file": "Ablage",
+			"newDownload": "Neuer Download …",
 			"edit": "Bearbeiten",
 			"undo": "Widerrufen",
 			"redo": "Wiederholen",

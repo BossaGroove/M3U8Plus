@@ -93,6 +93,8 @@ export interface EventChannels {
 	'locale-changed': [locale: Locale]
 	/** App menu → Settings…: the main window switches to its Settings tab. */
 	'show-settings': []
+	/** App menu → File → New Download… (⌘N): the main window opens New Download on its Downloads tab. */
+	'show-new-download': []
 	/** Sent to every window when the theme changes. */
 	'theme-changed': [theme: Theme]
 	/** Software Update changed: a check started or ended, a download progressed, a setting changed. */
@@ -158,6 +160,7 @@ export const EVENT_CHANNELS: readonly EventChannel[] = [
 	'start-merge-ts-status',
 	'locale-changed',
 	'show-settings',
+	'show-new-download',
 	'theme-changed',
 	'update-state',
 	'task-menu'
