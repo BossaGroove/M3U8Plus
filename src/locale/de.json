@@ -72,6 +72,8 @@
 			"liveFailed": "Beendet, nichts heruntergeladen",
 			"liveInterrupted": "Aufnahme unterbrochen",
 			"recordingFailed": "Aufnahme fehlgeschlagen: ffmpeg wurde beendet (Details im Protokoll)",
+			"formatChanges": "Nicht zu einem Video zusammenfügbar: Der Stream wechselt unterwegs das Format",
+			"liveFormatChanged": "Beendet, als der Stream das Format wechselte (die Aufnahme bis dahin ist gespeichert)",
 			"queued": "In der Warteschlange",
 			"paused": "Gestoppt",
 			"pausedAt": "Gestoppt bei {percent} %",

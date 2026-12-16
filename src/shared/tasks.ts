@@ -34,7 +34,8 @@ export const canRetry = (task: VideoTask): boolean => !task.isLiving && FAILED_V
  * interrupted is not finished.
  */
 export function isFinished(task: VideoTask): boolean {
-	return task.status.key === 'done'
+	// A recording that ended where the stream changed format has its video too (D58).
+	return task.status.key === 'done' || task.status.key === 'liveFormatChanged'
 }
 
 /**
@@ -43,7 +44,7 @@ export function isFinished(task: VideoTask): boolean {
  * to be retried or deleted (owner, 2026-12-16; D57).
  */
 export function isClearable(task: VideoTask): boolean {
-	return task.status.key === 'done' || task.status.key === 'liveFailed' || task.status.key === 'doneNoFfmpeg'
+	return isFinished(task) || task.status.key === 'liveFailed' || task.status.key === 'doneNoFfmpeg'
 }
 
 /** An on-demand task whose segments may still be in its folder: deleting it asks whether to remove them. */

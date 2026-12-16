@@ -72,6 +72,8 @@
 			"liveFailed": "已結束，沒有下載任何內容",
 			"liveInterrupted": "錄製已中斷",
 			"recordingFailed": "錄製失敗：ffmpeg 已停止（詳情請查看記錄）",
+			"formatChanges": "無法合併成一個影片：串流中途轉換了格式",
+			"liveFormatChanged": "串流轉換格式時已停止（之前的錄製已儲存）",
 			"queued": "排隊中",
 			"paused": "已停止",
 			"pausedAt": "已停止於 {percent}%",

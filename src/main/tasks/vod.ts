@@ -14,7 +14,7 @@ import { KeyStore } from './keys'
 import { RateMeter, VideoProgress } from './progress'
 import { EncryptionError, loadMediaPlaylist, loadPlaylist, PlaylistError, variantQuality } from './playlist'
 import { dequeue, enqueue, isQueued } from './queue'
-import { fetchInit, initPath, initRefusal, initSections } from './init'
+import { fetchInit, initPath, initRefusal, initSections, initsDiffer } from './init'
 import { SegmentJob } from './segment'
 import { addTask, getTasks, nextTaskId, saveTasks } from './state'
 import { defaultFileName, taskDir, videoName } from './taskDir'
@@ -421,6 +421,14 @@ async function downloadAndMerge(video: VideoTask, download: ActiveDownload): Pro
 			return
 		}
 	}
+	// Init sections that differ can't go into one MP4: said now, before any segment downloads (D58).
+	if (tracks.some((track, t) => initsDiffer(dir, trackInits[t].maps.length, track.prefix))) {
+		video.success = false
+		video.status = { key: 'formatChanges' }
+		sendToRenderer('task-notify-end', video)
+		saveTasks()
+		return
+	}
 	const inits = trackInits[0]
 
 	const queue = new PQueue({ concurrency: getConnectionsPerDownload() })
@@ -582,18 +590,18 @@ async function downloadAndMerge(video: VideoTask, download: ActiveDownload): Pro
 		return
 	}
 
-	// A separate audio track (D28): its segments (each init section ahead of its fragments) joined into one file,
+	// A separate audio track (D28): its segments (its init section ahead of them, once) joined into one file,
 	// ffmpeg's second input; the picture comes through the pipe as usual.
 	let joinedAudio: string | undefined
 	if (audioInits) {
 		joinedAudio = path.join(dir, audioInitFiles.length ? 'audio.mp4' : 'audio.ts')
 		fs.writeFileSync(joinedAudio, '')
-		let written = -1
+		let initDone = false
 		for (const [i, file] of audioFiles.entries()) {
 			const n = audioInits.of[i]
-			if (n >= 0 && n !== written) {
+			if (n >= 0 && !initDone) {
 				fs.appendFileSync(joinedAudio, fs.readFileSync(audioInitFiles[n]))
-				written = n
+				initDone = true
 			}
 			fs.appendFileSync(joinedAudio, fs.readFileSync(file))
 		}
@@ -603,16 +611,18 @@ async function downloadAndMerge(video: VideoTask, download: ActiveDownload): Pro
 		: ['-c:v', 'copy', '-c:a', 'copy', '-f', 'mp4', outPath]
 	const ffmpeg = new FfmpegProcess(ffmpegPath, outputArgs, (progress) => logger.info(JSON.stringify(progress)))
 	download.ffmpeg = ffmpeg
-	// Each fMP4 init section goes ahead of the segments that use it (D26).
-	let initWritten = -1
+	// The fMP4 init section goes ahead of the first segment that uses it (D26), once: init sections that differ
+	// were refused before the download (D58), so any later one has the same bytes, and a second copy is only a
+	// duplicate moov box for ffmpeg to skip.
+	let initDone = false
 	for (let i = 0; i < fileSegments.length && !download.stopping; i++) {
 		const percent = Math.floor(((i + 1) * 100) / fileSegments.length)
 		video.status = { key: 'merging', params: { percent } }
 		sendToRenderer('task-notify-end', video)
 		const n = inits.of[i]
-		if (n >= 0 && n !== initWritten) {
+		if (n >= 0 && !initDone) {
 			await ffmpeg.writeFile(initFiles[n])
-			initWritten = n
+			initDone = true
 		}
 		await ffmpeg.writeFile(fileSegments[i])
 	}

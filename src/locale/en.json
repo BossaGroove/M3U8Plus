@@ -72,6 +72,8 @@
 			"liveFailed": "Finished, nothing was downloaded",
 			"liveInterrupted": "Recording interrupted",
 			"recordingFailed": "Recording failed: ffmpeg stopped (details are in the log)",
+			"formatChanges": "Can't merge into one video: the stream changes format partway",
+			"liveFormatChanged": "Stopped where the stream changed format (the recording before it is saved)",
 			"queued": "Queued",
 			"paused": "Stopped",
 			"pausedAt": "Stopped at {percent}%",

@@ -34,6 +34,10 @@ export type TaskStatusKey =
 	| 'writeFailed'
 	/** A live recording's ffmpeg stopped (a full disk, a stream it can't copy): the recording ended there (D40). */
 	| 'recordingFailed'
+	/** fMP4 init sections that differ: no one video can be made of them (D58). */
+	| 'formatChanges'
+	/** A live recording that ended where the stream changed format; its video has what came before (D58). */
+	| 'liveFormatChanged'
 	| 'liveRecording'
 	| 'liveFailed'
 	/** Waiting in the download queue. */

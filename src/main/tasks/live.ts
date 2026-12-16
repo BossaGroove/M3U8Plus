@@ -103,6 +103,9 @@ export async function startDownloadLive(input: DownloadInput, jar?: CookieJar): 
 	// fMP4 / CMAF: the init section last written to ffmpeg, and how many were fetched.
 	let initWritten = ''
 	let initCount = 0
+	// The init section's bytes written to ffmpeg, and whether a different one ended the recording (D58).
+	let lastInit: Buffer | undefined
+	let formatChanged = false
 	const wake = new AbortController()
 	// A reload that fails (an error, an empty playlist) is tried again for a while before the recording ends (D39: one
 	// failure ended it): a moment's 403/404 while the encoder restarts, or a network change, mustn't end a long recording.
@@ -240,7 +243,7 @@ export async function startDownloadLive(input: DownloadInput, jar?: CookieJar): 
 								() => {
 									video.videopath = outPath
 									video.completedAt = formatDateTime()
-									video.status = { key: 'done' }
+									video.status = formatChanged ? { key: 'liveFormatChanged' } : { key: 'done' }
 									sendToRenderer('task-notify-end', video)
 									saveTasks()
 								},
@@ -274,8 +277,18 @@ export async function startDownloadLive(input: DownloadInput, jar?: CookieJar): 
 							running.set(id, false)
 							break
 						}
-						await ffmpeg.writeFile(initPath(dir, initCount))
+						const initBytes = fs.readFileSync(initPath(dir, initCount))
 						fs.unlinkSync(initPath(dir, initCount))
+						if (lastInit && !initBytes.equals(lastInit)) {
+							// Another init section: it can't go into the same MP4 (D58). The recording ends here, with
+							// what came before; this segment, of the new format, isn't kept.
+							formatChanged = true
+							fs.rmSync(filePath, { force: true })
+							running.set(id, false)
+							break
+						}
+						if (!lastInit) await ffmpeg.write(initBytes)
+						lastInit = initBytes
 						initWritten = mapId(map)
 						initCount++
 					}

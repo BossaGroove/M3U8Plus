@@ -72,6 +72,8 @@
 			"liveFailed": "終了しました（何もダウンロードされませんでした）",
 			"liveInterrupted": "録画が中断されました",
 			"recordingFailed": "録画に失敗しました：ffmpeg が停止しました（詳細はログにあります）",
+			"formatChanges": "1 本の動画に結合できません：ストリームの形式が途中で変わります",
+			"liveFormatChanged": "ストリームの形式が変わった時点で停止しました（それまでの録画は保存済み）",
 			"queued": "待機中",
 			"paused": "停止中",
 			"pausedAt": "停止中（{percent}%）",

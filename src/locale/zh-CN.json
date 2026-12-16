@@ -72,6 +72,8 @@
 			"liveFailed": "已结束，没有下载任何内容",
 			"liveInterrupted": "录制已中断",
 			"recordingFailed": "录制失败：ffmpeg 已停止（详情请查看日志）",
+			"formatChanges": "无法合并为一个视频：流中途切换了格式",
+			"liveFormatChanged": "流切换格式时已停止（之前的录制已保存）",
 			"queued": "排队中",
 			"paused": "已停止",
 			"pausedAt": "已停止于 {percent}%",

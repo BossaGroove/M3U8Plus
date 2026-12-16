@@ -1,3 +1,4 @@
+import fs from 'node:fs'
 import path from 'node:path'
 import type { Segment } from 'm3u8-parser'
 import type { CookieJar } from 'tough-cookie'
@@ -104,3 +105,15 @@ export function initRefusal(fetched: { result: SegmentResult; certificateCode: s
 
 /** Where init section `n` is in a task folder. */
 export const initPath = (dir: string, n: number, prefix = ''): string => path.join(dir, initFileName(n, prefix))
+
+/**
+ * Whether a track's init sections (initN.mp4 in its folder) differ in content. One ffmpeg input takes one: a second
+ * that differs (an ad break from another encoder, a format change) is skipped by ffmpeg ("duplicated MOOV Atom"), and
+ * the fragments after it come out broken (D58: 4 s of an 8 s video, decode errors), even at the same resolution.
+ * Several URIs with the same bytes are fine.
+ */
+export function initsDiffer(dir: string, count: number, prefix = ''): boolean {
+	const first = count > 1 ? fs.readFileSync(initPath(dir, 0, prefix)) : undefined
+	for (let n = 1; first && n < count; n++) if (!fs.readFileSync(initPath(dir, n, prefix)).equals(first)) return true
+	return false
+}
