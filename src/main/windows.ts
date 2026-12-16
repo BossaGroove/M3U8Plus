@@ -187,6 +187,10 @@ export function createPlayerWindow(videoPath: string): void {
 			logger.info('playerWindow close.')
 			playerWindow = null
 		})
+	} else {
+		// Playing again: the player may be minimised or behind other windows (U21: it only reloaded, out of sight).
+		if (playerWindow.isMinimized()) playerWindow.restore()
+		present(playerWindow, true)
 	}
 	loadPage(playerWindow, 'player.html', { src: mediaUrlFor(videoPath), title: path.basename(videoPath) })
 }

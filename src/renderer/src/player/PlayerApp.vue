@@ -16,7 +16,7 @@ watchEffect(() => {
 <template>
 	<div class="player">
 		<header class="player-header">
-			<span class="title">{{ t('player.playing', { title }) }}</span>
+			<span class="title">{{ title || t('player.title') }}</span>
 		</header>
 		<video class="video" :src="src" controls autoplay></video>
 	</div>

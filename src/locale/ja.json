@@ -258,8 +258,7 @@
 		}
 	},
 	"player": {
-		"title": "プレーヤー",
-		"playing": "[ {title} ] 再生中..."
+		"title": "プレーヤー"
 	},
 	"native": {
 		"dialog": {

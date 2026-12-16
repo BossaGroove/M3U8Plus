@@ -258,8 +258,7 @@
 		}
 	},
 	"player": {
-		"title": "播放器",
-		"playing": "[ {title} ] 播放中..."
+		"title": "播放器"
 	},
 	"native": {
 		"dialog": {

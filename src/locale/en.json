@@ -258,8 +258,7 @@
 		}
 	},
 	"player": {
-		"title": "Player",
-		"playing": "[ {title} ] Playing..."
+		"title": "Player"
 	},
 	"native": {
 		"dialog": {
