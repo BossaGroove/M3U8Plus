@@ -87,7 +87,13 @@ export async function startDownloadLive(input: DownloadInput, jar?: CookieJar): 
 	// Why the recording stopped early, if nothing could be recorded: a refused encryption or a key that can't work.
 	let stopStatus: VideoTask['status'] | undefined
 	const ffmpegPath = resolveFfmpegPath()
-	const seen = new Set<string>()
+	// Which listed segments are new (D38, D41): by media sequence number when the playlist numbers them, so a segment
+	// that failed is never written after later ones, and a per-request token in its URI (or a file name used again)
+	// can't make it look new (or old); by URI, as before, when the playlist has no EXT-X-MEDIA-SEQUENCE.
+	let nextSequence: number | undefined
+	const seenUris = new Set<string>()
+	const seenPaths = new Set<string>()
+	const pathOf = (uri: string): string => uri.split(/[?#]/)[0]
 	let ffmpeg: FfmpegProcess | null = null
 	let outputStarted = false
 	// fMP4 / CMAF: the init section last written to ffmpeg, and how many were fetched.
@@ -125,17 +131,28 @@ export async function startDownloadLive(input: DownloadInput, jar?: CookieJar): 
 			logger.info(`live playlist: ${segments.length} segments`)
 			if (!segments.length) break
 
-			const changed = segments.some((segment) => !seen.has(segment.uri))
+			const numbered = /^#EXT-X-MEDIA-SEQUENCE:/m.test(body)
+			const base = manifest.mediaSequence ?? 0
+			// The numbers started over (the server restarted the stream): every listed segment is older than the last
+			// one written, and none of them was seen before.
+			if (numbered && nextSequence !== undefined && base + segments.length < nextSequence - 1 && segments.every((segment) => !seenPaths.has(pathOf(segment.uri)))) {
+				logger.info(`live: the media sequence started over at ${base}`)
+				nextSequence = base
+			}
+			const isNew = (segment: (typeof segments)[number], position: number): boolean =>
+				numbered ? nextSequence === undefined || base + position >= nextSequence : !seenUris.has(segment.uri)
+			const changed = segments.some(isNew)
 			for (const [position, segment] of segments.entries()) {
-				if (seen.has(segment.uri)) continue
+				if (!isNew(segment, position)) continue
 				if (!running.get(id)) break
+				const sequence = base + position
 
 				const filePath = path.join(dir, segmentFileName(countDownloaded))
 				// Downloaded and, for an encrypted stream, decrypted (playlist key or the custom key; the IV from the
 				// playlist or the media sequence number) into NNNNNN.ts, as for an on-demand download (was D11).
 				const job = new SegmentJob({
 					idx: countDownloaded,
-					sequence: (manifest.mediaSequence ?? 0) + position,
+					sequence,
 					dir,
 					url: playlistUrl,
 					headers,
@@ -149,8 +166,10 @@ export async function startDownloadLive(input: DownloadInput, jar?: CookieJar): 
 						video.bytes = (video.bytes ?? 0) + bytes
 					}
 				})
+				let attempted = false
 				for (let attempt = 0, throttles = 0; attempt < 3; attempt++) {
 					if (!running.get(id)) break
+					attempted = true
 					const result = await job.run()
 					// Asked to slow down (429): wait as asked, without counting it, up to ten times.
 					if (result === 'throttled' && throttles++ < 10) {
@@ -164,9 +183,13 @@ export async function startDownloadLive(input: DownloadInput, jar?: CookieJar): 
 						break
 					}
 					if (result === 'fatal') break
-					if (result !== 'done' || !fs.existsSync(filePath)) continue
+					if (result !== 'done' || !fs.existsSync(filePath)) {
+						// A pause before trying again, 1 s then 2 s (D38: the three attempts ran back to back, so an edge
+						// server that hadn't got the segment yet failed all of them within milliseconds).
+						if (attempt < 2) await sleep(1000 * 2 ** attempt, wake.signal)
+						continue
+					}
 
-					seen.add(segment.uri)
 					if (!outputStarted) {
 						// Never overwrite an earlier recording in the same folder.
 						const name = videoName(dir)
@@ -198,7 +221,7 @@ export async function startDownloadLive(input: DownloadInput, jar?: CookieJar): 
 					// fMP4 / CMAF (D26): the segment's init section goes in first, and again whenever it changes.
 					const map = segment.map as Parameters<typeof mapId>[0] | undefined
 					if (ffmpeg && map?.uri && mapId(map) !== initWritten) {
-						const fetched = await fetchInit(map, initCount, { dir, url: playlistUrl, headers, myKeyIV, signal: controller.signal, jar, keys, sequence: (manifest.mediaSequence ?? 0) + position })
+						const fetched = await fetchInit(map, initCount, { dir, url: playlistUrl, headers, myKeyIV, signal: controller.signal, jar, keys, sequence })
 						if (fetched.result !== 'done') {
 							if (fetched.result !== 'aborted') stopStatus = initRefusal(fetched)
 							running.set(id, false)
@@ -221,6 +244,13 @@ export async function startDownloadLive(input: DownloadInput, jar?: CookieJar): 
 					video.status = { key: 'liveRecording', params: { count: countDownloaded, seconds: Math.round(recordedSeconds), ...(speed === undefined ? {} : { speed: Math.round(speed) }) } }
 					sendToRenderer('task-notify-update', video)
 					break
+				}
+				// Written or given up, it's behind us: a segment that failed is never fetched again and written after
+				// later ones (D38: the next reload still listed it, and its timestamps then went backwards in the MP4).
+				if (attempted && running.get(id)) {
+					if (nextSequence === undefined || sequence >= nextSequence) nextSequence = sequence + 1
+					seenUris.add(segment.uri)
+					seenPaths.add(pathOf(segment.uri))
 				}
 			}
 
