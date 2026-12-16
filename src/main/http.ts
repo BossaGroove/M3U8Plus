@@ -87,16 +87,26 @@ function requestOptions(headers: Record<string, string>, jar?: CookieJar): Optio
 	}
 }
 
-/** A text resource and the URL it finally came from (after redirects), which relative URIs resolve against. */
-export async function fetchText(url: string, headers: Record<string, string>, jar?: CookieJar): Promise<{ body: string; url: string }> {
+/**
+ * got's own retries (network errors, 408/429/5xx) for playlists and keys: two, waiting at most 10 s for a
+ * Retry-After. Without the cap got waited out any Retry-After ("600": ten minutes per try), with Stop and Delete
+ * unable to end it (D44); a longer one fails the request, and the caller's own retries take over.
+ */
+const RETRY = { limit: 2, maxRetryAfter: 10_000 }
+
+/**
+ * A text resource and the URL it finally came from (after redirects), which relative URIs resolve against. `signal`
+ * ends the request (Stop, Delete).
+ */
+export async function fetchText(url: string, headers: Record<string, string>, jar?: CookieJar, signal?: AbortSignal): Promise<{ body: string; url: string }> {
 	// The default response type is text; the wide options type hides that from the compiler.
-	const response = (await got(url, requestOptions(headers, jar))) as Response<string>
+	const response = (await got(url, { ...requestOptions(headers, jar), retry: RETRY, ...(signal ? { signal } : {}) })) as Response<string>
 	return { body: response.body, url: response.url }
 }
 
 /** A small binary resource (a key file), whole. */
 export async function fetchBuffer(url: string, headers: Record<string, string>, jar?: CookieJar, signal?: AbortSignal): Promise<Buffer> {
-	const response = (await got(url, { ...requestOptions(headers, jar), responseType: 'buffer', ...(signal ? { signal } : {}) })) as Response<Uint8Array>
+	const response = (await got(url, { ...requestOptions(headers, jar), responseType: 'buffer', retry: RETRY, ...(signal ? { signal } : {}) })) as Response<Uint8Array>
 	// got 16 hands back a Uint8Array, whose toString() ignores the encoding: make it a real Buffer.
 	return Buffer.from(response.body)
 }

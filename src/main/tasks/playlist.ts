@@ -5,6 +5,7 @@ import { isFileUrl, pathFromFileUrl, resolveFileUri } from '../../shared/fileUrl
 import { matchVariant, pickVariant, type Quality } from '../../shared/quality'
 import type { PlaylistVariant, TaskStatus, VideoTask } from '../../shared/types'
 import { errorCode, errorStatus, fetchText } from '../http'
+import { sleep } from '../util'
 import { logger } from '../logger'
 
 
@@ -77,6 +78,8 @@ export interface LoadOptions {
 	variantUrl?: string
 	/** Prefer the variant with this resolution (an edited download keeps its quality); else `quality` picks. */
 	match?: VideoTask['quality']
+	/** Ends the requests (Stop, Delete) at once (D44: they ran to their end, retries and Retry-After included). */
+	signal?: AbortSignal
 }
 
 export interface LoadedPlaylist {
@@ -115,9 +118,9 @@ function audioOf(master: Manifest, variant: PlaylistVariant): string | undefined
 }
 
 /** A media playlist (no variants to follow): an audio track's (D28). */
-export async function loadMediaPlaylist(src: string, headers: Record<string, string>, jar?: CookieJar): Promise<{ url: string; manifest: Manifest }> {
+export async function loadMediaPlaylist(src: string, headers: Record<string, string>, jar?: CookieJar, signal?: AbortSignal): Promise<{ url: string; manifest: Manifest }> {
 	if (isFileUrl(src)) return { url: src, manifest: parsePlaylist(fs.readFileSync(pathFromFileUrl(src), 'utf8')) }
-	const { body, url } = await fetchPlaylist(src, headers, jar)
+	const { body, url } = await fetchPlaylist(src, headers, jar, signal)
 	return { url, manifest: parsePlaylist(body) }
 }
 
@@ -153,15 +156,21 @@ export function parsePlaylist(body: string): Manifest {
 	return parser.manifest
 }
 
-/** Fetches a playlist, retrying; throws a PlaylistError with the last status or error code. */
-async function fetchPlaylist(url: string, headers: Record<string, string>, jar?: CookieJar): Promise<{ body: string; url: string }> {
+/**
+ * Fetches a playlist, retrying (1 s, then 2 s apart); throws a PlaylistError with the last status or error code.
+ * `signal` ends it at once, rethrowing the abort.
+ */
+async function fetchPlaylist(url: string, headers: Record<string, string>, jar?: CookieJar, signal?: AbortSignal): Promise<{ body: string; url: string }> {
 	let last: unknown
 	for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
+		if (attempt > 0) await sleep(1000 * attempt, signal)
+		signal?.throwIfAborted()
 		logger.info(`got ${url} index:${attempt}`)
 		try {
-			const result = await fetchText(url, headers, jar)
+			const result = await fetchText(url, headers, jar, signal)
 			if (result.body) return result
 		} catch (error) {
+			if (signal?.aborted) throw error
 			last = error
 			logger.error(error)
 		}
@@ -187,12 +196,12 @@ export async function loadPlaylist(src: string, headers: Record<string, string>,
 
 	if (options.variantUrl && options.variantUrl !== src) {
 		// The master again, for the cookies it sets; the variant itself is fixed.
-		await fetchPlaylist(src, headers, options.jar).catch(() => undefined)
-		const { body, url } = await fetchPlaylist(options.variantUrl, headers, options.jar)
+		await fetchPlaylist(src, headers, options.jar, options.signal).catch(() => options.signal?.throwIfAborted())
+		const { body, url } = await fetchPlaylist(options.variantUrl, headers, options.jar, options.signal)
 		return { url, manifest: parsePlaylist(body), masterUrl: src }
 	}
 
-	let { body, url } = await fetchPlaylist(src, headers, options.jar)
+	let { body, url } = await fetchPlaylist(src, headers, options.jar, options.signal)
 	let manifest = parsePlaylist(body)
 	let masterUrl: string | undefined
 	let chosen: PlaylistVariant | undefined
@@ -207,7 +216,7 @@ export async function loadPlaylist(src: string, headers: Record<string, string>,
 		audioUrl = audio ? resolveVariant(audio, url) : undefined
 		const next = resolveVariant(variant.uri, url)
 		logger.info(`variant ${variant.uri} (quality ${options.quality}) -> ${next}`)
-		;({ body, url } = await fetchPlaylist(next, headers, options.jar))
+		;({ body, url } = await fetchPlaylist(next, headers, options.jar, options.signal))
 		manifest = parsePlaylist(body)
 	}
 	return { url, manifest, ...(masterUrl ? { masterUrl } : {}), ...(chosen ? { variant: chosen } : {}), ...(audioUrl ? { audioUrl } : {}) }

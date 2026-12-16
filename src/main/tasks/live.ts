@@ -130,7 +130,7 @@ export async function startDownloadLive(input: DownloadInput, jar?: CookieJar): 
 			const reloadStart = Date.now()
 			let body: string | undefined
 			try {
-				const fetched = await fetchText(url, headers, jar)
+				const fetched = await fetchText(url, headers, jar, wake.signal)
 				body = fetched.body
 				playlistUrl = fetched.url
 			} catch (error) {
@@ -141,6 +141,7 @@ export async function startDownloadLive(input: DownloadInput, jar?: CookieJar): 
 				}
 			}
 			if (!body) {
+				if (!running.get(id)) break
 				if (await retryReload('no playlist')) continue
 				break
 			}

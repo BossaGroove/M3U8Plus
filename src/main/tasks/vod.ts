@@ -302,9 +302,9 @@ async function downloadAndMerge(video: VideoTask, download: ActiveDownload): Pro
 	const audioUrl = (): string | undefined => loaded.audioUrl ?? video.audioUrl
 	try {
 		// A variant chosen in an earlier run (or when the task was added) is kept, so all segments match.
-		loaded = await loadPlaylist(video.masterUrl ?? video.url, headers, { quality: getDefaultQuality(), jar, ...(video.masterUrl ? { variantUrl: video.url } : {}) })
+		loaded = await loadPlaylist(video.masterUrl ?? video.url, headers, { quality: getDefaultQuality(), jar, signal, ...(video.masterUrl ? { variantUrl: video.url } : {}) })
 		const audioSrc = audioUrl()
-		if (audioSrc) audio = await loadMediaPlaylist(audioSrc, headers, jar)
+		if (audioSrc) audio = await loadMediaPlaylist(audioSrc, headers, jar, signal)
 	} catch (error) {
 		if (download.stopping) return paused()
 		video.status =

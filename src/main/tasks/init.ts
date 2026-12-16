@@ -2,6 +2,7 @@ import path from 'node:path'
 import type { Segment } from 'm3u8-parser'
 import type { CookieJar } from 'tough-cookie'
 import { logger } from '../logger'
+import { sleep } from '../util'
 import type { KeyStore } from './keys'
 import { SegmentJob, type SegmentResult } from './segment'
 
@@ -81,13 +82,14 @@ export async function fetchInit(map: SegmentMap, n: number, options: InitJobOpti
 		// Asked to slow down (429): wait as asked, without counting it, up to ten times.
 		if (result === 'throttled' && throttles++ < 10) {
 			attempt--
-			await new Promise((resolve) => setTimeout(resolve, job.retryAfterMs ?? 2000 * throttles))
+			await sleep(job.retryAfterMs ?? 2000 * throttles, options.signal)
 			if (options.signal.aborted) return { result: 'aborted', certificateCode: '' }
 			continue
 		}
 		if (result !== 'retry') break
 		logger.info(`init section ${n + 1}: attempt ${attempt} failed`)
-		await new Promise((resolve) => setTimeout(resolve, 1000 * attempt))
+		// Stoppable, like the requests (D44).
+		await sleep(1000 * attempt, options.signal)
 		if (options.signal.aborted) return { result: 'aborted', certificateCode: '' }
 	}
 	return { result, certificateCode: job.certificateCode }
