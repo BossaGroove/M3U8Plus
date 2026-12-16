@@ -32,6 +32,8 @@ function installContextMenu(): void {
 		showCopyImageAddress: false,
 		showInspectElement: false,
 		showServices: false,
+		// No third-party calls: it would send the selected text (often a signed URL or a header) to google.com (D62).
+		showSearchWithGoogle: false,
 		labels: {
 			cut: t('native.contextMenu.cut'),
 			copy: t('native.contextMenu.copy'),
@@ -40,7 +42,6 @@ function installContextMenu(): void {
 			selectAll: t('native.contextMenu.selectAll'),
 			// electron-context-menu fills in {selection} itself.
 			lookUpSelection: t('native.contextMenu.lookUpSelection'),
-			searchWithGoogle: t('native.contextMenu.searchWithGoogle'),
 			learnSpelling: t('native.contextMenu.learnSpelling'),
 			copyLink: t('native.contextMenu.copyLink'),
 			saveLinkAs: t('native.contextMenu.saveLinkAs'),
