@@ -13,9 +13,10 @@ import { Close, FolderOpened } from '@element-plus/icons-vue'
 import { computed, onBeforeUnmount, onMounted, watch } from 'vue'
 import type { TaskDetails, VideoTask } from '../../../shared/types'
 import { api } from '../api'
-import { canEdit } from '../../../shared/tasks'
+import { canEdit, isFinished } from '../../../shared/tasks'
 import { useTasks } from '../composables/useTasks'
 import { useT } from '../i18n'
+import { isWindows } from '../platform'
 import { clock, qualityText, sizeText, speedOf, statusText, timeLeftOf, timeText } from '../progress'
 
 /**
@@ -103,11 +104,32 @@ const transfer = computed(() => {
 	]
 })
 
+/**
+ * A finished download: the panel points at its video (next to its folder for an on-demand one), saying so when it's
+ * gone, and at the segment folder only while that still exists (U10: it showed the folder and a file name that read
+ * as a file inside it).
+ */
+const finished = computed(() => isFinished(props.task) && Boolean(props.task.videopath))
+// Until the first details arrive, the video is taken to be there.
+const videoMissing = computed(() => finished.value && details.value?.videoExists === false)
+const where = computed(() => {
+	const task = props.task
+	if (!finished.value) {
+		return [
+			{ key: 'file-name', label: t('details.fileName'), value: `${task.taskName}.mp4`, missing: false },
+			{ key: 'folder', label: t('details.folder'), value: task.dir, missing: false }
+		]
+	}
+	return [
+		{ key: 'video', label: t('details.video'), value: videoMissing.value ? `${task.videopath} (${t('details.videoMissing')})` : task.videopath, missing: videoMissing.value },
+		...(details.value?.folderExists ? [{ key: 'folder', label: t('details.segmentFolder'), value: task.dir, missing: false }] : [])
+	]
+})
+
 const information = computed(() => {
 	const task = props.task
 	return [
-		{ key: 'file-name', label: t('details.fileName'), value: `${task.taskName}.mp4` },
-		{ key: 'folder', label: t('details.folder'), value: task.dir },
+		...where.value,
 		{ key: 'quality', label: t('details.quality'), value: quality.value },
 		{ key: 'added', label: t('details.added'), value: task.time },
 		{ key: 'completed', label: t('details.completed'), value: or(task.completedAt) },
@@ -132,11 +154,13 @@ const request = computed(() => {
 	]
 })
 
-// Whenever the task has a video file (older records with a text status included), as the row's Play button was.
-const playable = computed(() => !!props.task.videopath)
+// A video file that is there (not one moved or deleted since: U10, Play did nothing then).
+const playable = computed(() => Boolean(props.task.videopath) && details.value?.videoExists !== false)
 /** Plays the video with the system's default player (QuickTime, IINA, VLC…), not the built-in one. */
 const play = async (): Promise<void> => void (await api.invoke('tasks:play', props.task.id))
 const openFolder = async (): Promise<void> => void (await api.invoke('shell:open-dir', props.task.dir))
+/** Finished: the video selected in Finder (or, if it's gone, the nearest folder that exists). */
+const reveal = async (): Promise<void> => void (await api.invoke('shell:open-dir', props.task.videopath))
 
 // Drag the top edge (or use ↑ / ↓ on it) to make the panel taller or shorter; the height is remembered.
 const panel = ref<HTMLElement | null>(null)
@@ -207,7 +231,11 @@ function resizeByKey(event: KeyboardEvent): void {
 			</div>
 			<el-button size="small" class="details-edit" :disabled="!canEdit(task)" @click="emit('edit')">{{ t('details.edit') }}</el-button>
 			<el-button size="small" type="primary" class="details-play" :disabled="!playable" @click="play">{{ t('taskList.play') }}</el-button>
-			<el-button size="small" class="details-open-folder" @click="openFolder">{{ t('taskList.openFolder') }}</el-button>
+			<!-- The right-click menu's words for the same things (U10). -->
+			<el-button v-if="finished" size="small" class="details-reveal" @click="reveal">
+				{{ t(isWindows ? 'native.taskMenu.showInExplorer' : 'native.taskMenu.showInFinder') }}
+			</el-button>
+			<el-button v-else size="small" class="details-open-folder" @click="openFolder">{{ t('native.taskMenu.openFolder') }}</el-button>
 			<el-button class="details-close" text circle size="small" :icon="Close" :aria-label="t('details.close')" :title="t('details.close')" @click="clearSelection" />
 		</div>
 		<div v-if="tab === 'general'" class="details-body" role="tabpanel">
@@ -227,7 +255,7 @@ function resizeByKey(event: KeyboardEvent): void {
 			</dl>
 			<h3 class="details-heading">{{ t('details.information') }}</h3>
 			<dl class="details-grid">
-				<div v-for="field in information" :key="field.key" class="field" :class="`field-${field.key}`">
+				<div v-for="field in information" :key="field.key" class="field" :class="[`field-${field.key}`, { 'field-missing': 'missing' in field && field.missing }]">
 					<dt class="field-label">
 						{{ field.label }}
 						<el-button

@@ -13,14 +13,16 @@ const FINISHED = ['done', 'doneNoFfmpeg', 'merging', 'mergeStarting']
  * a second while the panel is open, for the one task it shows.
  */
 export function taskDetails(task: VideoTask): TaskDetails {
+	// The panel points at the video for a finished task, and says so when it has been moved or deleted (U10).
+	const files = { videoExists: Boolean(task.videopath) && fs.existsSync(task.videopath), folderExists: fs.existsSync(task.dir) }
 	const run = task.isLiving ? undefined : runInfo(task.id)
 	const since = task.isLiving ? recordingSince(task.id) : run?.startedAt
 	const activeSeconds = Math.round((task.activeSeconds ?? 0) + (since === undefined ? 0 : (Date.now() - since) / 1000))
-	if (task.isLiving) return { segments: '', bytes: task.bytes ?? 0, activeSeconds }
+	if (task.isLiving) return { segments: '', bytes: task.bytes ?? 0, activeSeconds, ...files }
 
 	const total = task.segment_total
-	if (!total) return { segments: '', bytes: 0, activeSeconds }
-	if (FINISHED.includes(task.status.key)) return { segments: 'd'.repeat(total), bytes: task.bytes ?? folderBytes(task.dir), activeSeconds }
+	if (!total) return { segments: '', bytes: 0, activeSeconds, ...files }
+	if (FINISHED.includes(task.status.key)) return { segments: 'd'.repeat(total), bytes: task.bytes ?? folderBytes(task.dir), activeSeconds, ...files }
 
 	const sizes = segmentSizes(task.dir)
 	const failed = task.status.key === 'segmentFailedAt' ? Number(task.status.params?.segment) - 1 : -1
@@ -32,7 +34,7 @@ export function taskDetails(task: VideoTask): TaskDetails {
 		const size = sizes.get(segmentFileName(i))
 		segments += size !== undefined ? 'd' : run?.inFlight.has(i) ? 'r' : i === failed ? 'f' : '-'
 	}
-	return { segments, bytes, activeSeconds, ...(run?.connections ? { connections: run.connections } : {}) }
+	return { segments, bytes, activeSeconds, ...(run?.connections ? { connections: run.connections } : {}), ...files }
 }
 
 /** Sizes of the finished segment files (NNNNNN.ts, and aNNNNNN.ts for a separate audio track) in a task's folder, by name. */

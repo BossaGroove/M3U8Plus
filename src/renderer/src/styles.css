@@ -520,6 +520,7 @@ html[data-platform='win32'] .app-header {
 
 /* File Name and Folder can be long: each has a row of its own. */
 .task-details .details-grid .field-file-name,
+.task-details .details-grid .field-video,
 .task-details .details-grid .field-folder {
 	grid-column: 1 / -1;
 }
@@ -530,6 +531,11 @@ html[data-platform='win32'] .app-header {
 	margin: -2px 0 0 2px;
 	vertical-align: middle;
 	color: var(--brand-text);
+}
+
+/* A finished download's video that has been moved or deleted (U10). */
+.task-details .field-missing .field-value {
+	color: var(--el-color-danger);
 }
 
 .task-details .field-value.mono {

@@ -119,6 +119,9 @@ export interface TaskDetails {
 	activeSeconds: number
 	/** Segment requests in flight and the limit, while downloading. */
 	connections?: { active: number; max: number }
+	/** Whether the task's video file and its folder are where the record says (moved or deleted otherwise; U10). */
+	videoExists: boolean
+	folderExists: boolean
 }
 
 /** What the bulk buttons do to the selected tasks (tasks:act). */
