@@ -33,7 +33,7 @@ const updateStatus = computed(() => {
 		case 'ready':
 			return t('settings.update.status.ready', { version: status.version })
 		case 'error':
-			return t('settings.update.status.error')
+			return t(status.during === 'install' ? 'settings.update.status.installError' : 'settings.update.status.error')
 		case 'unsupported':
 			return t('settings.update.status.unsupported')
 		default:
@@ -188,7 +188,7 @@ const notes = computed(() => (update.version ? whatsNew(update.version) : []))
 				<span class="update-last-checked">{{ update.lastChecked || t('settings.update.never') }}</span>
 				<span v-if="updateStatus" class="update-status">{{ updateStatus }}</span>
 				<el-button class="update-check-now" :loading="update.status.state === 'checking'" @click="updates.check">{{ t('settings.update.checkNow') }}</el-button>
-				<el-button v-if="update.status.state === 'ready'" type="primary" class="update-restart" @click="updates.install">{{ t('settings.update.restartNow') }}</el-button>
+				<el-button v-if="update.status.state === 'ready'" type="primary" class="update-restart" @click="updates.install">{{ t('update.install') }}</el-button>
 			</div>
 		</div>
 		<div class="form-row">

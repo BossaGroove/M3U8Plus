@@ -59,7 +59,9 @@ export function qualityText(t: Translate, quality: { width?: number; height?: nu
 
 /** "12 s", "3 min", "1 h 5 min". */
 export function timeText(t: Translate, seconds: number): string {
-	if (seconds < 60) return t('task.progress.seconds', { n: Math.max(1, Math.round(seconds)) })
+	// Round first, so 59.5 s reads "1 min", never "60 s" (U16).
+	const whole = Math.max(1, Math.round(seconds))
+	if (whole < 60) return t('task.progress.seconds', { n: whole })
 	// Round to whole minutes first, so 1 h 59.5 min reads "2 h 0 min", never "1 h 60 min".
 	const minutes = Math.ceil(seconds / 60)
 	return minutes < 60 ? t('task.progress.minutes', { n: minutes }) : t('task.progress.hoursMinutes', { h: Math.floor(minutes / 60), m: minutes % 60 })

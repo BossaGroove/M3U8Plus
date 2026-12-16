@@ -38,12 +38,14 @@
 	},
 	"deleteDialog": {
 		"title": "删除下载",
-		"message": "确定删除“{name}”？下载会停止。",
+		"message": "确定删除“{name}”？",
+		"messageRunning": "确定删除“{name}”？下载会停止。",
 		"deleteFiles": "同时删除已下载的片段",
 		"cancel": "取消",
 		"confirm": "删除",
 		"titleMany": "删除 {count} 个下载",
-		"messageMany": "确定删除 {count} 个下载？进行中的会停止。"
+		"messageMany": "确定删除 {count} 个下载？",
+		"messageManyRunning": "确定删除 {count} 个下载？进行中的会停止。"
 	},
 	"task": {
 		"status": {
@@ -171,7 +173,7 @@
 		"segments": "视频片段",
 		"segmentsPlaceholder": "选择一个包含TS流的目录或将所有TS文件拖拽至此",
 		"chooseFiles": "选择TS文件",
-		"selected": "选择了 [{count}] 个视频",
+		"selected": "已选择 {count} 个视频片段",
 		"name": "合并名称",
 		"namePlaceholder": "[可空] 默认当前时间戳",
 		"fast": "快速合并",
@@ -239,7 +241,6 @@
 			"lastChecked": "上次检查",
 			"never": "从未",
 			"checkNow": "立即检查",
-			"restartNow": "重新启动并安装",
 			"version": "版本",
 			"whatsNew": "{version} 的新功能",
 			"status": {
@@ -249,6 +250,7 @@
 				"downloading": "正在下载 {version}：{percent}%",
 				"ready": "{version} 将在退出时安装",
 				"error": "无法检查更新",
+				"installError": "无法安装更新",
 				"unsupported": "开发版本不适用"
 			}
 		}
@@ -380,6 +382,7 @@
 		"downloading": "正在下载… {percent}%",
 		"upToDate": "M3U8 Plus {version} 已是最新版本。",
 		"failed": "无法检查更新，详情请查看日志。",
+		"installFailed": "无法安装更新，详情请查看日志。",
 		"unsupported": "开发版本不支持更新。",
 		"noNotes": "没有发布说明。"
 	}

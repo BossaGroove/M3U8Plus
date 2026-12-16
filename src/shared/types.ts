@@ -275,7 +275,7 @@ export type UpdateStatus =
 	| { state: 'available'; version: string; notes: string }
 	| { state: 'downloading'; version: string; notes: string; percent: number }
 	| { state: 'ready'; version: string; notes: string }
-	| { state: 'error' }
+	| { state: 'error'; during: 'check' | 'install' }
 
 /** Settings → Software Update, and where it stands (update:get, update-state). */
 export interface UpdateState {

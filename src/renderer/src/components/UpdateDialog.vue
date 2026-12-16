@@ -30,13 +30,13 @@ onMounted(() => {
 		if (status.state === 'error' && installing.value) {
 			installing.value = false
 			visible.value = false
-			ElMessage({ type: 'error', message: t('update.failed'), offset: 100 })
+			ElMessage({ type: 'error', message: t('update.installFailed'), offset: 100 })
 			return
 		}
 		if (trigger === 'manual') {
 			if (status.state === 'available' || status.state === 'ready') visible.value = true
 			else if (status.state === 'none') ElMessage({ type: 'success', message: t('update.upToDate', { version: next.version }), offset: 100 })
-			else if (status.state === 'error') ElMessage({ type: 'error', message: t('update.failed'), offset: 100 })
+			else if (status.state === 'error') ElMessage({ type: 'error', message: t(status.during === 'install' ? 'update.installFailed' : 'update.failed'), offset: 100 })
 			else if (status.state === 'unsupported') ElMessage({ type: 'info', message: t('update.unsupported'), offset: 100 })
 		} else if (trigger === 'auto' && status.state === 'available' && status.version !== next.skipped) {
 			visible.value = true

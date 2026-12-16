@@ -92,7 +92,8 @@ function configure(): void {
 	autoUpdater.on('error', (error: Error) => {
 		logger.error(`updater: ${error.stack ?? error.message}`)
 		installAfterDownload = false
-		setStatus({ state: 'error' }, checkTrigger)
+		// A failure while checking, or while downloading or installing an update (U16).
+		setStatus({ state: 'error', during: status.state === 'checking' ? 'check' : 'install' }, checkTrigger)
 	})
 }
 

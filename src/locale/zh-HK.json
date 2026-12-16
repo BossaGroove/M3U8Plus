@@ -38,12 +38,14 @@
 	},
 	"deleteDialog": {
 		"title": "刪除下載",
-		"message": "確定刪除「{name}」？下載會停止。",
+		"message": "確定刪除「{name}」？",
+		"messageRunning": "確定刪除「{name}」？下載會停止。",
 		"deleteFiles": "同時刪除已下載的片段",
 		"cancel": "取消",
 		"confirm": "刪除",
 		"titleMany": "刪除 {count} 個下載",
-		"messageMany": "確定刪除 {count} 個下載？進行中的會停止。"
+		"messageMany": "確定刪除 {count} 個下載？",
+		"messageManyRunning": "確定刪除 {count} 個下載？進行中的會停止。"
 	},
 	"task": {
 		"status": {
@@ -171,7 +173,7 @@
 		"segments": "影片片段",
 		"segmentsPlaceholder": "選擇一個含有 TS 片段的資料夾，或將所有 TS 檔案拖放到這裡",
 		"chooseFiles": "選擇 TS 檔案",
-		"selected": "已選擇 {count} 段影片",
+		"selected": "已選擇 {count} 個影片片段",
 		"name": "合併名稱",
 		"namePlaceholder": "[選填] 預設為目前的時間戳記",
 		"fast": "快速合併",
@@ -239,7 +241,6 @@
 			"lastChecked": "上次檢查",
 			"never": "從未",
 			"checkNow": "立即檢查",
-			"restartNow": "重新啟動並安裝",
 			"version": "版本",
 			"whatsNew": "{version} 的新功能",
 			"status": {
@@ -249,6 +250,7 @@
 				"downloading": "正在下載 {version}：{percent}%",
 				"ready": "{version} 將於結束程式時安裝",
 				"error": "無法檢查更新",
+				"installError": "無法安裝更新",
 				"unsupported": "開發版本不適用"
 			}
 		}
@@ -380,6 +382,7 @@
 		"downloading": "正在下載… {percent}%",
 		"upToDate": "M3U8 Plus {version} 已是最新版本。",
 		"failed": "無法檢查更新，詳情請查看記錄。",
+		"installFailed": "無法安裝更新，詳情請查看記錄。",
 		"unsupported": "開發版本不支援更新。",
 		"noNotes": "沒有發佈說明。"
 	}

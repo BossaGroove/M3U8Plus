@@ -38,12 +38,14 @@
 	},
 	"deleteDialog": {
 		"title": "Delete Download",
-		"message": "Delete “{name}”? Its download stops.",
+		"message": "Delete “{name}”?",
+		"messageRunning": "Delete “{name}”? Its download stops.",
 		"deleteFiles": "Also delete the segments downloaded",
 		"cancel": "Cancel",
 		"confirm": "Delete",
 		"titleMany": "Delete {count} Downloads",
-		"messageMany": "Delete {count} downloads? Running ones stop."
+		"messageMany": "Delete {count} downloads?",
+		"messageManyRunning": "Delete {count} downloads? Running ones stop."
 	},
 	"task": {
 		"status": {
@@ -171,7 +173,7 @@
 		"segments": "Segments",
 		"segmentsPlaceholder": "Choose a folder with TS segments, or drop all the TS files here",
 		"chooseFiles": "Choose TS files",
-		"selected": "{count} video selected | {count} videos selected",
+		"selected": "{count} segment selected | {count} segments selected",
 		"name": "Merge Name",
 		"namePlaceholder": "[Optional] Defaults to the current timestamp",
 		"fast": "Fast merge",
@@ -239,7 +241,6 @@
 			"lastChecked": "Last Checked",
 			"never": "Never",
 			"checkNow": "Check Now",
-			"restartNow": "Restart and Install",
 			"version": "Version",
 			"whatsNew": "What's New in {version}",
 			"status": {
@@ -249,6 +250,7 @@
 				"downloading": "Downloading {version}: {percent}%",
 				"ready": "{version} installs when you quit",
 				"error": "Couldn't check for updates",
+				"installError": "Couldn't install the update",
 				"unsupported": "Not in development builds"
 			}
 		}
@@ -380,6 +382,7 @@
 		"downloading": "Downloading… {percent}%",
 		"upToDate": "M3U8 Plus {version} is the newest version.",
 		"failed": "Couldn't check for updates. Details are in the log.",
+		"installFailed": "Couldn't install the update. Details are in the log.",
 		"unsupported": "Updates aren't available in development builds.",
 		"noNotes": "No release notes."
 	}

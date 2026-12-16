@@ -38,12 +38,14 @@
 	},
 	"deleteDialog": {
 		"title": "ダウンロードの削除",
-		"message": "「{name}」を削除しますか？ダウンロードは停止します。",
+		"message": "「{name}」を削除しますか？",
+		"messageRunning": "「{name}」を削除しますか？ダウンロードは停止します。",
 		"deleteFiles": "ダウンロード済みのセグメントも削除する",
 		"cancel": "キャンセル",
 		"confirm": "削除",
 		"titleMany": "{count} 件のダウンロードを削除",
-		"messageMany": "{count} 件のダウンロードを削除しますか？実行中のものは停止します。"
+		"messageMany": "{count} 件のダウンロードを削除しますか？",
+		"messageManyRunning": "{count} 件のダウンロードを削除しますか？実行中のものは停止します。"
 	},
 	"task": {
 		"status": {
@@ -171,7 +173,7 @@
 		"segments": "セグメント",
 		"segmentsPlaceholder": "TS セグメントを含むフォルダを選ぶか、TS ファイルをすべてここにドロップ",
 		"chooseFiles": "TS ファイルを選択",
-		"selected": "{count} 本の動画を選択",
+		"selected": "{count} 個のセグメントを選択",
 		"name": "結合名",
 		"namePlaceholder": "[任意] 未入力の場合は現在のタイムスタンプ",
 		"fast": "高速結合",
@@ -239,7 +241,6 @@
 			"lastChecked": "最終確認",
 			"never": "なし",
 			"checkNow": "今すぐ確認",
-			"restartNow": "再起動してインストール",
 			"version": "バージョン",
 			"whatsNew": "{version} の新機能",
 			"status": {
@@ -249,6 +250,7 @@
 				"downloading": "{version} をダウンロード中：{percent}%",
 				"ready": "{version} は終了時にインストールされます",
 				"error": "アップデートを確認できませんでした",
+				"installError": "アップデートをインストールできませんでした",
 				"unsupported": "開発ビルドでは使えません"
 			}
 		}
@@ -380,6 +382,7 @@
 		"downloading": "ダウンロード中… {percent}%",
 		"upToDate": "M3U8 Plus {version} は最新バージョンです。",
 		"failed": "アップデートを確認できませんでした。詳細はログにあります。",
+		"installFailed": "アップデートをインストールできませんでした。詳細はログにあります。",
 		"unsupported": "開発ビルドではアップデートを利用できません。",
 		"noNotes": "リリースノートはありません。"
 	}

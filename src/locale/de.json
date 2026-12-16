@@ -38,12 +38,14 @@
 	},
 	"deleteDialog": {
 		"title": "Download löschen",
-		"message": "„{name}“ löschen? Der Download wird gestoppt.",
+		"message": "„{name}“ löschen?",
+		"messageRunning": "„{name}“ löschen? Der Download wird gestoppt.",
 		"deleteFiles": "Heruntergeladene Segmente ebenfalls löschen",
 		"cancel": "Abbrechen",
 		"confirm": "Löschen",
 		"titleMany": "{count} Downloads löschen",
-		"messageMany": "{count} Downloads löschen? Laufende werden gestoppt."
+		"messageMany": "{count} Downloads löschen?",
+		"messageManyRunning": "{count} Downloads löschen? Laufende werden gestoppt."
 	},
 	"task": {
 		"status": {
@@ -171,7 +173,7 @@
 		"segments": "Segmente",
 		"segmentsPlaceholder": "Einen Ordner mit TS-Segmenten wählen oder alle TS-Dateien hierher ziehen",
 		"chooseFiles": "TS-Dateien auswählen",
-		"selected": "{count} Video ausgewählt | {count} Videos ausgewählt",
+		"selected": "{count} Segment ausgewählt | {count} Segmente ausgewählt",
 		"name": "Name",
 		"namePlaceholder": "[Optional] Standard: aktueller Zeitstempel",
 		"fast": "Schnell zusammenfügen",
@@ -239,7 +241,6 @@
 			"lastChecked": "Zuletzt geprüft",
 			"never": "Nie",
 			"checkNow": "Jetzt prüfen",
-			"restartNow": "Neu starten und installieren",
 			"version": "Version",
 			"whatsNew": "Neu in {version}",
 			"status": {
@@ -249,6 +250,7 @@
 				"downloading": "{version} wird geladen: {percent} %",
 				"ready": "{version} wird beim Beenden installiert",
 				"error": "Updates konnten nicht geprüft werden",
+				"installError": "Das Update konnte nicht installiert werden",
 				"unsupported": "Nicht in Entwicklungsversionen"
 			}
 		}
@@ -380,6 +382,7 @@
 		"downloading": "Wird geladen … {percent} %",
 		"upToDate": "M3U8 Plus {version} ist die neueste Version.",
 		"failed": "Updates konnten nicht geprüft werden. Details stehen im Protokoll.",
+		"installFailed": "Das Update konnte nicht installiert werden. Details stehen im Protokoll.",
 		"unsupported": "In Entwicklungsversionen gibt es keine Updates.",
 		"noNotes": "Keine Versionshinweise."
 	}
