@@ -75,8 +75,12 @@ function configure(): void {
 	autoUpdater.on('update-available', (info: UpdateInfo) => {
 		settings.set('updateLastChecked', formatDateTime())
 		const found = { version: info.version, notes: notesOf(info) }
-		if (autoUpdater.autoDownload) setStatus({ state: 'downloading', ...found, percent: 0 }, checkTrigger)
-		else setStatus({ state: 'available', ...found }, checkTrigger)
+		// Download and Install Automatically: downloaded here, so a version the user skipped is left alone (D49:
+		// electron-updater's autoDownload fetched every version it found, and it was installed at the next quit).
+		if (settings.get('updateAutoInstall') === true && info.version !== settings.get('updateSkipped')) {
+			setStatus({ state: 'downloading', ...found, percent: 0 }, checkTrigger)
+			autoUpdater.downloadUpdate().catch(() => undefined) // reported through the 'error' event
+		} else setStatus({ state: 'available', ...found }, checkTrigger)
 	})
 	autoUpdater.on('update-not-available', () => {
 		settings.set('updateLastChecked', formatDateTime())
@@ -110,7 +114,8 @@ export function checkForUpdates(trigger: 'manual' | 'auto'): void {
 		return
 	}
 	checkTrigger = trigger
-	autoUpdater.autoDownload = settings.get('updateAutoInstall') === true
+	// Never on its own: update-available decides, skipping a skipped version (D49).
+	autoUpdater.autoDownload = false
 	autoUpdater.allowPrerelease = settings.get('updateBeta') === true
 	setStatus({ state: 'checking' })
 	autoUpdater.checkForUpdates().catch(() => undefined) // reported through the 'error' event
