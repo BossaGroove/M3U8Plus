@@ -34,7 +34,9 @@ onMounted(() => {
 			return
 		}
 		if (trigger === 'manual') {
-			if (status.state === 'available' || status.state === 'ready') visible.value = true
+			// Downloading: Download and Install Automatically found it; the prompt shows the progress, then Install
+			// and Restart (D60: a manual check then showed nothing at all).
+			if (status.state === 'available' || status.state === 'ready' || status.state === 'downloading') visible.value = true
 			else if (status.state === 'none') ElMessage({ type: 'success', message: t('update.upToDate', { version: next.version }), offset: 100 })
 			else if (status.state === 'error') ElMessage({ type: 'error', message: t(status.during === 'install' ? 'update.installFailed' : 'update.failed'), offset: 100 })
 			else if (status.state === 'unsupported') ElMessage({ type: 'info', message: t('update.unsupported'), offset: 100 })

@@ -27,13 +27,16 @@ const { autoUpdater } = electronUpdater
  */
 const testFeed = testBackground && !app.isPackaged ? process.env.M3U8PLUS_TEST_UPDATE_FEED : undefined
 const supported = app.isPackaged || Boolean(testFeed)
-const DAY = 24 * 60 * 60 * 1000
+const HOUR = 60 * 60 * 1000
+const DAY = 24 * HOUR
 const FIRST_CHECK_DELAY = testFeed ? 1000 : 10_000
 
 let status: UpdateStatus = { state: supported ? 'idle' : 'unsupported' }
 // Who asked for the check in progress: a manual check's outcome is always shown.
 let checkTrigger: UpdateTrigger = 'auto'
 let installAfterDownload = false
+/** When the last check began (Date.now(): wall-clock time, which keeps going while the Mac sleeps). */
+let lastCheckAt = 0
 
 export function updateState(): UpdateState {
 	return {
@@ -90,7 +93,8 @@ function configure(): void {
 		if (status.state === 'available' || status.state === 'downloading') setStatus({ state: 'downloading', version: status.version, notes: status.notes, percent: Math.floor(progress.percent) })
 	})
 	autoUpdater.on('update-downloaded', (info: UpdateInfo) => {
-		setStatus({ state: 'ready', version: info.version, notes: notesOf(info) })
+		// As the check that found it: after a manual check the window shows it ready (D60: it said nothing).
+		setStatus({ state: 'ready', version: info.version, notes: notesOf(info) }, checkTrigger)
 		if (installAfterDownload) autoUpdater.quitAndInstall()
 	})
 	autoUpdater.on('error', (error: Error) => {
@@ -114,6 +118,7 @@ export function checkForUpdates(trigger: 'manual' | 'auto'): void {
 		return
 	}
 	checkTrigger = trigger
+	lastCheckAt = Date.now()
 	// Never on its own: update-available decides, skipping a skipped version (D49).
 	autoUpdater.autoDownload = false
 	autoUpdater.allowPrerelease = settings.get('updateBeta') === true
@@ -167,5 +172,9 @@ export function startUpdater(): void {
 		if (settings.get('updateAutoCheck') !== false) checkForUpdates('auto')
 	}
 	setTimeout(autoCheck, FIRST_CHECK_DELAY)
-	setInterval(autoCheck, DAY)
+	// Once a day by the wall clock, looked at every hour (D60: a 24-hour timer's clock stops while the Mac sleeps, so
+	// on a laptop that sleeps most of the day the "daily" check came every few days).
+	setInterval(() => {
+		if (Date.now() - lastCheckAt >= DAY) autoCheck()
+	}, HOUR)
 }
