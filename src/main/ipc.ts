@@ -367,12 +367,14 @@ export function registerIpcHandlers(onLanguageChange: (language: LanguageSetting
 		const myKeyIV = normalizeCustomKey(request.myKeyIV)
 		if (!isCustomKey(myKeyIV)) throw new TypeError('the custom key must be 32 or 64 hex digits')
 		const fileName = normalizeFileName(request.fileName) || task.taskName
-		const newDir = fileName === task.taskName ? task.dir : taskDir(fileName)
+		// Renamed where it is: in the task's own save folder, not the one Settings has now (D36).
+		const parent = path.dirname(task.dir)
+		const newDir = fileName === task.taskName ? task.dir : path.join(parent, fileName)
 		if (newDir !== task.dir) {
-			const problem = fileNameRefusal(fileName)
+			const problem = fileNameProblem(fileName, isWindows) ?? nameClash(fileName, parent)
 			if (problem) return { code: -1, problem }
 			// Only the case changes: the folder is the same one on a case-insensitive disk.
-			const clash = newDir.toLowerCase() === task.dir.toLowerCase() ? null : nameClash(fileName)
+			const clash = newDir.toLowerCase() === task.dir.toLowerCase() ? null : nameClash(fileName, parent)
 			if (clash) return { code: -1, problem: clash }
 		}
 		const url = request.url.trim()

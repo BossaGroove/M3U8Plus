@@ -5,7 +5,7 @@ import { CookieJar } from 'tough-cookie'
 import type { DownloadInput, VideoTask } from '../../shared/types'
 import { FfmpegProcess, resolveFfmpegPath } from '../ffmpeg'
 import { logger } from '../logger'
-import { getConnectionsPerDownload, getDefaultQuality, getSaveDir, getSegmentRetries } from '../settings'
+import { getConnectionsPerDownload, getDefaultQuality, getSegmentRetries } from '../settings'
 import { isCertificateCode } from '../http'
 import { formatDateTime, segmentFileName } from '../util'
 import { sendToRenderer } from '../windows'
@@ -523,7 +523,6 @@ async function downloadAndMerge(video: VideoTask, download: ActiveDownload): Pro
 	sendToRenderer('task-notify-end', video)
 
 	const outPath = path.join(dir, safeName + '.mp4')
-	const finalPath = path.join(getSaveDir(), safeName + '.mp4')
 	const ffmpegPath = resolveFfmpegPath()
 	if (!fs.existsSync(ffmpegPath)) {
 		video.videopath = outPath
@@ -588,6 +587,12 @@ async function downloadAndMerge(video: VideoTask, download: ActiveDownload): Pro
 	logger.info(`${outPath} merge finished.`)
 	video.videopath = ''
 	if (fs.existsSync(outPath)) {
+		// Next to the task's own folder, not in the current save folder (D36: it may have changed since, and the
+		// video then replaced a file there, or the move failed across disks and the task stayed Merging); never over
+		// a file that has appeared there meanwhile: "name (2).mp4"… then, as recordings do.
+		const parent = path.dirname(dir)
+		let finalPath = path.join(parent, `${safeName}.mp4`)
+		for (let n = 2; fs.existsSync(finalPath); n++) finalPath = path.join(parent, `${safeName} (${n}).mp4`)
 		fs.renameSync(outPath, finalPath)
 		video.videopath = finalPath
 		video.bytes = fs.statSync(finalPath).size

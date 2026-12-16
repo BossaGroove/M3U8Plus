@@ -22,11 +22,11 @@ export function videoName(dir: string): string {
 
 /**
  * Why a new task can't take this (checked) file name: its video or its folder already exists
- * in the save folder, or an unfinished task uses that folder. Two tasks never share a folder
- * (bug D25) and a finished video is never overwritten (bug D15).
+ * in the save folder (or `parent`: Edit renames inside the task's own), or an unfinished task uses that folder. Two
+ * tasks never share a folder (bug D25) and a finished video is never overwritten (bug D15).
  */
-export function nameClash(fileName: string): Problem | null {
-	const dir = taskDir(fileName)
+export function nameClash(fileName: string, parent?: string): Problem | null {
+	const dir = parent === undefined ? taskDir(fileName) : path.join(parent, fileName)
 	const video = `${fileName}.mp4`
 	if (fs.existsSync(path.join(path.dirname(dir), video))) return { key: 'fileExists', params: { name: video } }
 	const key = nameKey(dir)
