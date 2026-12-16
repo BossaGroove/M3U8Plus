@@ -49,19 +49,14 @@ Download `M3U8-Plus-mac_universal-x.y.z.dmg` from
 and drag **M3U8 Plus** into Applications.
 
 Requires **macOS 13 (Ventura) or later**. The app is universal: it runs
-natively on Apple Silicon and Intel Macs. FFmpeg comes with the app.
-
-The app isn't signed and notarized by Apple yet, so macOS refuses to open it
-at first (it may even call the app "damaged"). Once it's in Applications, run
-this in Terminal, then open it as usual:
-
-```bash
-xattr -cr "/Applications/M3U8 Plus.app"
-```
+natively on Apple Silicon and Intel Macs. It's signed with a Developer ID and
+notarized by Apple, so it opens like any other app, and it keeps itself up to
+date (Settings → Software Update). FFmpeg comes with the app.
 
 **Windows (x64):** `M3U8-Plus-win_x64-x.y.z.exe` (installer) and a `.zip` are
 on the same page, provided as is: they're built with each release but never
-tested.
+tested, and they aren't signed, so Windows may warn before running the
+installer. Only the installed app updates itself.
 
 ## Features
 
