@@ -85,6 +85,11 @@ export interface VideoTask {
 	 * again for its cookies, then continues with the same variant.
 	 */
 	masterUrl?: string
+	/**
+	 * The link as typed, when a redirect led elsewhere (often a signed address that expires): a resumed download falls
+	 * back to it when the stored address is refused, and Copy Link copies it (D59).
+	 */
+	sourceUrl?: string
 	/** The variant's audio track when it's in a playlist of its own (EXT-X-MEDIA TYPE=AUDIO; D28): downloaded too. */
 	audioUrl?: string
 	// Shown in the details panel; records saved before these existed show "—".
@@ -128,6 +133,8 @@ export interface DownloadInput {
 	fileName: string
 	/** The master playlist `url` was chosen from, if any. */
 	masterUrl?: string
+	/** The link as typed, when a redirect led to `url` (D59). */
+	sourceUrl?: string
 	/** The chosen variant's resolution and bandwidth, if `url` was chosen from a master playlist. */
 	quality?: VideoTask['quality']
 	/** The chosen variant's separate audio track (D28). */

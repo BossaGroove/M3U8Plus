@@ -195,10 +195,30 @@ export async function loadPlaylist(src: string, headers: Record<string, string>,
 	}
 
 	if (options.variantUrl && options.variantUrl !== src) {
-		// The master again, for the cookies it sets; the variant itself is fixed.
-		await fetchPlaylist(src, headers, options.jar, options.signal).catch(() => options.signal?.throwIfAborted())
-		const { body, url } = await fetchPlaylist(options.variantUrl, headers, options.jar, options.signal)
-		return { url, manifest: parsePlaylist(body), masterUrl: src }
+		// The master again, for the cookies it sets and for a fresh link to the same variant: the stored one may carry
+		// a token that has expired (D59). The same variant is the one at the same path; anything else keeps the stored
+		// link, so every segment still matches.
+		const master = await fetchPlaylist(src, headers, options.jar, options.signal).catch(() => options.signal?.throwIfAborted())
+		let variantUrl = options.variantUrl
+		let audioUrl: string | undefined
+		if (master) {
+			const masterManifest = (() => {
+				try {
+					return parsePlaylist(master.body)
+				} catch {
+					return undefined
+				}
+			})()
+			const pathOf = (uri: string): string => uri.split(/[?#]/)[0]
+			const same = (masterManifest?.playlists as PlaylistVariant[] | undefined)?.find((variant) => pathOf(resolveVariant(variant.uri, master.url)) === pathOf(options.variantUrl ?? ''))
+			if (masterManifest && same) {
+				variantUrl = resolveVariant(same.uri, master.url)
+				const audio = audioOf(masterManifest, same)
+				audioUrl = audio ? resolveVariant(audio, master.url) : undefined
+			}
+		}
+		const { body, url } = await fetchPlaylist(variantUrl, headers, options.jar, options.signal)
+		return { url, manifest: parsePlaylist(body), masterUrl: src, ...(audioUrl ? { audioUrl } : {}) }
 	}
 
 	let { body, url } = await fetchPlaylist(src, headers, options.jar, options.signal)

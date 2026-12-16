@@ -225,9 +225,12 @@ export function registerIpcHandlers(onLanguageChange: (language: LanguageSetting
 			return playlistRefusal(error)
 		}
 		const { url, manifest, masterUrl } = loaded
+		const typed = request.url.trim()
 		const input: DownloadInput = {
 			url,
 			...(masterUrl ? { masterUrl } : {}),
+			// A redirect led elsewhere: the link as typed is kept for resuming once that address expires (D59).
+			...(!masterUrl && typed !== url ? { sourceUrl: typed } : {}),
 			// The variant is chosen here, so the download itself never sees the master playlist's attributes.
 			...(loaded.variant ? { quality: variantQuality(loaded.variant) } : {}),
 			...(loaded.audioUrl ? { audioUrl: loaded.audioUrl } : {}),
@@ -414,6 +417,8 @@ export function registerIpcHandlers(onLanguageChange: (language: LanguageSetting
 			task.taskName = fileName
 		}
 		task.url = loaded.url
+		if (!loaded.masterUrl && url !== loaded.url) task.sourceUrl = url
+		else delete task.sourceUrl
 		if (loaded.masterUrl) task.masterUrl = loaded.masterUrl
 		else delete task.masterUrl
 		if (loaded.variant) task.quality = variantQuality(loaded.variant)

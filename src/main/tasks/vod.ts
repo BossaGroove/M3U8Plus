@@ -92,6 +92,7 @@ export function queueDownload(input: DownloadInput, start = true): boolean {
 		videopath: '',
 		retries: 0,
 		...(input.masterUrl ? { masterUrl: input.masterUrl } : {}),
+		...(input.sourceUrl ? { sourceUrl: input.sourceUrl } : {}),
 		...(input.quality ? { quality: input.quality } : {}),
 		...(input.audioUrl ? { audioUrl: input.audioUrl } : {})
 	}
@@ -302,7 +303,18 @@ async function downloadAndMerge(video: VideoTask, download: ActiveDownload): Pro
 	const audioUrl = (): string | undefined => loaded.audioUrl ?? video.audioUrl
 	try {
 		// A variant chosen in an earlier run (or when the task was added) is kept, so all segments match.
-		loaded = await loadPlaylist(video.masterUrl ?? video.url, headers, { quality: getDefaultQuality(), jar, signal, ...(video.masterUrl ? { variantUrl: video.url } : {}) })
+		const load = (src: string): ReturnType<typeof loadPlaylist> =>
+			loadPlaylist(src, headers, { quality: getDefaultQuality(), jar, signal, ...(video.masterUrl ? { variantUrl: video.url } : {}) })
+		try {
+			loaded = await load(video.masterUrl ?? video.url)
+		} catch (error) {
+			// The stored address (where a redirect led, often signed) is refused now: the link as typed, followed
+			// again, usually leads to a fresh one (D59: the download failed for good as "link refused").
+			const refused = error instanceof PlaylistError && [401, 403, 404, 410].includes(error.status ?? 0)
+			if (!refused || !video.sourceUrl || signal.aborted) throw error
+			logger.info('resume: the stored playlist address was refused; following the link as typed')
+			loaded = await load(video.sourceUrl)
+		}
 		const audioSrc = audioUrl()
 		if (audioSrc) audio = await loadMediaPlaylist(audioSrc, headers, jar, signal)
 	} catch (error) {

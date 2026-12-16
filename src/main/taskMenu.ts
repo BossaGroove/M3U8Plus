@@ -49,7 +49,7 @@ export function taskMenuTemplate(tasks: VideoTask[], actions: TaskMenuActions): 
 		}
 		if (canEdit(task)) items.push({ id: 'edit', label: t('native.taskMenu.edit'), click: () => actions.edit(task.id) })
 		if (!isFinished(task) && task.dir && fs.existsSync(task.dir)) items.push({ id: 'open-folder', label: t('native.taskMenu.openFolder'), click: () => actions.openFolder(task.dir) })
-		items.push({ id: 'copy-link', label: t('native.taskMenu.copyLink'), click: () => copyText(task.masterUrl || task.url) })
+		items.push({ id: 'copy-link', label: t('native.taskMenu.copyLink'), click: () => copyText(task.masterUrl || task.sourceUrl || task.url) })
 		groups.push(items)
 	}
 
