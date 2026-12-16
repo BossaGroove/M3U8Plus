@@ -10,6 +10,7 @@ import { api } from '../api'
 import { useT } from '../i18n'
 import { isWindows } from '../platform'
 import { describeProblem } from '../problems'
+import { qualityText } from '../progress'
 import SettingLabel from './SettingLabel.vue'
 
 const visible = defineModel<boolean>({ required: true })
@@ -116,16 +117,15 @@ function onDrop(event: DragEvent): void {
 	m3u8Url.value = fileUrlFromPath(api.getPathForFile(file))
 }
 
+/** "1920×1080 · 5.0 Mbps", as the details panel says it (U15); the link when the master lists neither. */
 function playlistLabel(playlist: PlaylistVariant): string {
 	const attr = playlist.attributes as Record<string, unknown> & {
 		RESOLUTION?: { width: number; height: number }
 		resolution?: { width: number; height: number }
 	}
-	if (attr.BANDWIDTH) return t('newTask.bandwidth', { value: String(attr.BANDWIDTH) })
-	if (attr.bandwidth) return t('newTask.bandwidth', { value: String(attr.bandwidth) })
-	if (attr.RESOLUTION) return t('newTask.resolution', { width: attr.RESOLUTION.width, height: attr.RESOLUTION.height })
-	if (attr.resolution) return t('newTask.resolution', { width: attr.resolution.width, height: attr.resolution.height })
-	return t('newTask.link', { uri: playlist.uri })
+	const resolution = attr.RESOLUTION ?? attr.resolution
+	const bandwidth = Number(attr.BANDWIDTH ?? attr.bandwidth) || undefined
+	return qualityText(t, { width: resolution?.width, height: resolution?.height, bandwidth }) || t('newTask.link', { uri: playlist.uri })
 }
 
 function notify(reply: Pick<TaskAddReply, 'code' | 'messageKey' | 'params'>): void {

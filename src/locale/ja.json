@@ -92,8 +92,6 @@
 		"chooseFile": "M3U8 ファイルを選択",
 		"quality": "* 画質",
 		"qualityPlaceholder": "ストリームを選択",
-		"bandwidth": "ビットレート - {value}",
-		"resolution": "解像度 - {width}x{height}",
 		"link": "リンク - {uri}",
 		"fileName": "ファイル名",
 		"fileNamePlaceholder": "[任意] 未入力の場合は現在の日時",

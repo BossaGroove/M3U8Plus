@@ -92,8 +92,6 @@
 		"chooseFile": "Choose an M3U8 file",
 		"quality": "* Quality",
 		"qualityPlaceholder": "Choose a stream",
-		"bandwidth": "Bitrate - {value}",
-		"resolution": "Resolution - {width}x{height}",
 		"link": "Link - {uri}",
 		"fileName": "File Name",
 		"fileNamePlaceholder": "[Optional] Defaults to the date and time",

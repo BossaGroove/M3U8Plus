@@ -16,7 +16,7 @@ import { api } from '../api'
 import { canEdit } from '../../../shared/tasks'
 import { useTasks } from '../composables/useTasks'
 import { useT } from '../i18n'
-import { clock, sizeText, speedOf, statusText, timeLeftOf, timeText } from '../progress'
+import { clock, qualityText, sizeText, speedOf, statusText, timeLeftOf, timeText } from '../progress'
 
 /**
  * The panel under the task list: the row clicked last, like a torrent client's details. General shows the
@@ -83,13 +83,7 @@ const segmentCount = computed(() => {
 	return map ? t('details.segmentsDone', { done: map.replace(/[^d]/g, '').length, total: map.length }) : ''
 })
 
-const quality = computed(() => {
-	const q = props.task.quality
-	if (!q) return none.value
-	const mbps = q.bandwidth ? (q.bandwidth / 1_000_000).toFixed(1) : ''
-	if (q.width && q.height) return mbps ? t('details.qualityValue', { width: q.width, height: q.height, mbps }) : t('details.resolution', { width: q.width, height: q.height })
-	return mbps ? t('details.bandwidth', { mbps }) : none.value
-})
+const quality = computed(() => (props.task.quality && qualityText(t, props.task.quality)) || none.value)
 
 const encryption = computed(() => {
 	const { encrypted, myKeyIV } = props.task

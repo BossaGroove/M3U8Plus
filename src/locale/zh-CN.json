@@ -92,8 +92,6 @@
 		"chooseFile": "选择M3U8文件",
 		"quality": "* 画质",
 		"qualityPlaceholder": "选择视频源",
-		"bandwidth": "码率 - {value}",
-		"resolution": "分辨率 - {width}x{height}",
 		"link": "链接 - {uri}",
 		"fileName": "文件名",
 		"fileNamePlaceholder": "[可空] 默认当前日期和时间",

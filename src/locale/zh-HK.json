@@ -92,8 +92,6 @@
 		"chooseFile": "選擇 M3U8 檔案",
 		"quality": "* 畫質",
 		"qualityPlaceholder": "選擇影片串流",
-		"bandwidth": "位元率 - {value}",
-		"resolution": "解像度 - {width}x{height}",
 		"link": "連結 - {uri}",
 		"fileName": "檔案名稱",
 		"fileNamePlaceholder": "[選填] 預設為目前的日期和時間",

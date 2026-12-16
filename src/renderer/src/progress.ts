@@ -45,6 +45,18 @@ function speedText(t: Translate, bytesPerSecond: number | undefined): string {
 
 const decimal = (value: number): string => new Intl.NumberFormat(i18n.global.locale.value, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(value)
 
+/**
+ * A variant's quality, "1920×1080 · 5.0 Mbps" (or just one of them), in the window's number format; '' when neither
+ * is known. New Download's Quality list and the details panel say it the same way (U15).
+ */
+export function qualityText(t: Translate, quality: { width?: number; height?: number; bandwidth?: number }): string {
+	const mbps = quality.bandwidth ? decimal(quality.bandwidth / 1_000_000) : ''
+	if (quality.width && quality.height) {
+		return mbps ? t('details.qualityValue', { width: quality.width, height: quality.height, mbps }) : t('details.resolution', { width: quality.width, height: quality.height })
+	}
+	return mbps ? t('details.bandwidth', { mbps }) : ''
+}
+
 /** "12 s", "3 min", "1 h 5 min". */
 export function timeText(t: Translate, seconds: number): string {
 	if (seconds < 60) return t('task.progress.seconds', { n: Math.max(1, Math.round(seconds)) })
