@@ -118,11 +118,18 @@ function makeUniversal() {
 	console.log(`ffmpeg darwin-universal: ${execFileSync('lipo', ['-archs', exe]).toString().trim()} in ${path.relative(process.cwd(), dir)}`)
 }
 
-const targets = process.argv.slice(2).length ? process.argv.slice(2) : defaultTargets()
+const named = process.argv.slice(2)
+const targets = named.length ? named : defaultTargets()
 const unknown = targets.filter((t) => !(t in TARGETS))
-if (unknown.length) {
+if (unknown.length && named.length) {
 	console.error(`Unknown target(s): ${unknown.join(', ')}. Supported: ${Object.keys(TARGETS).join(', ')}`)
 	process.exit(1)
+}
+if (unknown.length) {
+	// `yarn install` on a platform without a pinned build (Linux, Windows on ARM): carry on without ffmpeg rather than
+	// fail the whole install (D66). Downloads then end as "Done (ffmpeg not found…)".
+	console.warn(`fetch-ffmpeg: no pinned ffmpeg for ${unknown.join(', ')} (supported: ${Object.keys(TARGETS).join(', ')}); skipped.`)
+	process.exit(0)
 }
 
 try {
