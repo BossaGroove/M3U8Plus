@@ -42,16 +42,20 @@ export function isLanguageSetting(value: unknown): value is LanguageSetting {
 
 /**
  * Picks the first supported language from the system's preferred languages
- * (BCP 47 tags such as "zh-Hant-HK", "ja-JP", "en-GB"). Traditional Chinese in
- * any region maps to zh-HK, Simplified to zh-CN. Falls back to English.
+ * (BCP 47 tags such as "zh-Hant-HK", "ja-JP", "en-GB"). Chinese goes by its script:
+ * Traditional (Hant) in any region is zh-HK, Simplified (Hans) is zh-CN, so
+ * "zh-Hans-HK" (Simplified, region Hong Kong) is zh-CN; only a tag without a script
+ * goes by its region (TW, HK, MO: zh-HK). Cantonese ("yue-Hant-HK") is Chinese too
+ * (D64: the region won over the script, and Cantonese got English). Falls back to English.
  */
 export function detectLocale(preferred: readonly string[]): Locale {
 	for (const tag of preferred) {
-		const lower = tag.toLowerCase()
-		const [language] = lower.split(/[-_]/)
-		if (language === 'zh') {
-			if (/hant|-tw|-hk|-mo|_tw|_hk|_mo/.test(lower)) return 'zh-HK'
-			return 'zh-CN'
+		const parts = tag.toLowerCase().split(/[-_]/)
+		const [language] = parts
+		if (language === 'zh' || language === 'yue') {
+			if (parts.includes('hant')) return 'zh-HK'
+			if (parts.includes('hans')) return 'zh-CN'
+			return language === 'yue' || parts.some((part) => part === 'tw' || part === 'hk' || part === 'mo') ? 'zh-HK' : 'zh-CN'
 		}
 		if (language === 'ja') return 'ja'
 		if (language === 'de') return 'de'
