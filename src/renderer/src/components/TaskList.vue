@@ -152,7 +152,7 @@ onBeforeUnmount(stopWatchingAdds)
 	<div class="task-tab">
 		<div class="toolbar">
 			<el-button type="primary" :icon="Tickets" @click="openNewTask()">{{ t('taskList.newTask') }}</el-button>
-			<el-button type="danger" class="clear-finished" :icon="Tickets" :disabled="finishedCount === 0" @click="clearFinished">
+			<el-button class="clear-finished" :icon="Tickets" :disabled="finishedCount === 0" @click="clearFinished">
 				{{ t('taskList.clearFinished', { count: finishedCount }) }}
 			</el-button>
 			<template v-if="selectedTasks.length">
