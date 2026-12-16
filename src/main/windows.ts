@@ -1,5 +1,5 @@
 import path from 'node:path'
-import { app, BrowserWindow, nativeTheme, shell, type BrowserWindowConstructorOptions, type WebContents } from 'electron'
+import { app, autoUpdater as nativeUpdater, BrowserWindow, nativeTheme, shell, type BrowserWindowConstructorOptions, type WebContents } from 'electron'
 import type { EventChannel, EventChannels } from '../shared/ipc'
 import type { Theme } from '../shared/types'
 import { currentLocale } from './i18n'
@@ -57,6 +57,11 @@ export function applyTheme(theme: Theme): void {
 /** Set once the app is quitting, so closing the main window really closes it. */
 let quitting = false
 app.on('before-quit', () => {
+	quitting = true
+})
+// Install and Restart (D35): on macOS Electron's updater (electron-updater hands over to it) closes every window
+// first and quits only once they're all closed, before 'before-quit' comes. The main window must close, not hide.
+nativeUpdater.on('before-quit-for-update', () => {
 	quitting = true
 })
 
