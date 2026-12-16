@@ -14,7 +14,9 @@ const CONTROL = /[\u0000-\u001f\u007f]/
 /** macOS (and Linux) can't store "/"; Finder doesn't allow ":" (the old path separator). */
 const MAC_BAD = /[/:]/
 const WINDOWS_BAD = /[\\/:*?"<>|]/
-const WINDOWS_RESERVED = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\..*)?$/i
+// Every name Windows reserves, with or without an extension: COM0 / LPT0, the superscript digits and the console names
+// too (D67).
+const WINDOWS_RESERVED = /^(con|prn|aux|nul|com[0-9\u00b9\u00b2\u00b3]|lpt[0-9\u00b9\u00b2\u00b3]|conin\$|conout\$)(\..*)?$/i
 
 /** Trims the name and drops a typed ".mp4" (it is added anyway). */
 export function normalizeFileName(raw: string): string {

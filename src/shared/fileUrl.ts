@@ -8,14 +8,20 @@
 
 export const isFileUrl = (url: string): boolean => /^file:\/\//i.test(url)
 
+const encodePath = (parts: readonly string[]): string => parts.map((part) => encodeURIComponent(part).replace(/%3A/gi, ':')).join('/')
+
 /**
  * A proper file URL for a local path: "/Users/a b/x.m3u8" → "file:///Users/a%20b/x.m3u8";
- * "C:\\a\\x.m3u8" → "file:///C:/a/x.m3u8".
+ * "C:\\a\\x.m3u8" → "file:///C:/a/x.m3u8"; "\\\\server\\share\\x.m3u8" (UNC) → "file://server/share/x.m3u8".
+ * Backslashes separate folders only in Windows paths (a drive letter or UNC): on macOS a backslash is part of a name
+ * (D67: "/a\\b/x" became "/a/b/x", and a UNC path became an unreadable "file:////server/…").
  */
 export function fileUrlFromPath(localPath: string): string {
-	let p = localPath.replace(/\\/g, '/')
-	if (!p.startsWith('/')) p = `/${p}`
-	return 'file://' + p.split('/').map((part) => encodeURIComponent(part).replace(/%3A/gi, ':')).join('/')
+	const unc = /^\\\\([^\\/]+)[\\/](.*)$/.exec(localPath)
+	if (unc) return `file://${unc[1]}/${encodePath(unc[2].split(/[\\/]/))}`
+	if (/^[a-z]:[\\/]/i.test(localPath)) return `file:///${encodePath(localPath.split(/[\\/]/))}`
+	const p = localPath.startsWith('/') ? localPath : `/${localPath}`
+	return 'file://' + encodePath(p.split('/'))
 }
 
 /**
@@ -33,6 +39,8 @@ export function pathFromFileUrl(url: string): string {
 	} catch {
 		return rest
 	}
+	// "file://server/share/x" names a file on another computer: the UNC path "\\\\server\\share\\x" (D67).
+	if (!decoded.startsWith('/')) return `\\\\${decoded.replace(/\//g, '\\')}`
 	return /^\/[a-z]:/i.test(decoded) ? decoded.slice(1) : decoded
 }
 
