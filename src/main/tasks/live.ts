@@ -15,6 +15,9 @@ import { fetchInit, initPath, initRefusal, mapId } from './init'
 import { SegmentJob } from './segment'
 import { defaultFileName, taskDir, videoName } from './taskDir'
 
+/** How long a recording keeps trying a playlist that fails (at least three target durations) before it ends (D39). */
+const RELOAD_GRACE_MS = 60_000
+
 /** When each running recording started (Date.now()), for the time active. */
 const recordingStartedAt = new Map<number, number>()
 
@@ -100,6 +103,23 @@ export async function startDownloadLive(input: DownloadInput, jar?: CookieJar): 
 	let initWritten = ''
 	let initCount = 0
 	const wake = new AbortController()
+	// A reload that fails (an error, an empty playlist) is tried again for a while before the recording ends (D39: one
+	// failure ended it): a moment's 403/404 while the encoder restarts, or a network change, mustn't end a long recording.
+	let failingSince: number | undefined
+	let failures = 0
+	let target = 6000
+	const retryReload = async (why: string): Promise<boolean> => {
+		failingSince ??= Date.now()
+		const grace = Math.max(RELOAD_GRACE_MS, 3 * target)
+		if (Date.now() - failingSince >= grace) {
+			logger.info(`live: the playlist failed for ${Math.round(grace / 1000)} s (${why}); the recording ends`)
+			return false
+		}
+		failures++
+		logger.info(`live: playlist reload ${failures} failed (${why}); trying again`)
+		await sleep(Math.min(target, 1000 * 2 ** Math.min(failures - 1, 5)), wake.signal)
+		return running.get(id) === true
+	}
 	running.set(id, true)
 	wakers.set(id, wake)
 	recordingStartedAt.set(id, Date.now())
@@ -114,9 +134,15 @@ export async function startDownloadLive(input: DownloadInput, jar?: CookieJar): 
 				playlistUrl = fetched.url
 			} catch (error) {
 				logger.error(error)
-				if (isCertificateError(error)) stopStatus = { key: 'certificateInvalid', params: { code: errorCode(error) ?? '' } }
+				if (isCertificateError(error)) {
+					stopStatus = { key: 'certificateInvalid', params: { code: errorCode(error) ?? '' } }
+					break
+				}
 			}
-			if (!body) break
+			if (!body) {
+				if (await retryReload('no playlist')) continue
+				break
+			}
 
 			let manifest
 			try {
@@ -129,7 +155,14 @@ export async function startDownloadLive(input: DownloadInput, jar?: CookieJar): 
 			const segments = manifest.segments
 			video.encrypted ||= segments.some((segment) => segment.key !== undefined)
 			logger.info(`live playlist: ${segments.length} segments`)
-			if (!segments.length) break
+			if (!segments.length) {
+				if (await retryReload('no segments')) continue
+				break
+			}
+			failingSince = undefined
+			failures = 0
+			const longest = Math.max(0, ...segments.map((segment) => (Number.isFinite(segment.duration) ? segment.duration : 0)))
+			target = Math.min(60, Math.max(1, manifest.targetDuration ?? (longest || 6))) * 1000
 
 			const numbered = /^#EXT-X-MEDIA-SEQUENCE:/m.test(body)
 			const base = manifest.mediaSequence ?? 0
@@ -259,8 +292,6 @@ export async function startDownloadLive(input: DownloadInput, jar?: CookieJar): 
 			if (running.get(id)) {
 				// HLS (RFC 8216 §6.3.4): reload one target duration after the last reload began when the playlist had
 				// changed, half that when it hadn't (D33: it reloaded at once, as fast as the server answered).
-				const longest = Math.max(0, ...segments.map((segment) => (Number.isFinite(segment.duration) ? segment.duration : 0)))
-				const target = Math.min(60, Math.max(1, manifest.targetDuration ?? (longest || 6))) * 1000
 				const wait = (changed ? target : target / 2) - (Date.now() - reloadStart)
 				if (wait > 0) await sleep(wait, wake.signal)
 			}
