@@ -2,7 +2,7 @@
 import { Close, Delete, RefreshRight, Tickets, VideoPause, VideoPlay } from '@element-plus/icons-vue'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { urlProblem } from '../../../shared/batch'
-import { canEdit, canRetry, canStart, canStop, isClearable, isUnfinishedVod, startOrStop } from '../../../shared/tasks'
+import { canEdit, canRetry, canStart, canStop, isClearable, isFinished, isUnfinishedVod, startOrStop } from '../../../shared/tasks'
 import type { VideoTask } from '../../../shared/types'
 import { api } from '../api'
 import { useConfig } from '../composables/useConfig'
@@ -18,8 +18,9 @@ import TaskDetails from './TaskDetails.vue'
  * The download list: one row per task, oldest first. Click selects a row, ⌘-click or its checkbox adds or removes
  * one, ⇧-click selects a range; the selection gets Start / Stop / Retry / Delete next to Clear Finished Tasks,
  * and the details panel shows the row clicked last. Right-click shows the task menu (native, built by the main
- * process: taskMenu.ts). Double-click and Enter start or stop (pause) a download (they never play a video: that
- * opened too easily); ⌘C copies the selection's links, ⌘E edits a stopped one, ⌘⌫ deletes.
+ * process: taskMenu.ts). Double-click and Enter start or stop (pause) a download; double-click on a finished one
+ * shows its video in Finder (never plays it: that opened too easily). ⌘C copies the selection's links, ⌘E edits a
+ * stopped one, ⌘⌫ deletes.
  */
 const t = useT()
 const { tasks, selected, focused, selectedTasks, focusedTask, clearFinished, removeMany, act, selectOnly, toggle, selectRange, selectAll, clearSelection, onAdded } =
@@ -79,10 +80,14 @@ function startOrStopTasks(chosen: VideoTask[]): void {
 	for (const run of startOrStop(chosen)) void api.invoke('tasks:act', run.ids, run.action)
 }
 
-/** Double-click on a row (its two clicks selected it alone): that download starts or stops. */
+/**
+ * Double-click on a row (its two clicks selected it alone): a finished download's video selected in Finder /
+ * Explorer, like the details panel's Show in Finder (owner, 2026-12-16); any other download starts or stops.
+ */
 function onRowDoubleClick(task: VideoTask, event: MouseEvent): void {
 	if (event.shiftKey || event.metaKey || event.ctrlKey || event.altKey) return
-	startOrStopTasks([task])
+	if (isFinished(task) && task.videopath) void api.invoke('shell:open-dir', task.videopath)
+	else startOrStopTasks([task])
 }
 
 function onRowClick(task: VideoTask, event: MouseEvent): void {

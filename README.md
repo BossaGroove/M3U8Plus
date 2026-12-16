@@ -147,7 +147,8 @@ use) and adds nothing until all lines are valid.
 | Return | New Download (Source, File Name) | OK |
 | Esc | New Download | Close |
 | Click / ⌘-click / ⇧-click | Download list | Select / toggle / select range |
-| Double-click / Return | Download list | Start or stop (pause) the download |
+| Double-click | Download list | Start or stop (pause) the download; a finished one: show its video in Finder |
+| Return | Download list | Start or stop (pause) the selected downloads |
 | ⌘A / Esc | Download list | Select all / deselect all |
 | ↑ ↓ / ⇧↑ ⇧↓ | Download list | Move / extend the selection |
 | ⌘C | Download list | Copy the selected downloads' links |
