@@ -22,7 +22,7 @@ import { headerNames } from './redact'
 import { getConnectionsPerDownload, getDefaultQuality, getMaxConcurrentDownloads, getSaveDir, getSegmentRetries, getSegmentTimeout, getStartImmediately, getTheme, settings } from './settings'
 import { addDefaultOriginReferer, parseHeaders } from './tasks/headers'
 import { startDownloadLive, stopRecording } from './tasks/live'
-import { mergeTsFiles } from './tasks/merge'
+import { isMergeOutput, mergeTsFiles } from './tasks/merge'
 import { EncryptionError, isVodPlaylist, loadPlaylist, PlaylistError, variantQuality } from './tasks/playlist'
 import { pumpQueue } from './tasks/queue'
 import { getTasks, removeTask, removeTasks, running, saveTasks } from './tasks/state'
@@ -116,7 +116,8 @@ async function showDirInExplorer(dir: string): Promise<string> {
 	while (!fs.existsSync(target) && path.dirname(target) !== target) target = path.dirname(target)
 	logger.info(`open folder: ${target}`)
 	if (testBackground) return target
-	if (!fs.statSync(target, { throwIfNoEntry: false })?.isDirectory()) {
+	// A file, or a folder macOS treats as a package (a task named "X.app": opening it launches it, D61): shown in Finder.
+	if (!fs.statSync(target, { throwIfNoEntry: false })?.isDirectory() || /\.(app|bundle|framework|plugin|pkg|mpkg|prefPane|kext|xpc|appex)$/i.test(target)) {
 		shell.showItemInFolder(target)
 		return target
 	}
@@ -204,6 +205,10 @@ export function registerIpcHandlers(onLanguageChange: (language: LanguageSetting
 		assertString(request.url, 'url')
 		assertString(request.fileName, 'fileName')
 		assertString(request.myKeyIV, 'myKeyIV')
+		// As tasks:edit does (D61: any truthy taskIsDelTs deleted segments, and other types were saved as they came).
+		assertString(request.headers, 'headers')
+		assertString(request.url_prefix, 'url_prefix')
+		assertBoolean(request.taskIsDelTs, 'taskIsDelTs')
 		const myKeyIV = normalizeCustomKey(request.myKeyIV)
 		if (!isCustomKey(myKeyIV)) throw new TypeError('the custom key must be 32 or 64 hex digits')
 		const fileName = normalizeFileName(request.fileName)
@@ -598,8 +603,11 @@ export function registerIpcHandlers(onLanguageChange: (language: LanguageSetting
 	handle('shell:open-log-dir', () => showDirInExplorer(logDir))
 	handle('app:recovered-files', () => takeRecoveredFiles())
 
+	// Only videos the app made (a finished download's, a merge's): the player's media scheme serves the file it's given,
+	// so any path would have been readable through it (D61).
 	handle('player:open', (_event, videoPath) => {
 		assertString(videoPath, 'videoPath')
+		if (!getTasks().some((task) => task.videopath === videoPath) && !isMergeOutput(videoPath)) throw new TypeError('not a video the app made')
 		createPlayerWindow(videoPath)
 	})
 }

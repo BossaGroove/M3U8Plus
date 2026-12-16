@@ -84,11 +84,13 @@ function lockNavigation(contents: WebContents): void {
 		if (/^https?:/.test(details.url)) void shell.openExternal(details.url)
 		return { action: 'deny' }
 	})
+	// The pages never navigate (they're loaded with loadURL / loadFile, which this doesn't see): every navigation is
+	// refused, a web link opened in the browser. It compared origins, and every file:// URL's origin is "null", so a
+	// packaged page could have navigated to any local file and kept window.api (D61).
 	contents.on('will-navigate', (event, url) => {
-		if (new URL(url).origin !== new URL(contents.getURL()).origin) {
-			event.preventDefault()
-			if (/^https?:/.test(url)) void shell.openExternal(url)
-		}
+		if (url === contents.getURL()) return // a reload (the development build's hot reload)
+		event.preventDefault()
+		if (/^https?:/.test(url)) void shell.openExternal(url)
 	})
 }
 

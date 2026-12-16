@@ -7,6 +7,10 @@ import { getSaveDir } from '../settings'
 import { errorMessage } from '../util'
 import { sendToRenderer } from '../windows'
 
+/** Videos Merge Segments made, which the built-in player may open (player:open plays only videos the app made). */
+const outputs = new Set<string>()
+export const isMergeOutput = (file: string): boolean => outputs.has(file)
+
 /** Merge tab: concatenates user-selected .ts files into one MP4. */
 export async function mergeTsFiles(task: MergeTsRequest): Promise<void> {
 	const name = task.name || String(Date.now())
@@ -30,6 +34,7 @@ export async function mergeTsFiles(task: MergeTsRequest): Promise<void> {
 	ffmpeg.done.then(
 		() => {
 			logger.info(`${outPath} merge finished.`)
+			outputs.add(outPath)
 			sendToRenderer('start-merge-ts-status', { code: 1, progress: 100, stage: 'success', dir, path: outPath })
 		},
 		(error: unknown) => {
