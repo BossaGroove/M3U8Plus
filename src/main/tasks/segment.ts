@@ -167,6 +167,8 @@ export class SegmentJob {
 		const { url, urlPrefix, segment } = this.opts
 		const uri = segment.uri
 		if (/^http/.test(uri)) return uri
+		// "//cdn.example.com/seg.ts" keeps the playlist's scheme, not its host (D54: it became https://host//cdn…).
+		if (/^http/.test(url) && uri.startsWith('//')) return new URL(uri, url).href
 		if (/^http/.test(url) && uri.startsWith('/')) {
 			const origin = originOf(url)
 			return origin ? origin + uri : joinUri(parentUri, uri)
@@ -200,7 +202,10 @@ export class SegmentJob {
 		let keyUri = segment.key?.uri ?? ''
 		if (/^data:/i.test(keyUri)) return keyUri
 
-		if (/^http/.test(url) && !/^http/.test(keyUri) && !keyUri.startsWith('/')) {
+		if (/^http/.test(url) && keyUri.startsWith('//')) {
+			// A protocol-relative key URI, as for segments (D54).
+			keyUri = new URL(keyUri, url).href
+		} else if (/^http/.test(url) && !/^http/.test(keyUri) && !keyUri.startsWith('/')) {
 			keyUri = parentUri + keyUri
 		} else if (/^http/.test(url) && keyUri.startsWith('/')) {
 			const origin = originOf(url)
