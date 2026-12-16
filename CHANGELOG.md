@@ -4,6 +4,18 @@ All notable changes to M3U8 Plus are recorded here. Each release's entry is show
 
 Version headings are `## <version> — <date>`; the release workflow reads the version from the heading, so it must match the tag. Keep each entry on one line: GitHub shows line breaks in release notes as they are.
 
+## 1.1.1 — 2026-12-16
+
+**Updating from 1.0.0:** after Install and Restart the window closes but the app keeps running; quit it (⌘Q) to finish the update, then open it again. Later updates restart by themselves.
+
+### Changed
+
+- **Update prompt:** the title is just the app's name and the new version; the line with the installed version is gone.
+
+### Fixed
+
+- **Messages:** a click closes them (the pointer resting on one kept it open); "is the newest version" goes after 2 seconds.
+
 ## 1.1.0 — 2026-12-16
 
 **Updating from 1.0.0:** after Install and Restart the window closes but the app keeps running; quit it (⌘Q) to finish the update, then open it again. Later updates restart by themselves.
