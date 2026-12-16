@@ -737,11 +737,6 @@ html[data-platform='win32'] .app-header {
 }
 
 /* The update prompt's release notes: text, kept to a readable height. */
-.update-current {
-	margin: 0 0 10px;
-	color: var(--el-text-color-secondary);
-}
-
 .update-notes {
 	max-height: 260px;
 	overflow-y: auto;

@@ -13,6 +13,11 @@ import './styles.css'
 
 createApp(App).use(i18n).use(ElementPlus).mount('#app')
 
+// A click closes a message: Element Plus keeps one open while the pointer is over it and has no click to close.
+document.addEventListener('click', (event) => {
+	if (event.target instanceof Element && event.target.closest('.el-message')) ElMessage.closeAll()
+})
+
 // A call the main process refused (it logs why), or another failure nothing caught: said, rather than nothing
 // happening (D52: Download All with too many lines, the toolbar's actions and Settings saves just did nothing).
 window.addEventListener('unhandledrejection', (event) => {

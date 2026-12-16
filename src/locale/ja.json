@@ -388,8 +388,7 @@
 		"title": "ダウンロードを編集"
 	},
 	"update": {
-		"title": "M3U8 Plus {version} が利用可能です",
-		"current": "現在のバージョンは {version} です。",
+		"title": "M3U8 Plus {version}",
 		"skip": "このバージョンをスキップ",
 		"later": "あとで",
 		"install": "インストールして再起動",

@@ -388,8 +388,7 @@
 		"title": "編輯下載"
 	},
 	"update": {
-		"title": "M3U8 Plus {version} 已推出",
-		"current": "你現時使用 {version}。",
+		"title": "M3U8 Plus {version}",
 		"skip": "略過此版本",
 		"later": "稍後",
 		"install": "安裝並重新啟動",

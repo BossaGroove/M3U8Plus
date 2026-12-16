@@ -388,8 +388,7 @@
 		"title": "Edit Download"
 	},
 	"update": {
-		"title": "M3U8 Plus {version} is available",
-		"current": "You have {version}.",
+		"title": "M3U8 Plus {version}",
 		"skip": "Skip This Version",
 		"later": "Later",
 		"install": "Install and Restart",

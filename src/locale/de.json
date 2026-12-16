@@ -388,8 +388,7 @@
 		"title": "Download bearbeiten"
 	},
 	"update": {
-		"title": "M3U8 Plus {version} ist verfügbar",
-		"current": "Installiert ist {version}.",
+		"title": "M3U8 Plus {version}",
 		"skip": "Diese Version überspringen",
 		"later": "Später",
 		"install": "Installieren und neu starten",

@@ -37,7 +37,7 @@ onMounted(() => {
 			// Downloading: Download and Install Automatically found it; the prompt shows the progress, then Install
 			// and Restart (D60: a manual check then showed nothing at all).
 			if (status.state === 'available' || status.state === 'ready' || status.state === 'downloading') visible.value = true
-			else if (status.state === 'none') ElMessage({ type: 'success', message: t('update.upToDate', { version: next.version }), offset: 100 })
+			else if (status.state === 'none') ElMessage({ type: 'success', message: t('update.upToDate', { version: next.version }), offset: 100, duration: 2000 })
 			else if (status.state === 'error') ElMessage({ type: 'error', message: t(status.during === 'install' ? 'update.installFailed' : 'update.failed'), offset: 100 })
 			else if (status.state === 'unsupported') ElMessage({ type: 'info', message: t('update.unsupported'), offset: 100 })
 		} else if (trigger === 'auto' && status.state === 'available' && status.version !== next.skipped) {
@@ -60,7 +60,6 @@ function onSkip(): void {
 
 <template>
 	<el-dialog v-if="offered" v-model="visible" :title="t('update.title', { version: offered.version })" width="520px" class="update-dialog" append-to-body>
-		<p class="update-current">{{ t('update.current', { version: state.version }) }}</p>
 		<div class="update-notes">{{ notes || t('update.noNotes') }}</div>
 		<div v-if="state.status.state === 'downloading'" class="update-progress">
 			<el-progress :percentage="percent" :stroke-width="6" />
