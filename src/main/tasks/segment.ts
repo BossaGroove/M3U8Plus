@@ -1,6 +1,7 @@
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
+import { pipeline } from 'node:stream/promises'
 import type { Segment } from 'm3u8-parser'
 import type { CookieJar } from 'tough-cookie'
 import { downloadToFile, errorCode, isCertificateError, isRateLimited, retryAfterMs } from '../http'
@@ -92,16 +93,24 @@ export class SegmentJob {
 			const range = this.opts.range ?? (byterange ? { offset: byterange.offset ?? 0, length: byterange.length } : undefined)
 			try {
 				if (isFileUrl(uriTs)) {
+					// A local file: only its range, read in the background (D45: the whole file was copied for every
+					// segment, blocking the app, then read into memory, which fails over 2 GiB).
 					const temp = `${dlPath}.copy`
-					fs.copyFileSync(pathFromFileUrl(uriTs), temp)
-					fs.renameSync(temp, dlPath)
+					const source = pathFromFileUrl(uriTs)
+					if (range) await copyRange(source, temp, range)
+					else await fs.promises.copyFile(source, temp)
+					await fs.promises.rename(temp, dlPath)
 				} else {
 					const ranged = range ? { ...headers, Range: `bytes=${range.offset}-${range.offset + range.length - 1}` } : headers
 					await downloadToFile(uriTs, dlPath, ranged, signal, this.opts.jar, this.opts.onBytes)
 				}
-				// A whole file where only a range was wanted (a local file, or a server that ignores Range): keep the range.
-				if (range && fs.statSync(dlPath).size >= range.offset + range.length && fs.statSync(dlPath).size !== range.length) {
-					fs.writeFileSync(dlPath, fs.readFileSync(dlPath).subarray(range.offset, range.offset + range.length))
+				// A whole file where only a range was wanted (a server that ignores Range): keep the range, streamed rather
+				// than read into memory (D45).
+				const size = (await fs.promises.stat(dlPath)).size
+				if (range && size >= range.offset + range.length && size !== range.length) {
+					const temp = `${dlPath}.copy`
+					await copyRange(dlPath, temp, range)
+					await fs.promises.rename(temp, dlPath)
 				}
 			} catch (error) {
 				if (signal.aborted) return 'aborted'
@@ -256,4 +265,9 @@ function ivFromWords(words: Uint32Array): Buffer {
 	const iv = Buffer.alloc(16)
 	words.forEach((word, i) => iv.writeUInt32BE(word, i * 4))
 	return iv
+}
+
+/** Copies bytes offset … offset + length − 1 of `source` to `dest`, streamed (any file size, nothing held in memory). */
+async function copyRange(source: string, dest: string, range: { offset: number; length: number }): Promise<void> {
+	await pipeline(fs.createReadStream(source, { start: range.offset, end: range.offset + range.length - 1 }), fs.createWriteStream(dest))
 }
