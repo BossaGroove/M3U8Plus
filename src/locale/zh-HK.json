@@ -107,7 +107,7 @@
 		"headers": "請求標頭",
 		"headersPlaceholder": "[選填] 每行一個標頭，例如：\nOrigin: http://www.host.com\nReferer: http://www.host.com",
 		"key": "自訂金鑰",
-		"keyHelp": "32 位 HEX 格式的 KEY，可在後面加上 32 位 HEX 格式的 IV（IV 可留空）",
+		"keyHelp": "32 位 HEX 格式的 KEY，可在後面加上 32 位 HEX 格式的 IV（留空則使用播放清單的 IV）",
 		"keyHelpExample": "示例：",
 		"keyHelpOr": "或者：",
 		"keyPlaceholder": "[選填] KEY 和 IV（HEX 格式）",

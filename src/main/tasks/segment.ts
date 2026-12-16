@@ -223,12 +223,14 @@ export class SegmentJob {
 
 	/**
 	 * The segment's IV: the user's (after their key), the playlist's, or else the media sequence number as a
-	 * 128-bit big-endian integer, as HLS says (the position in the playlist used to be used instead: D2).
+	 * 128-bit big-endian integer, as HLS says (the position in the playlist used to be used instead: D2). The
+	 * playlist's IV belongs to its key tag, so it also goes with a custom key typed without one (D42: the sequence
+	 * number was used then, and the first 16 bytes of every segment came out wrong, as in D1).
 	 */
 	private iv(): Buffer {
 		const { sequence, myKeyIV, segment } = this.opts
 		if (myKeyIV && myKeyIV.length >= 64) return Buffer.from(myKeyIV.substring(myKeyIV.length - 32), 'hex')
-		if (!myKeyIV && segment.key?.iv != null) return ivFromWords(segment.key.iv)
+		if (segment.key?.iv != null) return ivFromWords(segment.key.iv)
 		return Buffer.from(sequence.toString(16).padStart(32, '0'), 'hex')
 	}
 }

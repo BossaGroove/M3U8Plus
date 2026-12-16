@@ -107,7 +107,7 @@
 		"headers": "ヘッダー",
 		"headersPlaceholder": "[任意] 1 行に 1 つのヘッダー。例：\nOrigin: http://www.host.com\nReferer: http://www.host.com",
 		"key": "カスタムキー",
-		"keyHelp": "32 桁の 16 進数の KEY。続けて 32 桁の 16 進数の IV を指定できます（IV は省略可）",
+		"keyHelp": "32 桁の 16 進数の KEY。続けて 32 桁の 16 進数の IV を指定できます（省略時はプレイリストの IV を使用）",
 		"keyHelpExample": "例：",
 		"keyHelpOr": "または：",
 		"keyPlaceholder": "[任意] KEY と IV（16 進数）",

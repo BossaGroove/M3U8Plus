@@ -107,7 +107,7 @@
 		"headers": "请求头",
 		"headersPlaceholder": "[可空] 请输入一行一个Header，例如：\nOrigin: http://www.host.com\nReferer: http://www.host.com",
 		"key": "自定义密钥",
-		"keyHelp": "32位HEX格式KEY和32位IV值，IV值可空",
+		"keyHelp": "32位HEX格式KEY和32位IV值，IV值可空（为空时使用播放列表的IV）",
 		"keyHelpExample": "示例：",
 		"keyHelpOr": "或者：",
 		"keyPlaceholder": "[可空] KEY和IV值(HEX格式)",

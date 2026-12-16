@@ -107,7 +107,7 @@
 		"headers": "Header",
 		"headersPlaceholder": "[Optional] Ein Header pro Zeile, z. B.\nOrigin: http://www.host.com\nReferer: http://www.host.com",
 		"key": "Eigener Schlüssel",
-		"keyHelp": "32-stelliger Hex-KEY, optional gefolgt von einer 32-stelligen Hex-IV (die IV kann entfallen)",
+		"keyHelp": "32-stelliger Hex-KEY, optional gefolgt von einer 32-stelligen Hex-IV (ohne IV gilt die der Playlist)",
 		"keyHelpExample": "Beispiel:",
 		"keyHelpOr": "oder:",
 		"keyPlaceholder": "[Optional] KEY und IV (hex)",
