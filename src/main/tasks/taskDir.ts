@@ -38,13 +38,13 @@ export function nameClash(fileName: string): Problem | null {
 let lastDefault = { base: '', n: 0 }
 
 /**
- * The file name of a task added without one (U19): the local date and time it was added, "2026-12-16 14.30.05"
- * (a colon can't be in a macOS file name: dots, as in macOS's own screenshot names), then "… (2)", "… (3)" while
+ * The file name of a task added without one (U19): the local date and time it was added, "2026-12-16 143005"
+ * (a colon can't be in a macOS file name; owner's format), then "… (2)", "… (3)" while
  * that name is taken (nameClash) or `reserved` (nameKey of the folders of names typed for other entries of the
  * same batch, which are added later).
  */
 export function defaultFileName(at: number, reserved: ReadonlySet<string> = new Set()): string {
-	const base = formatDateTime(new Date(at)).replaceAll(':', '.')
+	const base = formatDateTime(new Date(at)).replaceAll(':', '')
 	let n = lastDefault.base === base ? lastDefault.n : 0
 	for (;;) {
 		n++
