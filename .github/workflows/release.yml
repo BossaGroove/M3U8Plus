@@ -2,12 +2,13 @@ name: Release
 
 # Pushing a tag like v1.0.1 builds the universal macOS DMG (with the ZIP and
 # latest-mac.yml that Software Update reads) and the Windows installer, and
-# publishes a GitHub release. Same pipeline and secrets as MongoHub Plus:
-# signing and notarization each activate only when their secrets exist
+# publishes a GitHub release. Same pipeline and secrets as MongoHub Plus
 # (MACOS_CERTIFICATE_P12, MACOS_CERTIFICATE_PASSWORD, APPLE_TEAM_ID, APPLE_ID,
-# APPLE_APP_PASSWORD) — without them the workflow still produces an unsigned
-# build, marked as a pre-release. The Windows files are built as is (unsigned,
-# never tested).
+# APPLE_APP_PASSWORD), with one difference: a release is always signed and
+# notarized. Missing secrets stop the workflow before the build, rather than
+# publish an unsigned build as a pre-release, which Software Update would offer
+# to users with Include Beta Versions on and then fail to install (D50, owner:
+# no pre-releases). The Windows files are built as is (unsigned, never tested).
 
 on:
   push:
@@ -64,6 +65,13 @@ jobs:
             exit 1
           fi
 
+      - name: Check signing and notarization secrets
+        run: |
+          if [ "$HAS_SIGNING" != "true" ] || [ "$HAS_NOTARY" != "true" ]; then
+            echo "Signing or notarization secrets are missing (MACOS_CERTIFICATE_P12, APPLE_TEAM_ID, APPLE_ID, APPLE_APP_PASSWORD): a release is always signed and notarized." >&2
+            exit 1
+          fi
+
       - uses: actions/setup-node@v5
         with:
           node-version: 24
@@ -76,7 +84,6 @@ jobs:
           yarn install --frozen-lockfile
 
       - name: Import Developer ID certificate
-        if: env.HAS_SIGNING == 'true'
         env:
           CERT_P12: ${{ secrets.MACOS_CERTIFICATE_P12 }}
           CERT_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
@@ -122,10 +129,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          PRERELEASE=""
-          if [ "$HAS_SIGNING" != "true" ]; then
-            PRERELEASE="--prerelease"
-          fi
           gh release create "$GITHUB_REF_NAME" artifacts/* \
             --title "M3U8 Plus ${GITHUB_REF_NAME#v}" \
-            --notes-file release-notes.md $PRERELEASE
+            --notes-file release-notes.md
