@@ -146,22 +146,32 @@ const openFolder = async (): Promise<void> => void (await api.invoke('shell:open
 
 // Drag the top edge (or use ↑ / ↓ on it) to make the panel taller or shorter; the height is remembered.
 const panel = ref<HTMLElement | null>(null)
+// The tab's height, followed as the window changes size: the panel is shown no taller than leaves the list its
+// room, and the remembered height comes back when the window grows again (U14).
+const tabHeight = ref(600)
+let tabObserver: ResizeObserver | undefined
 function maxHeight(): number {
-	const tabHeight = panel.value?.parentElement?.clientHeight ?? 600
-	return Math.max(MIN_HEIGHT, tabHeight - 160)
+	return Math.max(MIN_HEIGHT, tabHeight.value - 160)
 }
+const shownHeight = computed(() => Math.min(height.value || 260, maxHeight()))
 function setHeight(value: number): void {
 	height.value = Math.round(Math.max(MIN_HEIGHT, Math.min(maxHeight(), value)))
 	localStorage.setItem(HEIGHT_KEY, String(height.value))
 }
 onMounted(() => {
-	const space = panel.value?.parentElement?.clientHeight ?? 600
-	if (!height.value) height.value = Math.round(Math.max(180, Math.min(320, space * 0.4)))
+	const tab = panel.value?.parentElement
+	if (tab) {
+		tabHeight.value = tab.clientHeight
+		tabObserver = new ResizeObserver(() => (tabHeight.value = tab.clientHeight))
+		tabObserver.observe(tab)
+	}
+	if (!height.value) height.value = Math.round(Math.max(180, Math.min(320, tabHeight.value * 0.4)))
 })
+onBeforeUnmount(() => tabObserver?.disconnect())
 function startResize(event: PointerEvent): void {
 	const handle = event.currentTarget as HTMLElement
 	const startY = event.clientY
-	const startHeight = height.value
+	const startHeight = shownHeight.value
 	handle.setPointerCapture(event.pointerId)
 	const move = (e: PointerEvent): void => setHeight(startHeight + startY - e.clientY)
 	const up = (): void => {
@@ -176,18 +186,18 @@ function startResize(event: PointerEvent): void {
 function resizeByKey(event: KeyboardEvent): void {
 	if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return
 	event.preventDefault()
-	setHeight(height.value + (event.key === 'ArrowUp' ? 20 : -20))
+	setHeight(shownHeight.value + (event.key === 'ArrowUp' ? 20 : -20))
 }
 </script>
 
 <template>
-	<section ref="panel" class="task-details" :style="{ height: `${height || 260}px` }" :aria-label="t('details.title')">
+	<section ref="panel" class="task-details" :style="{ height: `${shownHeight}px` }" :aria-label="t('details.title')">
 		<div
 			class="details-resize"
 			role="separator"
 			aria-orientation="horizontal"
 			:aria-label="t('details.resize')"
-			:aria-valuenow="height"
+			:aria-valuenow="shownHeight"
 			tabindex="0"
 			@pointerdown.prevent="startResize"
 			@keydown="resizeByKey"
