@@ -19,7 +19,7 @@ import { logDir, logger } from './logger'
 import { takeRecoveredFiles } from './recovery'
 import { testBackground } from './testMode'
 import { headerNames } from './redact'
-import { getConnectionsPerDownload, getDefaultQuality, getMaxConcurrentDownloads, getSaveDir, getSegmentRetries, getSegmentTimeout, getStartImmediately, getTheme, settings } from './settings'
+import { getConnectionsPerDownload, getDefaultQuality, getLanguage, getMaxConcurrentDownloads, getProxyText, getSaveDir, getSegmentRetries, getSegmentTimeout, getStartImmediately, getTheme, settings } from './settings'
 import { addDefaultOriginReferer, parseHeaders } from './tasks/headers'
 import { startDownloadLive, stopRecording } from './tasks/live'
 import { isMergeOutput, mergeTsFiles } from './tasks/merge'
@@ -178,8 +178,8 @@ function currentConfig(): ConfigDirReply {
 		// The folder downloads really go to: the chosen one, else the Downloads folder (D22).
 		config_save_dir: getSaveDir(),
 		config_ffmpeg: resolveFfmpegPath(),
-		config_proxy: settings.get('config_proxy'),
-		language: settings.get('language'),
+		config_proxy: getProxyText(),
+		language: getLanguage(),
 		locale: currentLocale(),
 		systemLocale: systemLocale(),
 		theme: getTheme(),

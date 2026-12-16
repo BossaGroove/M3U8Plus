@@ -8,7 +8,7 @@ import { registerIpcHandlers } from './ipc'
 import { logger } from './logger'
 import { installAppMenu } from './menu'
 import { handleMediaScheme, registerMediaScheme } from './media'
-import { getProxy, getSegmentTimeout, getTheme, settings } from './settings'
+import { getLanguage, getProxy, getSegmentTimeout, getTheme, settings } from './settings'
 import { getTasks, loadTasks } from './tasks/state'
 import { restoreTasks } from './tasks/vod'
 import { applyTheme, broadcast, createMainWindow, focusMainWindow, getMainWindow, showMainWindow } from './windows'
@@ -76,8 +76,8 @@ function start(): void {
 	void app.whenReady().then(() => {
 		applyTestBackground()
 		// Before any window or menu exists, so everything starts in the right language.
-		const locale = applyLanguage(settings.get('language'))
-		logger.info(`language: ${settings.get('language')} -> ${locale} (system: ${app.getPreferredSystemLanguages().join(', ')})`)
+		const locale = applyLanguage(getLanguage())
+		logger.info(`language: ${getLanguage()} -> ${locale} (system: ${app.getPreferredSystemLanguages().join(', ')})`)
 		installContextMenu()
 		installAppMenu()
 		// Before any window exists: native UI and pages start in the saved theme.

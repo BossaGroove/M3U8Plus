@@ -1,7 +1,7 @@
 import path from 'node:path'
 import { app } from 'electron'
 import Store, { type Options } from 'electron-store'
-import type { LanguageSetting } from '../shared/i18n'
+import { isLanguageSetting, type LanguageSetting } from '../shared/i18n'
 import {
 	CONCURRENT_DOWNLOADS,
 	CONNECTIONS_PER_DOWNLOAD,
@@ -100,7 +100,26 @@ export function getTheme(): Theme {
  * The save folder: the one chosen in Settings, else the system's Downloads folder. Without a choice, task folders
  * used to go to <app path>/download, inside the app bundle when packaged (D22).
  */
-export const getSaveDir = (): string => settings.get('SaveVideoDir') || app.getPath('downloads')
+/**
+ * The save folder: the chosen one, else the Downloads folder. Read with a check, like the other settings: a
+ * hand-edited config.json with something else there broke every add and the folder picker (D63).
+ */
+export function getSaveDir(): string {
+	const saved: unknown = settings.get('SaveVideoDir')
+	return typeof saved === 'string' && path.isAbsolute(saved) ? saved : app.getPath('downloads')
+}
+
+/** The Language setting, or "system" if config.json holds something else (D63: it became the main process's locale). */
+export function getLanguage(): LanguageSetting {
+	const saved: unknown = settings.get('language')
+	return isLanguageSetting(saved) ? saved : 'system'
+}
+
+/** The proxy as saved, for the Settings field ('' if config.json holds something that isn't text). */
+export function getProxyText(): string {
+	const saved: unknown = settings.get('config_proxy')
+	return typeof saved === 'string' ? saved : ''
+}
 
 /** Whether new downloads start right away (on unless switched off). */
 export const getStartImmediately = (): boolean => settings.get('startImmediately') !== false
