@@ -3,7 +3,7 @@
 What changed in each version of M3U8 Plus. The app shows the entry for its own
 version in Settings → Software Update.
 
-## 1.0.0 — unreleased
+## 1.0.0 — 2026-12-16
 
 The first release.
 
@@ -21,6 +21,9 @@ The first release.
 - **The download list.** Select downloads to start, stop, retry or delete them
   together; the details panel shows the selected one's segments, size,
   quality and the request it came from.
+- **Right-click menu.** Start, stop, retry, edit or delete a download, open its
+  folder or copy its link; for a finished one, play it in your default player
+  or show it in Finder.
 - **Batch downloads** from a list or a CSV file, local M3U8 files, and
   Merge Segments for TS files you already have.
 - **Reliable downloads.** A stalled segment is retried (Segment Timeout,
