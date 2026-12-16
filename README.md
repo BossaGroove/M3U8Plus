@@ -143,6 +143,7 @@ use) and adds nothing until all lines are valid.
 
 | Shortcut | Context | Action |
 | :-- | :-- | :-- |
+| ⌘N | Downloads tab | New Download |
 | ⌘V | Downloads tab | New Download with the copied link |
 | Return | New Download (Source, File Name) | OK |
 | Esc | New Download | Close |

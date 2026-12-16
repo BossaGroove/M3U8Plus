@@ -55,18 +55,23 @@ function openEdit(task: VideoTask): void {
 	dialogVisible.value = true
 }
 
+/** The Downloads tab is shown and no dialog is open (New Download, Delete, or another tab's). */
+function tabIsFree(): boolean {
+	if (activeTab.value !== 'download' || dialogVisible.value) return false
+	return ![...document.querySelectorAll<HTMLElement>('.el-overlay')].some((overlay) => overlay.style.display !== 'none')
+}
+
 /**
  * ⌘V on the Downloads tab with a URL on the clipboard: New Download opens with it as the source. Only when
  * nothing editable has the focus (a text field pastes as usual) and no dialog is open; other text is ignored.
  * The text comes with the paste itself, so the window never reads the clipboard on its own.
  */
 function onPaste(event: ClipboardEvent): void {
-	if (activeTab.value !== 'download' || dialogVisible.value) return
+	if (!tabIsFree()) return
 	const target = event.target instanceof Element ? event.target : null
 	const focused = document.activeElement
 	const editable = (el: Element | null): boolean => !!el && (el.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"]') !== null || (el as HTMLElement).isContentEditable)
 	if (editable(target) || editable(focused)) return
-	if ([...document.querySelectorAll<HTMLElement>('.el-overlay')].some((overlay) => overlay.style.display !== 'none')) return
 	const text = event.clipboardData?.getData('text/plain').trim() ?? ''
 	if (!text || /\s/.test(text) || urlProblem(text)) return
 	event.preventDefault()
@@ -74,6 +79,16 @@ function onPaste(event: ClipboardEvent): void {
 }
 onMounted(() => document.addEventListener('paste', onPaste))
 onBeforeUnmount(() => document.removeEventListener('paste', onPaste))
+
+/** ⌘N (Ctrl+N on Windows) on the Downloads tab: New Download, as its button (owner, 2026-12-16). */
+function onShortcut(event: KeyboardEvent): void {
+	const command = (isWindows ? event.ctrlKey : event.metaKey) && !event.altKey && !event.shiftKey
+	if (!command || event.key.toLowerCase() !== 'n' || event.repeat || !tabIsFree()) return
+	event.preventDefault()
+	openNewTask()
+}
+onMounted(() => document.addEventListener('keydown', onShortcut))
+onBeforeUnmount(() => document.removeEventListener('keydown', onShortcut))
 
 /** Double-click and Enter: the rule in startOrStop (finished tasks and live recordings: nothing). */
 function startOrStopTasks(chosen: VideoTask[]): void {
