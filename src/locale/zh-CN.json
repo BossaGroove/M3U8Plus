@@ -96,7 +96,7 @@
 		"resolution": "分辨率 - {width}x{height}",
 		"link": "链接 - {uri}",
 		"fileName": "文件名",
-		"fileNamePlaceholder": "[可空] 默认当前时间戳",
+		"fileNamePlaceholder": "[可空] 默认当前日期和时间",
 		"urlPrefix": "URL前缀",
 		"urlPrefixHelp1": "如果M3U8文件是从网上直接下载下来的，TS流是在网络上的且M3U8文件里没有URL(http)前缀，就需要填写",
 		"urlPrefixHelp2": "如果TS视频流在M3U8文件目录下，则不需要填写这块",

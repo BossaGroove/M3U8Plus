@@ -96,7 +96,7 @@
 		"resolution": "Auflösung - {width}x{height}",
 		"link": "Link - {uri}",
 		"fileName": "Dateiname",
-		"fileNamePlaceholder": "[Optional] Standard: aktueller Zeitstempel",
+		"fileNamePlaceholder": "[Optional] Standard: aktuelles Datum und Uhrzeit",
 		"urlPrefix": "URL-Präfix",
 		"urlPrefixHelp1": "Ausfüllen, wenn die M3U8-Datei aus dem Web heruntergeladen wurde, die TS-Segmente online liegen und ihre URLs in der Datei kein http(s)-Präfix haben.",
 		"urlPrefixHelp2": "Leer lassen, wenn die TS-Segmente im selben Ordner wie die M3U8-Datei liegen.",

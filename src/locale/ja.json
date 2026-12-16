@@ -96,7 +96,7 @@
 		"resolution": "解像度 - {width}x{height}",
 		"link": "リンク - {uri}",
 		"fileName": "ファイル名",
-		"fileNamePlaceholder": "[任意] 未入力の場合は現在のタイムスタンプ",
+		"fileNamePlaceholder": "[任意] 未入力の場合は現在の日時",
 		"urlPrefix": "URL プレフィックス",
 		"urlPrefixHelp1": "M3U8 ファイルを Web からダウンロードし、TS セグメントがオンラインにあり、ファイル内の URL に http(s) のプレフィックスがない場合に入力します。",
 		"urlPrefixHelp2": "TS セグメントが M3U8 ファイルと同じフォルダにある場合は入力不要です。",

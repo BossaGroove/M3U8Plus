@@ -96,7 +96,7 @@
 		"resolution": "解像度 - {width}x{height}",
 		"link": "連結 - {uri}",
 		"fileName": "檔案名稱",
-		"fileNamePlaceholder": "[選填] 預設為目前的時間戳記",
+		"fileNamePlaceholder": "[選填] 預設為目前的日期和時間",
 		"urlPrefix": "URL 前綴",
 		"urlPrefixHelp1": "如果 M3U8 檔案是從網上下載的，而 TS 片段在網上、檔案內的 URL 又沒有 http(s) 前綴，就需要填寫。",
 		"urlPrefixHelp2": "如果 TS 片段與 M3U8 檔案在同一個資料夾，則不用填寫。",

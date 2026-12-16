@@ -96,7 +96,7 @@
 		"resolution": "Resolution - {width}x{height}",
 		"link": "Link - {uri}",
 		"fileName": "File Name",
-		"fileNamePlaceholder": "[Optional] Defaults to the current timestamp",
+		"fileNamePlaceholder": "[Optional] Defaults to the date and time",
 		"urlPrefix": "URL Prefix",
 		"urlPrefixHelp1": "Fill this in if the M3U8 file was downloaded from the web, its TS segments are online, and their URLs in the file have no http(s) prefix.",
 		"urlPrefixHelp2": "Leave it empty if the TS segments are in the same folder as the M3U8 file.",

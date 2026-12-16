@@ -7,7 +7,7 @@ import { isConcurrentDownloads, isConnectionsPerDownload, isSegmentRetries, isSe
 import { checkEntries } from '../shared/batch'
 import { fileUrlFromPath } from '../shared/fileUrl'
 import { isCustomKey, normalizeCustomKey } from '../shared/customKey'
-import { fileNameProblem, normalizeFileName } from '../shared/fileName'
+import { fileNameProblem, nameKey, normalizeFileName } from '../shared/fileName'
 import { isLanguageSetting, type LanguageSetting, type Locale } from '../shared/i18n'
 import { isQuality } from '../shared/quality'
 import { canEdit, canRetry, canStart, canStop, isFinished } from '../shared/tasks'
@@ -25,7 +25,7 @@ import { mergeTsFiles } from './tasks/merge'
 import { EncryptionError, loadPlaylist, PlaylistError, variantQuality } from './tasks/playlist'
 import { pumpQueue } from './tasks/queue'
 import { getTasks, removeTask, removeTasks, running, saveTasks } from './tasks/state'
-import { nameClash, taskDir, videoName } from './tasks/taskDir'
+import { defaultFileName, nameClash, taskDir, videoName } from './tasks/taskDir'
 import { taskDetails } from './tasks/details'
 import { applyConnectionsPerDownload, cancelDownload, deleteTaskFiles, isDownloadActive, pauseDownload, queueDownload, resumeDownload } from './tasks/vod'
 import { applyUpdaterProxy, checkForUpdates, installUpdate, setUpdateSetting, skipVersion, updateState } from './updater'
@@ -271,11 +271,14 @@ export function registerIpcHandlers(onLanguageChange: (language: LanguageSetting
 
 		const headers = parseHeaders(request.headers)
 		const start = getStartImmediately()
+		// An entry without a name takes the date and time, never a name typed for a later entry (U19).
+		const typed = new Set(entries.filter((entry) => entry.fileName).map((entry) => nameKey(taskDir(entry.fileName))))
 		entries.forEach((entry) => {
 			// Each entry gets its own copy, so Origin / Referer come from its own URL (bug D14).
 			const own = { ...headers }
 			addDefaultOriginReferer(entry.url, own)
-			queueDownload({ url: entry.url, headers: own, myKeyIV: '', fileName: entry.fileName, taskIsDelTs: request.taskIsDelTs === true, url_prefix: '' }, start)
+			const fileName = entry.fileName || defaultFileName(Date.now(), typed)
+			queueDownload({ url: entry.url, headers: own, myKeyIV: '', fileName, taskIsDelTs: request.taskIsDelTs === true, url_prefix: '' }, start)
 		})
 		return { code: 0, messageKey: start ? 'batchAdded' : 'batchAddedNotStarted', params: { count: entries.length } }
 	})

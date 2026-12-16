@@ -16,7 +16,7 @@ import { dequeue, enqueue, isQueued } from './queue'
 import { fetchInit, initPath, initRefusal, initSections } from './init'
 import { SegmentJob } from './segment'
 import { addTask, nextTaskId, saveTasks } from './state'
-import { taskDir, videoName } from './taskDir'
+import { defaultFileName, taskDir, videoName } from './taskDir'
 
 /** An on-demand download that holds a queue slot. */
 interface ActiveDownload {
@@ -69,7 +69,7 @@ export function applyConnectionsPerDownload(): void {
  */
 export function queueDownload(input: DownloadInput, start = true): boolean {
 	const id = nextTaskId()
-	const taskName = input.fileName || `${id}`
+	const taskName = input.fileName || defaultFileName(id)
 	const dir = taskDir(taskName)
 	logger.info(dir)
 

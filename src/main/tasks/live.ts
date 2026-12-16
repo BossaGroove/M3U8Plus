@@ -13,7 +13,7 @@ import { EncryptionError, parsePlaylist } from './playlist'
 import { RateMeter } from './progress'
 import { fetchInit, initPath, initRefusal, mapId } from './init'
 import { SegmentJob } from './segment'
-import { taskDir, videoName } from './taskDir'
+import { defaultFileName, taskDir, videoName } from './taskDir'
 
 /**
  * Records a live playlist: re-reads it roughly once per playlist duration,
@@ -29,7 +29,7 @@ export const recordingSince = (id: number): number | undefined => recordingStart
 export async function startDownloadLive(input: DownloadInput, jar?: CookieJar): Promise<void> {
 	const id = nextTaskId()
 	const { headers, myKeyIV, url } = input
-	const taskName = input.fileName || `${id}`
+	const taskName = input.fileName || defaultFileName(id)
 	const dir = taskDir(taskName)
 	logger.info(dir)
 	fs.mkdirSync(dir, { recursive: true })
