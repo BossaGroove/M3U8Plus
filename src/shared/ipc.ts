@@ -33,6 +33,8 @@ export interface InvokeChannels {
 	'tasks:details': [[id: number], TaskDetails | null]
 	/** Right-click on the download list: shows the task menu for these tasks (the selection, in list order). */
 	'tasks:context-menu': [[ids: number[]], void]
+	/** ⌘C in the list: the tasks' links onto the clipboard, one per line. */
+	'tasks:copy-links': [[ids: number[]], void]
 	/** Plays a finished task's video with the system's default player; false if it has none. */
 	'tasks:play': [[id: number], boolean]
 	'config:get': [[], ConfigDirReply]
@@ -119,6 +121,7 @@ export const INVOKE_CHANNELS: readonly InvokeChannel[] = [
 	'tasks:details',
 	'tasks:edit',
 	'tasks:context-menu',
+	'tasks:copy-links',
 	'tasks:play',
 	'config:get',
 	'config:set-proxy',

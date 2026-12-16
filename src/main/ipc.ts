@@ -11,7 +11,7 @@ import { fileNameProblem, nameKey, normalizeFileName } from '../shared/fileName'
 import { normalizeProxy } from '../shared/proxy'
 import { isLanguageSetting, type LanguageSetting, type Locale } from '../shared/i18n'
 import { isQuality } from '../shared/quality'
-import { canEdit, canRetry, canStart, canStop, isClearable } from '../shared/tasks'
+import { canEdit, canRetry, canStart, canStop, isClearable, taskLink } from '../shared/tasks'
 import { resolveFfmpegPath } from './ffmpeg'
 import { isCertificateCode, setAllowInvalidCertificates, setProxy, setRequestTimeout } from './http'
 import { currentLocale, systemLocale, t } from './i18n'
@@ -30,7 +30,7 @@ import { defaultFileName, nameClash, taskDir, videoName } from './tasks/taskDir'
 import { taskDetails } from './tasks/details'
 import { applyConnectionsPerDownload, cancelDownload, deleteTaskFiles, isDownloadActive, pauseDownload, queueDownload, resumeDownload } from './tasks/vod'
 import { applyUpdaterProxy, checkForUpdates, installUpdate, setUpdateSetting, skipVersion, updateState } from './updater'
-import { playVideo, taskMenuTemplate } from './taskMenu'
+import { copyText, playVideo, taskMenuTemplate } from './taskMenu'
 import { formatTime } from './util'
 import { applyTheme, createPlayerWindow, getMainWindow, sendToRenderer } from './windows'
 
@@ -327,6 +327,15 @@ export function registerIpcHandlers(onLanguageChange: (language: LanguageSetting
 		assertIds(ids)
 		if (action !== 'start' && action !== 'stop' && action !== 'retry') throw new TypeError('action must be start, stop or retry')
 		return actOn(ids, action)
+	})
+
+	// ⌘C in the list: the selected tasks' links, one per line (one task: what the menu's Copy Link copies).
+	handle('tasks:copy-links', (_event, ids) => {
+		assertIds(ids)
+		const links = getTasks()
+			.filter((task) => ids.includes(task.id))
+			.map(taskLink)
+		if (links.length) copyText(links.join('\n'))
 	})
 
 	handle('tasks:context-menu', (event, ids) => {

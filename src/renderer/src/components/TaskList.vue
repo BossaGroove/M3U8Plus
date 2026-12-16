@@ -2,7 +2,7 @@
 import { Close, Delete, RefreshRight, Tickets, VideoPause, VideoPlay } from '@element-plus/icons-vue'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { urlProblem } from '../../../shared/batch'
-import { canRetry, canStart, canStop, isClearable, isUnfinishedVod } from '../../../shared/tasks'
+import { canEdit, canRetry, canStart, canStop, isClearable, isUnfinishedVod, startOrStop } from '../../../shared/tasks'
 import type { VideoTask } from '../../../shared/types'
 import { api } from '../api'
 import { useConfig } from '../composables/useConfig'
@@ -18,7 +18,8 @@ import TaskDetails from './TaskDetails.vue'
  * The download list: one row per task, oldest first. Click selects a row, ⌘-click or its checkbox adds or removes
  * one, ⇧-click selects a range; the selection gets Start / Stop / Retry / Delete next to Clear Finished Tasks,
  * and the details panel shows the row clicked last. Right-click shows the task menu (native, built by the main
- * process: taskMenu.ts). Double-click does nothing: it opened the video too easily.
+ * process: taskMenu.ts). Double-click and Enter start or stop (pause) a download (they never play a video: that
+ * opened too easily); ⌘C copies the selection's links, ⌘E edits a stopped one, ⌘⌫ deletes.
  */
 const t = useT()
 const { tasks, selected, focused, selectedTasks, focusedTask, clearFinished, removeMany, act, selectOnly, toggle, selectRange, selectAll, clearSelection, onAdded } =
@@ -73,6 +74,17 @@ function onPaste(event: ClipboardEvent): void {
 onMounted(() => document.addEventListener('paste', onPaste))
 onBeforeUnmount(() => document.removeEventListener('paste', onPaste))
 
+/** Double-click and Enter: the rule in startOrStop (finished tasks and live recordings: nothing). */
+function startOrStopTasks(chosen: VideoTask[]): void {
+	for (const run of startOrStop(chosen)) void api.invoke('tasks:act', run.ids, run.action)
+}
+
+/** Double-click on a row (its two clicks selected it alone): that download starts or stops. */
+function onRowDoubleClick(task: VideoTask, event: MouseEvent): void {
+	if (event.shiftKey || event.metaKey || event.ctrlKey || event.altKey) return
+	startOrStopTasks([task])
+}
+
 function onRowClick(task: VideoTask, event: MouseEvent): void {
 	if (event.shiftKey) selectRange(task.id)
 	else if (event.metaKey || event.ctrlKey) toggle(task.id)
@@ -124,9 +136,11 @@ function scrollToTask(id: number): void {
 	void nextTick(() => list.value?.querySelector(`[data-id="${id}"]`)?.scrollIntoView({ block: 'nearest' }))
 }
 
-/** ⌘A, Esc, Delete / Backspace, ↑ / ↓ while the list has the focus. */
+/** ⌘A, Esc, ⌘⌫, ↑ / ↓, Enter, ⌘C, ⌘E while the list has the focus (Ctrl on Windows for ⌘C and ⌘E). */
 function onKeydown(event: KeyboardEvent): void {
-	if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'a') {
+	const command = (isWindows ? event.ctrlKey : event.metaKey) && !event.altKey && !event.shiftKey
+	const key = event.key.toLowerCase()
+	if ((event.metaKey || event.ctrlKey) && key === 'a') {
 		event.preventDefault()
 		selectAll()
 	} else if (event.key === 'Escape') clearSelection()
@@ -143,6 +157,19 @@ function onKeydown(event: KeyboardEvent): void {
 		if (event.shiftKey && focused.value !== null) selectRange(next)
 		else selectOnly(next)
 		scrollToTask(next)
+	} else if (event.key === 'Enter' && !event.metaKey && !event.ctrlKey && !event.altKey && !event.shiftKey) {
+		event.preventDefault()
+		// Held down, it would start and stop over and over.
+		if (!event.repeat) startOrStopTasks(selectedTasks.value)
+	} else if (command && key === 'c') {
+		// Text selected somewhere (the details panel) is copied as usual.
+		if (!selectedTasks.value.length || window.getSelection()?.toString()) return
+		event.preventDefault()
+		void api.invoke('tasks:copy-links', selectedTasks.value.map((task) => task.id))
+	} else if (command && key === 'e') {
+		event.preventDefault()
+		const [task] = selectedTasks.value
+		if (selectedTasks.value.length === 1 && canEdit(task)) openEdit(task)
 	}
 }
 
@@ -217,9 +244,10 @@ onBeforeUnmount(stopWatchingAdds)
 					role="option"
 					:aria-selected="selected.includes(task.id)"
 					@click="onRowClick(task, $event)"
+					@dblclick="onRowDoubleClick(task, $event)"
 					@contextmenu.prevent="onRowContextMenu(task)"
 				>
-					<span class="check" @click.stop>
+					<span class="check" @click.stop @dblclick.stop>
 						<el-checkbox :model-value="selected.includes(task.id)" :aria-label="t('taskList.selectTask', { name: task.taskName })" @change="toggle(task.id)" />
 					</span>
 					<span class="name"><span class="value" :title="task.taskName">{{ task.taskName }}</span></span>

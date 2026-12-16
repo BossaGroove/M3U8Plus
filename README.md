@@ -147,9 +147,12 @@ use) and adds nothing until all lines are valid.
 | Return | New Download (Source, File Name) | OK |
 | Esc | New Download | Close |
 | Click / ⌘-click / ⇧-click | Download list | Select / toggle / select range |
+| Double-click / Return | Download list | Start or stop (pause) the download |
 | ⌘A / Esc | Download list | Select all / deselect all |
 | ↑ ↓ / ⇧↑ ⇧↓ | Download list | Move / extend the selection |
-| ⌫ | Download list | Delete the selected downloads |
+| ⌘C | Download list | Copy the selected downloads' links |
+| ⌘E | Download list | Edit the selected download (stopped or failed) |
+| ⌘⌫ | Download list | Delete the selected downloads |
 | Right-click | Download list | Context menu (applies to the whole selection) |
 
 ## Limitations

@@ -1,6 +1,6 @@
 import fs from 'node:fs'
 import { clipboard, shell, type MenuItemConstructorOptions } from 'electron'
-import { canEdit, canRetry, canStart, canStop, isFinished } from '../shared/tasks'
+import { canEdit, canRetry, canStart, canStop, isFinished, startOrStop, taskLink } from '../shared/tasks'
 import type { BulkAction, VideoTask } from '../shared/types'
 import { t } from './i18n'
 import { logger } from './logger'
@@ -20,9 +20,13 @@ export interface TaskMenuActions {
  * One task: Start / Stop / Retry; then Play and Show in Finder (finished, video still there), Edit… (stopped or
  * failed), Open Download Folder (unfinished, once its folder exists), Copy Link; then Delete….
  * Several: Start / Stop / Retry with how many each applies to, then Delete N Downloads….
+ * Items show the list's shortcuts as a Mac app's menus do: ↩ where Enter does the same, ⌘E, ⌘C, ⌘⌫ (Delete on
+ * Windows). The list handles the keys (TaskList.vue); here they are only shown, never registered.
  */
 export function taskMenuTemplate(tasks: VideoTask[], actions: TaskMenuActions): MenuItemConstructorOptions[] {
 	const separator: MenuItemConstructorOptions = { type: 'separator' }
+	const shortcut = (accelerator: string): MenuItemConstructorOptions => ({ accelerator, registerAccelerator: false })
+	const enter = startOrStop(tasks)
 	const groups: MenuItemConstructorOptions[][] = []
 	const several = tasks.length > 1
 	const bulk: [BulkAction, (task: VideoTask) => boolean][] = [
@@ -35,7 +39,9 @@ export function taskMenuTemplate(tasks: VideoTask[], actions: TaskMenuActions): 
 		const count = tasks.filter(applies).length
 		if (!count) continue
 		const label = several ? t(`native.taskMenu.${action}Count`, { count }) : t(`native.taskMenu.${action}`)
-		runs.push({ id: action, label, click: () => actions.act(action) })
+		// ↩ only where Enter does exactly this (it leaves live recordings alone).
+		const byEnter = enter.find((run) => run.action === action)?.ids.length === count
+		runs.push({ id: action, label, ...(byEnter ? shortcut('Return') : {}), click: () => actions.act(action) })
 	}
 	groups.push(runs)
 
@@ -47,14 +53,21 @@ export function taskMenuTemplate(tasks: VideoTask[], actions: TaskMenuActions): 
 			items.push({ id: 'play', label: t('native.taskMenu.play'), click: () => playVideo(video) })
 			items.push({ id: 'reveal', label: t(process.platform === 'win32' ? 'native.taskMenu.showInExplorer' : 'native.taskMenu.showInFinder'), click: () => revealFile(video) })
 		}
-		if (canEdit(task)) items.push({ id: 'edit', label: t('native.taskMenu.edit'), click: () => actions.edit(task.id) })
+		if (canEdit(task)) items.push({ id: 'edit', label: t('native.taskMenu.edit'), ...shortcut('CommandOrControl+E'), click: () => actions.edit(task.id) })
 		if (!isFinished(task) && task.dir && fs.existsSync(task.dir)) items.push({ id: 'open-folder', label: t('native.taskMenu.openFolder'), click: () => actions.openFolder(task.dir) })
-		items.push({ id: 'copy-link', label: t('native.taskMenu.copyLink'), click: () => copyText(task.masterUrl || task.sourceUrl || task.url) })
+		items.push({ id: 'copy-link', label: t('native.taskMenu.copyLink'), ...shortcut('CommandOrControl+C'), click: () => copyText(taskLink(task)) })
 		groups.push(items)
 	}
 
 	const ids = tasks.map((task) => task.id)
-	groups.push([{ id: 'delete', label: several ? t('native.taskMenu.deleteCount', { count: tasks.length }) : t('native.taskMenu.delete'), click: () => actions.delete(ids) }])
+	groups.push([
+		{
+			id: 'delete',
+			label: several ? t('native.taskMenu.deleteCount', { count: tasks.length }) : t('native.taskMenu.delete'),
+			...shortcut(process.platform === 'win32' ? 'Delete' : 'Command+Backspace'),
+			click: () => actions.delete(ids)
+		}
+	])
 	return groups.filter((group) => group.length).flatMap((group, index) => (index ? [separator, ...group] : group))
 }
 
@@ -86,7 +99,8 @@ export function revealFile(file: string): void {
 	shell.showItemInFolder(file)
 }
 
-function copyText(text: string): void {
+/** Puts text on the clipboard: Copy Link and ⌘C in the list. */
+export function copyText(text: string): void {
 	if (record('copy', text)) return
 	clipboard.writeText(text)
 }

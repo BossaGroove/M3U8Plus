@@ -1,4 +1,4 @@
-import type { TaskStatusKey, VideoTask } from './types'
+import type { BulkAction, TaskStatusKey, VideoTask } from './types'
 
 /**
  * What a task's state allows, shared by the main process (which validates
@@ -51,4 +51,22 @@ export function isClearable(task: VideoTask): boolean {
 export function isUnfinishedVod(task: VideoTask): boolean {
 	const key = task.status.key
 	return !task.isLiving && (ACTIVE_VOD_STATUSES.includes(key) || PAUSED_STATUSES.includes(key) || FAILED_VOD_STATUSES.includes(key))
+}
+
+/** The link a task was added with (the master playlist's when it had one, D59): Copy Link and ⌘C. */
+export const taskLink = (task: VideoTask): string => task.masterUrl || task.sourceUrl || task.url
+
+/**
+ * What double-click and Enter do to tasks: pause the on-demand downloads that run, or else start or retry the ones
+ * that can. Live recordings are left out: one stopped can't record on, so a stray double-click would end it.
+ */
+export function startOrStop(tasks: readonly VideoTask[]): { action: BulkAction; ids: number[] }[] {
+	const vod = tasks.filter((task) => !task.isLiving)
+	const pick = (action: BulkAction, applies: (task: VideoTask) => boolean): { action: BulkAction; ids: number[] } => ({
+		action,
+		ids: vod.filter(applies).map((task) => task.id)
+	})
+	const running = pick('stop', canStop)
+	if (running.ids.length) return [running]
+	return [pick('start', canStart), pick('retry', canRetry)].filter((run) => run.ids.length)
 }
