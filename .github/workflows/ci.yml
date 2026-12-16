@@ -1,0 +1,33 @@
+name: CI
+
+# Type-checks and builds on every push to master and every pull request, like
+# MongoHub Plus's CI. The end-to-end suites drive the real app on the
+# maintainers' Mac (private docs); they aren't run here.
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  build:
+    name: Type-check & build (macOS, Apple Silicon)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - name: Install dependencies
+        run: |
+          command -v yarn >/dev/null || npm install -g yarn
+          yarn install --frozen-lockfile
+
+      # yarn build = check-locales + tsc + vue-tsc, then electron-vite build.
+      - name: Type-check & build
+        run: yarn build
+
+      - name: Package (unsigned universal app, no DMG)
+        run: CSC_IDENTITY_AUTO_DISCOVERY=false yarn electron-builder --mac --dir --publish never
