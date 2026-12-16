@@ -371,11 +371,11 @@ export function registerIpcHandlers(onLanguageChange: (language: LanguageSetting
 		const parent = path.dirname(task.dir)
 		const newDir = fileName === task.taskName ? task.dir : path.join(parent, fileName)
 		if (newDir !== task.dir) {
-			const problem = fileNameProblem(fileName, isWindows) ?? nameClash(fileName, parent)
+			// Only the case (or the Unicode form) changes: the same folder on a case-insensitive disk, which the task
+			// itself holds, so it isn't a clash (D53: nameClash found the task's own folder and refused).
+			const sameFolder = nameKey(newDir) === nameKey(task.dir)
+			const problem = fileNameProblem(fileName, isWindows) ?? (sameFolder ? null : nameClash(fileName, parent))
 			if (problem) return { code: -1, problem }
-			// Only the case changes: the folder is the same one on a case-insensitive disk.
-			const clash = newDir.toLowerCase() === task.dir.toLowerCase() ? null : nameClash(fileName, parent)
-			if (clash) return { code: -1, problem: clash }
 		}
 		const url = request.url.trim()
 		const headers = parseHeaders(request.headers)
