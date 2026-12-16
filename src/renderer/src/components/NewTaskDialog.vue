@@ -68,15 +68,24 @@ const playlistUri = ref('')
 const failed = ref(false)
 const checking = ref(false)
 
-/** Any edit of the source invalidates a previously offered quality list. */
+/** Any change of the source invalidates a previously offered quality list, and what was said about the old one. */
 function onUrlChange(): void {
 	playlists.value = []
 	playlistUri.value = ''
 	failed.value = false
+	refusal.value = ''
 }
+// Typed, chosen with the folder button or dropped (D48: only typing cleared the list, so OK downloaded the previous
+// file's quality under the new file's name).
+watch(m3u8Url, onUrlChange)
+
+/** Each opening of the dialog: a reply to a check from an earlier one is ignored (D48). */
+let session = 0
 
 watch(visible, (open) => {
 	if (!open) return
+	session++
+	checking.value = false
 	nameProblem.value = null
 	keyInvalid.value = false
 	refusal.value = ''
@@ -180,6 +189,7 @@ async function submit(): Promise<void> {
 	failed.value = false
 	refusal.value = ''
 	checking.value = true
+	const mine = session
 	try {
 		const task = editing.value
 		const reply = task
@@ -192,6 +202,12 @@ async function submit(): Promise<void> {
 					taskIsDelTs: deleteSegments.value,
 					url_prefix: urlPrefix.value
 				})
+		// The dialog was closed and opened again meanwhile: this reply is about the old source (D48: its quality list or
+		// name problem showed up in the new one). An added download still says so.
+		if (mine !== session) {
+			if (!task && reply.code === 0) notify(reply)
+			return
+		}
 		if (reply.problem) {
 			nameProblem.value = reply.problem
 			return
@@ -209,10 +225,11 @@ async function submit(): Promise<void> {
 		visible.value = false
 		notify(reply)
 	} catch {
+		if (mine !== session) return
 		failed.value = true
 		notify({ code: -1, messageKey: 'parseFailed' })
 	} finally {
-		checking.value = false
+		if (mine === session) checking.value = false
 	}
 }
 </script>
