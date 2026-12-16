@@ -101,7 +101,7 @@
 		"urlPrefixHelp1": "如果 M3U8 檔案是從網上下載的，而 TS 片段在網上、檔案內的 URL 又沒有 http(s) 前綴，就需要填寫。",
 		"urlPrefixHelp2": "如果 TS 片段與 M3U8 檔案在同一個資料夾，則不用填寫。",
 		"urlPrefixPlaceholder": "[選填] M3U8 URL 前綴，例如：https://example.com/cdn/123456/",
-		"headers": "附加標頭",
+		"headers": "請求標頭",
 		"headersPlaceholder": "[選填] 每行一個標頭，例如：\nOrigin: http://www.host.com\nReferer: http://www.host.com",
 		"key": "自訂金鑰",
 		"keyHelp": "32 位 HEX 格式的 KEY，可在後面加上 32 位 HEX 格式的 IV（IV 可留空）",
@@ -194,7 +194,7 @@
 		}
 	},
 	"settings": {
-		"saveDir": "儲存位置",
+		"saveDir": "儲存資料夾",
 		"saveDirPlaceholder": "請按右邊的按鈕選擇資料夾",
 		"browse": "瀏覽",
 		"defaultQuality": "預設畫質",
@@ -227,9 +227,9 @@
 			"light": "淺色",
 			"dark": "深色"
 		},
-		"saveDirRequired": "請先設定儲存位置，再開始下載影片",
+		"saveDirRequired": "請先設定儲存資料夾，再開始下載影片",
 		"startImmediately": "立即開始下載",
-		"startImmediatelyHint": "關閉時：新建下載和全部下載只會把任務加入清單（未開始），選取後按「開始」才下載。直播一律立即錄製。",
+		"startImmediatelyHint": "關閉時：「新增下載」和「全部下載」只會把任務加入清單（未開始），選取後按「開始」才下載。直播一律立即錄製。",
 		"update": {
 			"title": "軟件更新",
 			"autoCheck": "自動檢查更新",
@@ -358,7 +358,7 @@
 		"segments": "片段",
 		"playlistUrl": "播放清單網址",
 		"masterUrl": "主播放清單",
-		"urlPrefix": "網址前綴",
+		"urlPrefix": "URL 前綴",
 		"headers": "請求標頭",
 		"customKey": "自訂金鑰",
 		"deleteSegments": "合併後刪除片段",
@@ -381,7 +381,7 @@
 		"install": "安裝並重新啟動",
 		"downloading": "正在下載… {percent}%",
 		"upToDate": "M3U8 Plus {version} 已是最新版本。",
-		"failed": "無法檢查更新，詳情請查看日誌。",
+		"failed": "無法檢查更新，詳情請查看記錄。",
 		"unsupported": "開發版本不支援更新。",
 		"noNotes": "沒有發佈說明。"
 	}

@@ -18,7 +18,7 @@
 		"openFolder": "Ordner öffnen",
 		"delete": "Löschen",
 		"play": "Abspielen",
-		"stop": "Stopp",
+		"stop": "Stoppen",
 		"retry": "Erneut versuchen",
 		"empty": "Noch keine Downloads. Sobald Sie im Browser einen M3U8-(HLS-)Stream gefunden haben, können Sie ihn hier herunterladen.",
 		"start": "Starten",
@@ -31,7 +31,7 @@
 			"name": "Dateiname",
 			"progress": "Fortschritt",
 			"status": "Status",
-			"speed": "Tempo",
+			"speed": "Datenrate",
 			"timeLeft": "Restzeit",
 			"added": "Hinzugefügt"
 		}
@@ -194,7 +194,7 @@
 		}
 	},
 	"settings": {
-		"saveDir": "Speicherort",
+		"saveDir": "Speicherordner",
 		"saveDirPlaceholder": "Ordner über die Schaltfläche rechts auswählen",
 		"browse": "Durchsuchen",
 		"defaultQuality": "Standardqualität",
@@ -227,13 +227,13 @@
 			"light": "Hell",
 			"dark": "Dunkel"
 		},
-		"saveDirRequired": "Bitte vor dem Download einen Speicherort festlegen",
+		"saveDirRequired": "Bitte vor dem Download einen Speicherordner festlegen",
 		"startImmediately": "Downloads sofort starten",
 		"startImmediatelyHint": "Aus: Neuer Download und „Alle herunterladen“ fügen die Aufgaben nur der Liste hinzu (Nicht gestartet); auswählen und „Starten“ klicken. Live-Streams werden immer sofort aufgenommen.",
 		"update": {
 			"title": "Softwareaktualisierung",
 			"autoCheck": "Automatisch nach Updates suchen",
-			"autoCheckHint": "Beim Start und einmal täglich. M3U8 Plus liest nur seine eigenen Releases auf GitHub und sendet nichts über dich oder deine Downloads.",
+			"autoCheckHint": "Beim Start und einmal täglich. M3U8 Plus liest nur seine eigenen Releases auf GitHub und sendet nichts über Sie oder Ihre Downloads.",
 			"autoInstall": "Automatisch laden und installieren",
 			"autoInstallHint": "Eine neue Version wird im Hintergrund geladen und beim Beenden von M3U8 Plus installiert.",
 			"beta": "Betaversionen einbeziehen",
@@ -304,10 +304,10 @@
 		},
 		"taskMenu": {
 			"start": "Starten",
-			"stop": "Stopp",
+			"stop": "Stoppen",
 			"retry": "Erneut versuchen",
 			"startCount": "Starten ({count})",
-			"stopCount": "Stopp ({count})",
+			"stopCount": "Stoppen ({count})",
 			"retryCount": "Erneut versuchen ({count})",
 			"play": "Abspielen",
 			"showInFinder": "Im Finder zeigen",
@@ -336,7 +336,7 @@
 		"information": "Informationen",
 		"status": "Status",
 		"downloaded": "Geladen",
-		"speed": "Tempo",
+		"speed": "Datenrate",
 		"timeLeft": "Restzeit",
 		"timeActive": "Aktive Zeit",
 		"connections": "Verbindungen",
@@ -348,7 +348,7 @@
 		"resolution": "{width}×{height}",
 		"bandwidth": "{mbps} Mbit/s",
 		"added": "Hinzugefügt",
-		"completed": "Fertig",
+		"completed": "Abgeschlossen",
 		"duration": "Dauer",
 		"encryption": "Verschlüsselung",
 		"encryptedPlaylist": "AES-128 (Schlüssel der Playlist)",
@@ -381,7 +381,7 @@
 		"install": "Installieren und neu starten",
 		"downloading": "Wird geladen … {percent} %",
 		"upToDate": "M3U8 Plus {version} ist die neueste Version.",
-		"failed": "Updates konnten nicht geprüft werden. Details stehen im Log.",
+		"failed": "Updates konnten nicht geprüft werden. Details stehen im Protokoll.",
 		"unsupported": "In Entwicklungsversionen gibt es keine Updates.",
 		"noNotes": "Keine Versionshinweise."
 	}
