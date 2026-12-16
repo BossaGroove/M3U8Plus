@@ -5,7 +5,7 @@ import type { DownloadInput, VideoTask } from '../../shared/types'
 import { FfmpegProcess, resolveFfmpegPath } from '../ffmpeg'
 import { errorCode, fetchText, isCertificateError } from '../http'
 import { logger } from '../logger'
-import { errorMessage, formatDateTime, segmentFileName, sleep } from '../util'
+import { errorMessage, fileErrorCode, formatDateTime, segmentFileName, sleep } from '../util'
 import { sendToRenderer } from '../windows'
 import { addTask, nextTaskId, running, saveTasks } from './state'
 import { KeyStore } from './keys'
@@ -46,7 +46,6 @@ export async function startDownloadLive(input: DownloadInput, jar?: CookieJar): 
 	const taskName = input.fileName || defaultFileName(id)
 	const dir = taskDir(taskName)
 	logger.info(dir)
-	fs.mkdirSync(dir, { recursive: true })
 
 	let countDownloaded = 0
 	// Shown while recording: the recorded time and the speed over the last 10 s.
@@ -68,6 +67,17 @@ export async function startDownloadLive(input: DownloadInput, jar?: CookieJar): 
 	}
 	addTask(video)
 	sendToRenderer('task-notify-create', video)
+	// Made once the row exists: a folder that can't be made shows there (D37: the dialog said the recording started
+	// and no row ever appeared).
+	try {
+		fs.mkdirSync(dir, { recursive: true })
+	} catch (error) {
+		logger.error(error)
+		video.status = { key: 'writeFailed', params: { code: fileErrorCode(error) } }
+		sendToRenderer('task-notify-end', video)
+		saveTasks()
+		return
+	}
 
 	// Where the playlist finally came from (after redirects): segment and key URIs resolve against it.
 	let playlistUrl = url

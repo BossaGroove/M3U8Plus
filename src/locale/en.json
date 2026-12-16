@@ -65,6 +65,7 @@
 			"encryptionUnsupported": "Unsupported encryption ({method})",
 			"certificateInvalid": "Invalid certificate ({code})",
 			"mergeFailed": "Merge failed, please try merging manually",
+			"writeFailed": "Failed: couldn't write to its folder ({code})",
 			"liveRecording": "Recording {time}",
 			"liveFailed": "Finished, nothing was downloaded",
 			"liveInterrupted": "Recording interrupted",

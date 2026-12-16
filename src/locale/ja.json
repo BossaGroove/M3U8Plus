@@ -65,6 +65,7 @@
 			"encryptionUnsupported": "対応していない暗号化（{method}）",
 			"certificateInvalid": "無効な証明書（{code}）",
 			"mergeFailed": "結合に失敗しました。手動で結合してください",
+			"writeFailed": "失敗：フォルダに書き込めませんでした（{code}）",
 			"liveRecording": "録画中 {time}",
 			"liveFailed": "終了しました（何もダウンロードされませんでした）",
 			"liveInterrupted": "録画が中断されました",

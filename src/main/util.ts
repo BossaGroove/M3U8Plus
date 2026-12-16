@@ -53,3 +53,9 @@ export function segmentFileName(index: number): string {
 export function errorMessage(error: unknown): string {
 	return error instanceof Error ? error.message : String(error)
 }
+
+/** A file-system error's code ("EACCES", "ENOSPC"…) for a status, or "?" for anything else. */
+export function fileErrorCode(error: unknown): string {
+	const code = (error as { code?: unknown } | null)?.code
+	return typeof code === 'string' && /^E[A-Z]+$/.test(code) ? code : '?'
+}

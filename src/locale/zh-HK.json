@@ -65,6 +65,7 @@
 			"encryptionUnsupported": "不支援的加密方式（{method}）",
 			"certificateInvalid": "憑證無效（{code}）",
 			"mergeFailed": "合併出錯，請嘗試手動合併",
+			"writeFailed": "失敗：無法寫入資料夾（{code}）",
 			"liveRecording": "錄製中 {time}",
 			"liveFailed": "已結束，沒有下載任何內容",
 			"liveInterrupted": "錄製已中斷",

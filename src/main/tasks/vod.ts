@@ -2,12 +2,13 @@ import fs from 'node:fs'
 import path from 'node:path'
 import PQueue from 'p-queue'
 import { CookieJar } from 'tough-cookie'
+import { ACTIVE_VOD_STATUSES } from '../../shared/tasks'
 import type { DownloadInput, VideoTask } from '../../shared/types'
 import { FfmpegProcess, resolveFfmpegPath } from '../ffmpeg'
 import { logger } from '../logger'
 import { getConnectionsPerDownload, getDefaultQuality, getSegmentRetries } from '../settings'
 import { isCertificateCode } from '../http'
-import { formatDateTime, segmentFileName } from '../util'
+import { fileErrorCode, formatDateTime, segmentFileName } from '../util'
 import { sendToRenderer } from '../windows'
 import { KeyStore } from './keys'
 import { RateMeter, VideoProgress } from './progress'
@@ -249,6 +250,19 @@ async function run(video: VideoTask): Promise<void> {
 	active.set(video.id, download)
 	try {
 		await downloadAndMerge(video, download)
+	} catch (error) {
+		// What downloadAndMerge didn't handle (the folder can't be made on an unplugged or read-only disk, a full disk
+		// while joining audio): the task ends as failed, so Retry and Edit apply, instead of staying Queued or Merging
+		// with nothing running, and Queued again at every launch (D37). Failures it handled set their own status.
+		if (!download.quiet && ACTIVE_VOD_STATUSES.includes(video.status.key)) {
+			if (download.stopping) markPaused(video, true, download.percent?.())
+			else {
+				video.success = false
+				video.status = { key: 'writeFailed', params: { code: fileErrorCode(error) } }
+				sendToRenderer('task-notify-end', video)
+			}
+		}
+		throw error
 	} finally {
 		active.delete(video.id)
 		video.activeSeconds = Math.round((video.activeSeconds ?? 0) + (Date.now() - download.startedAt) / 1000)

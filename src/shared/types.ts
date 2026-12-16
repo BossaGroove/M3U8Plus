@@ -30,6 +30,8 @@ export type TaskStatusKey =
 	/** An HTTPS certificate was refused (params.code, e.g. DEPTH_ZERO_SELF_SIGNED_CERT). */
 	| 'certificateInvalid'
 	| 'mergeFailed'
+	/** The task's folder couldn't be made or written (params.code: EACCES, ENOSPC…): Retry once it can (D37). */
+	| 'writeFailed'
 	| 'liveRecording'
 	| 'liveFailed'
 	/** Waiting in the download queue. */

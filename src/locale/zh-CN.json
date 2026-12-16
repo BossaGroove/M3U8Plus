@@ -65,6 +65,7 @@
 			"encryptionUnsupported": "不支持的加密方式（{method}）",
 			"certificateInvalid": "证书无效（{code}）",
 			"mergeFailed": "合并出错，请尝试手动合并",
+			"writeFailed": "失败：无法写入文件夹（{code}）",
 			"liveRecording": "录制中 {time}",
 			"liveFailed": "已结束，没有下载任何内容",
 			"liveInterrupted": "录制已中断",

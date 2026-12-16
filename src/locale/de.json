@@ -65,6 +65,7 @@
 			"encryptionUnsupported": "Nicht unterstützte Verschlüsselung ({method})",
 			"certificateInvalid": "Ungültiges Zertifikat ({code})",
 			"mergeFailed": "Zusammenfügen fehlgeschlagen, bitte manuell zusammenfügen",
+			"writeFailed": "Fehlgeschlagen: Ordner nicht beschreibbar ({code})",
 			"liveRecording": "Aufnahme {time}",
 			"liveFailed": "Beendet, nichts heruntergeladen",
 			"liveInterrupted": "Aufnahme unterbrochen",
