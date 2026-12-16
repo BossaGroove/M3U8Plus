@@ -37,6 +37,15 @@ export function isFinished(task: VideoTask): boolean {
 	return task.status.key === 'done'
 }
 
+/**
+ * What "Clear Finished Tasks" removes: finished with their video, and the ended ones nothing more can come of: a
+ * recording that saved nothing, and a download done without ffmpeg (its segments stay in its folder). Failures stay,
+ * to be retried or deleted (owner, 2026-12-16; D57).
+ */
+export function isClearable(task: VideoTask): boolean {
+	return task.status.key === 'done' || task.status.key === 'liveFailed' || task.status.key === 'doneNoFfmpeg'
+}
+
 /** An on-demand task whose segments may still be in its folder: deleting it asks whether to remove them. */
 export function isUnfinishedVod(task: VideoTask): boolean {
 	const key = task.status.key

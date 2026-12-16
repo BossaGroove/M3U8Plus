@@ -2,7 +2,7 @@
 import { Close, Delete, RefreshRight, Tickets, VideoPause, VideoPlay } from '@element-plus/icons-vue'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { urlProblem } from '../../../shared/batch'
-import { canRetry, canStart, canStop, isFinished, isUnfinishedVod } from '../../../shared/tasks'
+import { canRetry, canStart, canStop, isClearable, isUnfinishedVod } from '../../../shared/tasks'
 import type { VideoTask } from '../../../shared/types'
 import { api } from '../api'
 import { useConfig } from '../composables/useConfig'
@@ -24,7 +24,7 @@ const t = useT()
 const { tasks, selected, focused, selectedTasks, focusedTask, clearFinished, removeMany, act, selectOnly, toggle, selectRange, selectAll, clearSelection, onAdded } =
 	useTasks()
 const { activeTab, requireSaveDir } = useConfig()
-const finishedCount = computed(() => tasks.value.filter(isFinished).length)
+const finishedCount = computed(() => tasks.value.filter(isClearable).length)
 const startable = computed(() => selectedTasks.value.filter(canStart).length)
 const stoppable = computed(() => selectedTasks.value.filter(canStop).length)
 const retryable = computed(() => selectedTasks.value.filter(canRetry).length)

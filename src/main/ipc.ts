@@ -11,7 +11,7 @@ import { fileNameProblem, nameKey, normalizeFileName } from '../shared/fileName'
 import { normalizeProxy } from '../shared/proxy'
 import { isLanguageSetting, type LanguageSetting, type Locale } from '../shared/i18n'
 import { isQuality } from '../shared/quality'
-import { canEdit, canRetry, canStart, canStop, isFinished } from '../shared/tasks'
+import { canEdit, canRetry, canStart, canStop, isClearable } from '../shared/tasks'
 import { resolveFfmpegPath } from './ffmpeg'
 import { isCertificateCode, setAllowInvalidCertificates, setProxy, setRequestTimeout } from './http'
 import { currentLocale, systemLocale, t } from './i18n'
@@ -445,7 +445,7 @@ export function registerIpcHandlers(onLanguageChange: (language: LanguageSetting
 	// Only tasks that finished with their video. Anything still recording, downloading or queued is
 	// left alone whatever its status says, so nothing keeps running after its row is gone. Files stay.
 	handle('tasks:clear-finished', () =>
-		removeTasks((task) => isFinished(task) && !running.get(task.id) && !isDownloadActive(task.id)).map((task) => task.id)
+		removeTasks((task) => isClearable(task) && !running.get(task.id) && !isDownloadActive(task.id)).map((task) => task.id)
 	)
 
 	handle('config:get', () => currentConfig())
