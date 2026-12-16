@@ -19,6 +19,8 @@
 	--row-focused: #cfdfec;
 	--bar-active: var(--el-color-primary);
 	--bar-done: #6f9bbf;
+	/* Keyboard focus outlines. */
+	--focus-ring: var(--el-color-primary);
 }
 
 /* Dark theme (Settings → Theme): Element Plus's dark palette (element-plus/theme-chalk/dark) plus these. */
@@ -38,6 +40,7 @@ html.dark {
 	--row-focused: #243a4d;
 	--bar-active: var(--brand-text);
 	--bar-done: #4f7493;
+	--focus-ring: var(--brand-text);
 	--el-checkbox-checked-text-color: var(--brand-text);
 }
 
@@ -45,6 +48,23 @@ html.dark {
 html.dark .el-radio__input.is-checked + .el-radio__label,
 html.dark .el-select-dropdown__item.is-selected {
 	color: var(--brand-text);
+}
+
+/* Dark theme: plain primary buttons (the bulk Start / Stop / Retry) draw text and border in the navy, and disabled
+   ones in a darker step of it, so enabled looked disabled (U11): the light tint instead, dimmed when disabled. */
+html.dark .el-button--primary.is-plain {
+	--el-button-text-color: var(--brand-text);
+	--el-button-border-color: color-mix(in srgb, var(--brand-text) 55%, transparent);
+}
+
+html.dark .el-button--primary.is-plain.is-disabled {
+	color: color-mix(in srgb, var(--brand-text) 40%, transparent);
+	border-color: color-mix(in srgb, var(--brand-text) 20%, transparent);
+}
+
+/* Dark theme: buttons' keyboard focus outline is a dark navy step by default. */
+html.dark .el-button {
+	--el-button-outline-color: var(--focus-ring);
 }
 
 *,
@@ -262,7 +282,7 @@ html[data-platform='win32'] .app-header {
 }
 
 .task-list:focus-visible .item.focused {
-	outline: 2px solid var(--el-color-primary);
+	outline: 2px solid var(--focus-ring);
 	outline-offset: -2px;
 }
 
@@ -377,7 +397,7 @@ html[data-platform='win32'] .app-header {
 }
 
 .details-resize:focus-visible::after {
-	background: var(--el-color-primary);
+	background: var(--focus-ring);
 }
 
 .details-head {
@@ -418,7 +438,7 @@ html[data-platform='win32'] .app-header {
 }
 
 .details-tab:focus-visible {
-	outline: 2px solid var(--el-color-primary);
+	outline: 2px solid var(--focus-ring);
 	outline-offset: -2px;
 }
 
