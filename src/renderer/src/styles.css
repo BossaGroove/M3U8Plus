@@ -637,6 +637,24 @@ html[data-platform='win32'] .app-header {
 	min-width: 0;
 }
 
+/* A value that can't be saved (the HTTP proxy): said under the field, as Element Plus's form errors are. */
+.settings-tab .row-error {
+	margin-top: 4px;
+	color: var(--el-color-danger);
+	font-size: 12px;
+	line-height: 1.4;
+}
+
+/* The label stays level with the field when the error line below it makes the row taller. */
+.settings-tab .proxy-label {
+	align-self: start;
+	line-height: 32px;
+}
+
+.settings-tab .is-invalid .el-input__wrapper {
+	box-shadow: 0 0 0 1px var(--el-color-danger) inset;
+}
+
 .settings-tab .count-input {
 	flex: none;
 	width: 120px;

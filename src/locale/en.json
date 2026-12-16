@@ -217,6 +217,7 @@
 		"segmentRetriesHint": "How many times a failing segment is retried before the download stops as failed.",
 		"proxy": "HTTP Proxy",
 		"proxyPlaceholder": "Enter an HTTP proxy (e.g. http://127.0.0.1:7890)",
+		"proxyInvalid": "Not an HTTP proxy address (e.g. http://127.0.0.1:7890)",
 		"allowInvalidCertificates": "Allow Invalid Certificates",
 		"allowInvalidCertificatesHint": "Download from HTTPS servers whose certificate is invalid (expired, self-signed, wrong host). Others on the network could then read or change what you download: only for servers you trust.",
 		"logs": "Logs",

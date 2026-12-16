@@ -14,6 +14,7 @@ import {
 	isTheme,
 	type Theme
 } from '../shared/types'
+import { normalizeProxy } from '../shared/proxy'
 import { isQuality, type Quality } from '../shared/quality'
 import { setAsideDamaged } from './recovery'
 
@@ -132,4 +133,13 @@ export function getSegmentTimeout(): number {
 export function getSegmentRetries(): number {
 	const value = settings.get('segmentRetries')
 	return isSegmentRetries(value) ? value : SEGMENT_RETRIES.default
+}
+
+/**
+ * The HTTP proxy to use, '' for none: the saved value read as the window reads it ("host:port" is http://), so a
+ * value saved by 1.0.0 or edited by hand can't break the launch (D34); one that can't be a proxy is not used.
+ */
+export function getProxy(): string {
+	const saved: unknown = settings.get('config_proxy')
+	return (typeof saved === 'string' && normalizeProxy(saved)) || ''
 }

@@ -1,6 +1,7 @@
 import { ElMessage } from 'element-plus'
 import { reactive, ref } from 'vue'
 import { BASE_LOCALE } from '../../../shared/i18n'
+import { normalizeProxy } from '../../../shared/proxy'
 import {
 	CONCURRENT_DOWNLOADS,
 	CONNECTIONS_PER_DOWNLOAD,
@@ -60,8 +61,12 @@ export function useConfig() {
 		if (updated) Object.assign(config, updated)
 	}
 
-	async function saveProxy(): Promise<void> {
-		await api.invoke('config:set-proxy', config.config_proxy ?? '')
+	/** Saves the proxy ("host:port" gets http://); false, saving nothing, when it can't be an HTTP proxy (D34). */
+	async function saveProxy(): Promise<boolean> {
+		const proxy = normalizeProxy(config.config_proxy ?? '')
+		if (proxy === null) return false
+		config.config_proxy = proxy
+		return (await api.invoke('config:set-proxy', proxy)) !== null
 	}
 
 	async function saveStartImmediately(): Promise<void> {

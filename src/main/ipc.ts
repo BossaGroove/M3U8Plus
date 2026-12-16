@@ -8,6 +8,7 @@ import { checkEntries } from '../shared/batch'
 import { fileUrlFromPath } from '../shared/fileUrl'
 import { isCustomKey, normalizeCustomKey } from '../shared/customKey'
 import { fileNameProblem, nameKey, normalizeFileName } from '../shared/fileName'
+import { normalizeProxy } from '../shared/proxy'
 import { isLanguageSetting, type LanguageSetting, type Locale } from '../shared/i18n'
 import { isQuality } from '../shared/quality'
 import { canEdit, canRetry, canStart, canStop, isFinished } from '../shared/tasks'
@@ -460,11 +461,15 @@ export function registerIpcHandlers(onLanguageChange: (language: LanguageSetting
 		return setUpdateSetting('updateBeta', on)
 	})
 
+	// Saved as it will be used ("host:port" gets http://); text that can't be a proxy is never saved (D34).
 	handle('config:set-proxy', (_event, proxy) => {
 		assertString(proxy, 'proxy')
-		settings.set('config_proxy', proxy)
-		setProxy(proxy)
-		applyUpdaterProxy(proxy)
+		const normalized = normalizeProxy(proxy)
+		if (normalized === null) return null
+		settings.set('config_proxy', normalized)
+		setProxy(normalized)
+		applyUpdaterProxy(normalized)
+		return normalized
 	})
 
 	handle('config:set-start-immediately', (_event, start) => {

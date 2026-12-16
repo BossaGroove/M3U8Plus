@@ -3,6 +3,7 @@ import { pipeline } from 'node:stream/promises'
 import got, { HTTPError, RequestError, type Agents, type OptionsInit, type Response } from 'got'
 import { HttpProxyAgent, HttpsProxyAgent } from 'hpagent'
 import type { CookieJar } from 'tough-cookie'
+import { logger } from './logger'
 
 /**
  * "Segment Timeout": a request fails when no data arrives for this long, while
@@ -52,7 +53,14 @@ export function setProxy(proxy: string | undefined): void {
 		scheduling: 'lifo' as const,
 		proxy
 	}
-	agents = { http: new HttpProxyAgent(options), https: new HttpsProxyAgent(options) }
+	try {
+		agents = { http: new HttpProxyAgent(options), https: new HttpsProxyAgent(options) }
+	} catch (error) {
+		// Never fatal (D34: a throw here at launch skipped restoring tasks and the updater). The value isn't logged:
+		// it may hold a password.
+		logger.error(`the HTTP proxy can't be used (${error instanceof Error ? error.message : String(error)}); downloading directly`)
+		agents = undefined
+	}
 }
 
 /**

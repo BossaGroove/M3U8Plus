@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { FolderOpened, View } from '@element-plus/icons-vue'
-import { computed, onMounted } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { LOCALE_NAMES, LOCALES } from '../../../shared/i18n'
 import { QUALITIES } from '../../../shared/quality'
 import { CONCURRENT_DOWNLOADS, CONNECTIONS_PER_DOWNLOAD, SEGMENT_RETRIES, SEGMENT_TIMEOUT, THEMES } from '../../../shared/types'
@@ -13,6 +13,11 @@ import SettingLabel from './SettingLabel.vue'
 
 const t = useT()
 const { config, chooseSaveDir, saveProxy, saveStartImmediately, saveAllowInvalidCertificates, saveLanguage, saveTheme, saveQuality, saveMaxDownloads, saveConnections, saveSegmentTimeout, saveSegmentRetries } = useConfig()
+/** The proxy field holds text that can't be an HTTP proxy: said under it, and not saved (D34). */
+const proxyInvalid = ref(false)
+async function onProxyChange(): Promise<void> {
+	proxyInvalid.value = !(await saveProxy())
+}
 const updates = useUpdates()
 const update = updates.state
 
@@ -139,9 +144,12 @@ const notes = computed(() => (update.version ? whatsNew(update.version) : []))
 			</div>
 		</div>
 		<div class="form-row">
-			<SettingLabel :label="t('settings.proxy')" />
+			<SettingLabel :label="t('settings.proxy')" class="proxy-label" />
 			<div class="row-body">
-				<el-input v-model="config.config_proxy" class="row-field" :placeholder="t('settings.proxyPlaceholder')" @change="saveProxy" />
+				<div class="row-field">
+					<el-input v-model="config.config_proxy" class="proxy-input" :class="{ 'is-invalid': proxyInvalid }" :placeholder="t('settings.proxyPlaceholder')" @input="proxyInvalid = false" @change="onProxyChange" />
+					<div v-if="proxyInvalid" class="row-error proxy-error">{{ t('settings.proxyInvalid') }}</div>
+				</div>
 			</div>
 		</div>
 		<div class="form-row">

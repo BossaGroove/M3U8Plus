@@ -8,7 +8,7 @@ import { registerIpcHandlers } from './ipc'
 import { logger } from './logger'
 import { installAppMenu } from './menu'
 import { handleMediaScheme, registerMediaScheme } from './media'
-import { getSegmentTimeout, getTheme, settings } from './settings'
+import { getProxy, getSegmentTimeout, getTheme, settings } from './settings'
 import { getTasks, loadTasks } from './tasks/state'
 import { restoreTasks } from './tasks/vod'
 import { applyTheme, broadcast, createMainWindow, focusMainWindow, getMainWindow, showMainWindow } from './windows'
@@ -85,7 +85,7 @@ function start(): void {
 		handleMediaScheme()
 		createMainWindow()
 		loadTasks()
-		setProxy(settings.get('config_proxy'))
+		setProxy(getProxy())
 		setAllowInvalidCertificates(settings.get('allowInvalidCertificates') === true)
 		setRequestTimeout(getSegmentTimeout())
 		// After the proxy is set: waiting tasks carry on; interrupted ones become Paused.

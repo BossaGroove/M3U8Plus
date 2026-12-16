@@ -217,6 +217,7 @@
 		"segmentRetriesHint": "失败的片段最多重试的次数，之后下载以失败结束。",
 		"proxy": "HTTP代理",
 		"proxyPlaceholder": "请输入HTTP代理（如：http://127.0.0.1:7890）",
+		"proxyInvalid": "不是HTTP代理地址（如：http://127.0.0.1:7890）",
 		"allowInvalidCertificates": "允许无效证书",
 		"allowInvalidCertificatesHint": "从证书无效（已过期、自签名、主机不匹配）的 HTTPS 服务器下载。网络上的其他人可能因此读取或篡改下载内容，仅用于信任的服务器。",
 		"logs": "日志",

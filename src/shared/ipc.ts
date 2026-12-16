@@ -36,7 +36,7 @@ export interface InvokeChannels {
 	/** Plays a finished task's video with the system's default player; false if it has none. */
 	'tasks:play': [[id: number], boolean]
 	'config:get': [[], ConfigDirReply]
-	'config:set-proxy': [[proxy: string], void]
+	'config:set-proxy': [[proxy: string], string | null]
 	'config:set-allow-invalid-certificates': [[allow: boolean], boolean]
 	'config:set-start-immediately': [[start: boolean], boolean]
 	/** Saves the language choice, applies it everywhere (also broadcast as locale-changed). */

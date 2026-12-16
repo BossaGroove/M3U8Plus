@@ -4,7 +4,7 @@ import electronUpdater from 'electron-updater'
 import type { ProgressInfo, UpdateInfo } from 'electron-updater'
 import type { UpdateState, UpdateStatus, UpdateTrigger } from '../shared/types'
 import { logger } from './logger'
-import { settings } from './settings'
+import { getProxy, settings } from './settings'
 import { testBackground } from './testMode'
 import { formatDateTime } from './util'
 import { broadcast, showMainWindow } from './windows'
@@ -157,7 +157,7 @@ export function applyUpdaterProxy(proxy: string): void {
 export function startUpdater(): void {
 	if (!supported) return
 	configure()
-	applyUpdaterProxy(settings.get('config_proxy'))
+	applyUpdaterProxy(getProxy())
 	const autoCheck = (): void => {
 		if (settings.get('updateAutoCheck') !== false) checkForUpdates('auto')
 	}
