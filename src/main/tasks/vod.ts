@@ -16,7 +16,7 @@ import { EncryptionError, loadMediaPlaylist, loadPlaylist, PlaylistError, varian
 import { dequeue, enqueue, isQueued } from './queue'
 import { fetchInit, initPath, initRefusal, initSections } from './init'
 import { SegmentJob } from './segment'
-import { addTask, nextTaskId, saveTasks } from './state'
+import { addTask, getTasks, nextTaskId, saveTasks } from './state'
 import { defaultFileName, taskDir, videoName } from './taskDir'
 
 /** An on-demand download that holds a queue slot. */
@@ -124,15 +124,33 @@ export function requeue(video: VideoTask, front = false): boolean {
  * is already waiting.
  */
 export function resumeDownload(video: VideoTask): boolean {
-	if (isQueued(video.id)) return false
+	if (isQueued(video.id) || pendingResumes.has(video.id)) return false
 	const previous = active.get(video.id)
 	if (previous) {
 		video.status = { key: 'queued' }
 		sendToRenderer('task-notify-update', video)
-		void previous.finished.then(() => requeue(video, true))
+		const pending = { cancelled: false }
+		pendingResumes.set(video.id, pending)
+		void previous.finished.then(() => {
+			if (pendingResumes.get(video.id) === pending) pendingResumes.delete(video.id)
+			// Not when Stop or Delete came meanwhile, or the task is gone (D55: it started anyway, a Delete's with no row).
+			if (!pending.cancelled && getTasks().includes(video)) requeue(video, true)
+		})
 		return true
 	}
 	requeue(video, true)
+	return true
+}
+
+/** Resumes waiting for the task's previous run to wind down (see resumeDownload); Stop and Delete cancel them. */
+const pendingResumes = new Map<number, { cancelled: boolean }>()
+
+/** Cancels a resume waiting for the previous run; true if there was one. */
+function cancelPendingResume(id: number): boolean {
+	const pending = pendingResumes.get(id)
+	if (!pending) return false
+	pending.cancelled = true
+	pendingResumes.delete(id)
 	return true
 }
 
@@ -142,6 +160,11 @@ export function resumeDownload(video: VideoTask): boolean {
  * segments stay in the folder. Returns false if the task isn't waiting or running.
  */
 export function pauseDownload(video: VideoTask): boolean {
+	// Retried a moment ago, its previous run still winding down: it doesn't start after all (D55).
+	if (cancelPendingResume(video.id)) {
+		markPaused(video)
+		return true
+	}
 	if (dequeue(video.id).length) {
 		markPaused(video)
 		return true
@@ -154,6 +177,7 @@ export function pauseDownload(video: VideoTask): boolean {
 
 /** Stops a VOD task for good (delete): leaves the queue, aborts, and resolves once the run has ended. */
 export async function cancelDownload(id: number): Promise<void> {
+	cancelPendingResume(id)
 	dequeue(id)
 	const download = active.get(id)
 	if (!download) return
