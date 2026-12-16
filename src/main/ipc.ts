@@ -23,7 +23,7 @@ import { getConnectionsPerDownload, getDefaultQuality, getLanguage, getMaxConcur
 import { addDefaultOriginReferer, parseHeaders } from './tasks/headers'
 import { startDownloadLive, stopRecording } from './tasks/live'
 import { isMergeOutput, mergeTsFiles } from './tasks/merge'
-import { EncryptionError, isVodPlaylist, loadPlaylist, PlaylistError, variantQuality } from './tasks/playlist'
+import { EncryptionError, isVodPlaylist, loadPlaylist, PlaylistError, VariantMismatch, variantQuality } from './tasks/playlist'
 import { pumpQueue } from './tasks/queue'
 import { getTasks, removeTask, removeTasks, running, saveTasks } from './tasks/state'
 import { defaultFileName, nameClash, taskDir, videoName } from './tasks/taskDir'
@@ -390,8 +390,15 @@ export function registerIpcHandlers(onLanguageChange: (language: LanguageSetting
 
 		let loaded: Awaited<ReturnType<typeof loadPlaylist>>
 		try {
-			loaded = await loadPlaylist(url, headers, { quality: getDefaultQuality(), jar: new CookieJar(), ...(task.quality ? { match: task.quality } : {}) })
+			loaded = await loadPlaylist(url, headers, { quality: getDefaultQuality(), jar: new CookieJar(), requireMatch: true, ...(task.quality ? { match: task.quality } : {}) })
 		} catch (error) {
+			// Only the quality it started with: another one's segments would mix with those on disk; to change quality,
+			// the user deletes the download and adds the link again (D43, owner).
+			if (error instanceof VariantMismatch) {
+				const q = error.quality
+				const quality = q?.width && q.height ? `${q.width}×${q.height}` : q?.bandwidth ? `${(q.bandwidth / 1_000_000).toFixed(1)} Mbps` : ''
+				return quality ? { code: -1, messageKey: 'editOtherQuality', params: { quality } } : { code: -1, messageKey: 'editNotFromMaster' }
+			}
 			return playlistRefusal(error)
 		}
 		if (!loaded.manifest.segments.length && loaded.variants?.length) return { code: 1, playlists: loaded.variants, preferred: loaded.preferred }

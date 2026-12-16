@@ -134,6 +134,8 @@
 		"batchAddedNotStarted": "Stapel zur Liste hinzugefügt",
 		"editSaved": "Download aktualisiert: „Starten“ oder „Erneut versuchen“ macht mit den vorhandenen Segmenten weiter",
 		"editMismatch": "Die neue Quelle ist nicht dasselbe Video: {now} Segmente, {nowDuration}; dieser Download hat {was} Segmente, {wasDuration}",
+		"editOtherQuality": "Dieser Link bietet die Qualität dieses Downloads ({quality}) nicht an. Für eine andere Qualität den Download löschen und den Link neu hinzufügen.",
+		"editNotFromMaster": "Dieser Download stammt aus der Playlist einer einzelnen Qualität; eine Master-Playlist kann sie nicht ersetzen. Zum Wählen einer Qualität den Download löschen und den Link neu hinzufügen.",
 		"editRunning": "Download vor dem Bearbeiten stoppen",
 		"editGone": "Diesen Download gibt es nicht mehr"
 	},

@@ -134,6 +134,8 @@
 		"batchAddedNotStarted": "Batch added to the list.",
 		"editSaved": "Download updated: Start or Retry carries on with the segments it has",
 		"editMismatch": "The new source isn't the same video: {now} segments, {nowDuration}; this download has {was} segments, {wasDuration}",
+		"editOtherQuality": "This link doesn't offer the quality this download uses ({quality}). For another quality, delete the download and add the link again.",
+		"editNotFromMaster": "This download came from one quality's playlist, so a master playlist can't replace it. Delete the download and add the link again to choose a quality.",
 		"editRunning": "Stop the download before editing it",
 		"editGone": "This download no longer exists"
 	},

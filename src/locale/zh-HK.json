@@ -134,6 +134,8 @@
 		"batchAddedNotStarted": "批量加入成功，已加入清單",
 		"editSaved": "已更新下載：按「開始」或「重試」會沿用已下載的片段繼續",
 		"editMismatch": "新來源不是同一段影片：{now} 個片段，時長 {nowDuration}；這個下載有 {was} 個片段，時長 {wasDuration}",
+		"editOtherQuality": "這個連結沒有此下載使用的畫質（{quality}）。如要其他畫質，請刪除此下載，再重新加入連結。",
+		"editNotFromMaster": "此下載來自單一畫質的播放清單，不能改用主播放清單。請刪除此下載，再重新加入連結以選擇畫質。",
 		"editRunning": "請先停止下載再編輯",
 		"editGone": "這個下載已不存在"
 	},

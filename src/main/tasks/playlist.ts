@@ -80,6 +80,28 @@ export interface LoadOptions {
 	match?: VideoTask['quality']
 	/** Ends the requests (Stop, Delete) at once (D44: they ran to their end, retries and Retry-After included). */
 	signal?: AbortSignal
+	/**
+	 * Edit: a master playlist must offer exactly `match` (the quality the download started with), else VariantMismatch;
+	 * none is picked instead, and a local master is matched too rather than offered for picking (D43).
+	 */
+	requireMatch?: boolean
+}
+
+/**
+ * Edit: the new master playlist doesn't offer the download's quality, or the download has none to match (it came from
+ * one quality's playlist). Another quality's segments would mix with the ones on disk (D43).
+ */
+export class VariantMismatch extends Error {
+	constructor(readonly quality?: VideoTask['quality']) {
+		super('the master playlist has no variant matching the download')
+	}
+}
+
+/** The variant Edit must take: the one matching `match`, or VariantMismatch. */
+function requiredVariant<T extends { attributes: Record<string, unknown> }>(variants: readonly T[], match: VideoTask['quality'] | undefined): T {
+	const variant = match ? matchVariant(variants, match) : undefined
+	if (!variant) throw new VariantMismatch(match)
+	return variant
 }
 
 export interface LoadedPlaylist {
@@ -191,6 +213,11 @@ export async function loadPlaylist(src: string, headers: Record<string, string>,
 		const manifest = parsePlaylist(fs.readFileSync(pathFromFileUrl(src), 'utf8'))
 		if (manifest.segments.length || !manifest.playlists?.length) return { url: src, manifest }
 		const variants = manifest.playlists.map((playlist) => ({ uri: resolveVariant(playlist.uri, src), attributes: playlist.attributes as Record<string, unknown> }))
+		if (options.requireMatch) {
+			const variant = requiredVariant(variants, options.match)
+			const loaded = await loadPlaylist(variant.uri, headers, { ...options, requireMatch: false })
+			return { ...loaded, masterUrl: src, variant: variant as PlaylistVariant }
+		}
 		return { url: src, manifest, variants, preferred: ((options.match && matchVariant(variants, options.match)) ?? pickVariant(variants, options.quality))?.uri }
 	}
 
@@ -228,7 +255,7 @@ export async function loadPlaylist(src: string, headers: Record<string, string>,
 	let audioUrl: string | undefined
 	for (let hops = 0; !manifest.segments.length && manifest.playlists?.length && hops < MAX_VARIANT_HOPS; hops++) {
 		const variants = manifest.playlists as PlaylistVariant[]
-		const variant = (options.match && matchVariant(variants, options.match)) ?? pickVariant(variants, options.quality)
+		const variant = options.requireMatch ? requiredVariant(variants, options.match) : ((options.match && matchVariant(variants, options.match)) ?? pickVariant(variants, options.quality))
 		if (!variant) break
 		chosen = variant
 		masterUrl ??= src
