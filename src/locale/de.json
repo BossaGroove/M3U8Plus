@@ -15,7 +15,7 @@
 		"settings": "Einstellungen"
 	},
 	"taskList": {
-		"newTask": "Neuer Download",
+		"newTask": "Neu",
 		"clearFinished": "Fertige entfernen ({count})",
 		"openFolder": "Ordner öffnen",
 		"delete": "Löschen",
