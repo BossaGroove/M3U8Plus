@@ -4,7 +4,8 @@
 	},
 	"common": {
 		"notice": "提示",
-		"ok": "確定"
+		"ok": "確定",
+		"cancel": "取消"
 	},
 	"tabs": {
 		"download": "M3U8 影片下載",
@@ -379,6 +380,8 @@
 		"skip": "略過此版本",
 		"later": "稍後",
 		"install": "安裝並重新啟動",
+		"runningStop": "有 {count} 個下載正在進行，將會停止。重新啟動後可以再次開始。",
+		"runningStopLive": "有 {count} 個下載正在進行，將會停止。直播錄製會結束；其他下載可在重新啟動後再次開始。",
 		"downloading": "正在下載… {percent}%",
 		"upToDate": "M3U8 Plus {version} 已是最新版本。",
 		"failed": "無法檢查更新，詳情請查看記錄。",

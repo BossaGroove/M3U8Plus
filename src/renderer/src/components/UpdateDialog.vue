@@ -45,9 +45,9 @@ onMounted(() => {
 })
 onUnmounted(() => stop?.())
 
-function onInstall(): void {
+async function onInstall(): Promise<void> {
 	installing.value = true
-	void install()
+	if (!(await install())) installing.value = false
 }
 
 function onSkip(): void {

@@ -4,7 +4,8 @@
 	},
 	"common": {
 		"notice": "Hinweis",
-		"ok": "OK"
+		"ok": "OK",
+		"cancel": "Abbrechen"
 	},
 	"tabs": {
 		"download": "Downloads",
@@ -379,6 +380,8 @@
 		"skip": "Diese Version überspringen",
 		"later": "Später",
 		"install": "Installieren und neu starten",
+		"runningStop": "{count} Download läuft und wird gestoppt. Sie können ihn nach dem Neustart wieder starten. | {count} Downloads laufen und werden gestoppt. Sie können sie nach dem Neustart wieder starten.",
+		"runningStopLive": "{count} Download läuft und wird gestoppt. Live-Aufnahmen enden; andere Downloads können nach dem Neustart wieder gestartet werden. | {count} Downloads laufen und werden gestoppt. Live-Aufnahmen enden; andere Downloads können nach dem Neustart wieder gestartet werden.",
 		"downloading": "Wird geladen … {percent} %",
 		"upToDate": "M3U8 Plus {version} ist die neueste Version.",
 		"failed": "Updates konnten nicht geprüft werden. Details stehen im Protokoll.",

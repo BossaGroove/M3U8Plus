@@ -4,7 +4,8 @@
 	},
 	"common": {
 		"notice": "お知らせ",
-		"ok": "OK"
+		"ok": "OK",
+		"cancel": "キャンセル"
 	},
 	"tabs": {
 		"download": "M3U8 ダウンロード",
@@ -379,6 +380,8 @@
 		"skip": "このバージョンをスキップ",
 		"later": "あとで",
 		"install": "インストールして再起動",
+		"runningStop": "{count} 件のダウンロードが実行中で、停止します。再起動後にもう一度開始できます。",
+		"runningStopLive": "{count} 件のダウンロードが実行中で、停止します。ライブ録画は終了します。その他のダウンロードは再起動後にもう一度開始できます。",
 		"downloading": "ダウンロード中… {percent}%",
 		"upToDate": "M3U8 Plus {version} は最新バージョンです。",
 		"failed": "アップデートを確認できませんでした。詳細はログにあります。",
