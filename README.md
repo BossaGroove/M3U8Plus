@@ -62,7 +62,8 @@ each release, untested and unsigned. Automatic updates require the installer.
   Download, default 10) and are merged into MP4 without re-encoding.
 - **Live streams:** recorded to MP4 until stopped or until the stream ends.
 - **Download queue:** up to Simultaneous Downloads run at once (default 1); the
-  rest wait in order.
+  rest wait in order. Start All and Stop All act on every download; Force
+  Start (right-click) starts one now without raising the limit.
 - **Quality selection:** Settings → Default Quality: Always highest, 2160p,
   1080p, 720p or 480p. If the selected quality isn't offered, the next higher
   one is used, or the best available when none is higher.

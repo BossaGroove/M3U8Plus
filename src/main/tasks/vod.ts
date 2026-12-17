@@ -2,7 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import PQueue from 'p-queue'
 import { CookieJar } from 'tough-cookie'
-import { ACTIVE_VOD_STATUSES } from '../../shared/tasks'
+import { ACTIVE_VOD_STATUSES, canRetry, canStart } from '../../shared/tasks'
 import type { DownloadInput, VideoTask } from '../../shared/types'
 import { FfmpegProcess, resolveFfmpegPath } from '../ffmpeg'
 import { logger } from '../logger'
@@ -13,7 +13,7 @@ import { sendToRenderer } from '../windows'
 import { KeyStore } from './keys'
 import { RateMeter, VideoProgress } from './progress'
 import { EncryptionError, loadMediaPlaylist, loadPlaylist, PlaylistError, variantQuality } from './playlist'
-import { dequeue, enqueue, isQueued } from './queue'
+import { dequeue, enqueue, isQueued, startNow } from './queue'
 import { fetchInit, initPath, initRefusal, initSections, initsDiffer } from './init'
 import { SegmentJob } from './segment'
 import { addTask, getTasks, nextTaskId, saveTasks } from './state'
@@ -107,13 +107,13 @@ export function queueDownload(input: DownloadInput, start = true): boolean {
  * folder): a resumed or retried task goes to the front, a task still waiting
  * at the last quit to the back.
  */
-export function requeue(video: VideoTask, front = false): boolean {
+export function requeue(video: VideoTask, front = false, force = false): boolean {
 	if (video.status.key !== 'queued') {
 		video.status = { key: 'queued' }
 		sendToRenderer('task-notify-update', video)
 		saveTasks()
 	}
-	return enqueue(video, () => run(video), front)
+	return enqueue(video, () => run(video), front, force)
 }
 
 /**
@@ -123,27 +123,41 @@ export function requeue(video: VideoTask, front = false): boolean {
  * once that run has ended, so two runs never share a task. Returns false if it
  * is already waiting.
  */
-export function resumeDownload(video: VideoTask): boolean {
+export function resumeDownload(video: VideoTask, force = false): boolean {
 	if (isQueued(video.id) || pendingResumes.has(video.id)) return false
 	const previous = active.get(video.id)
 	if (previous) {
 		video.status = { key: 'queued' }
 		sendToRenderer('task-notify-update', video)
-		const pending = { cancelled: false }
+		const pending = { cancelled: false, force }
 		pendingResumes.set(video.id, pending)
 		void previous.finished.then(() => {
 			if (pendingResumes.get(video.id) === pending) pendingResumes.delete(video.id)
 			// Not when Stop or Delete came meanwhile, or the task is gone (D55: it started anyway, a Delete's with no row).
-			if (!pending.cancelled && getTasks().includes(video)) requeue(video, true)
+			if (!pending.cancelled && getTasks().includes(video)) requeue(video, true, pending.force)
 		})
 		return true
 	}
-	requeue(video, true)
+	requeue(video, true, force)
 	return true
 }
 
+/**
+ * Force Start: starts a waiting, paused, not started or failed task now, past the download limit (see startNow in
+ * queue.ts: the limit itself doesn't change). Returns false if there's nothing to start.
+ */
+export function forceStartDownload(video: VideoTask): boolean {
+	if (startNow(video.id)) return true
+	const pending = pendingResumes.get(video.id)
+	if (pending) {
+		pending.force = true
+		return true
+	}
+	return (canStart(video) || canRetry(video)) && resumeDownload(video, true)
+}
+
 /** Resumes waiting for the task's previous run to wind down (see resumeDownload); Stop and Delete cancel them. */
-const pendingResumes = new Map<number, { cancelled: boolean }>()
+const pendingResumes = new Map<number, { cancelled: boolean; force: boolean }>()
 
 /** Cancels a resume waiting for the previous run; true if there was one. */
 function cancelPendingResume(id: number): boolean {

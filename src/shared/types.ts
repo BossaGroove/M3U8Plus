@@ -129,7 +129,7 @@ export interface TaskDetails {
 }
 
 /** What the bulk buttons do to the selected tasks (tasks:act). */
-export type BulkAction = 'start' | 'stop' | 'retry'
+export type BulkAction = 'start' | 'stop' | 'retry' | 'force'
 
 /** What starts a new download. */
 export interface DownloadInput {

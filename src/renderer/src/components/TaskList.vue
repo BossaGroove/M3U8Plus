@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { Close, Delete, RefreshRight, Tickets, VideoPause, VideoPlay } from '@element-plus/icons-vue'
+import { ElMessageBox } from 'element-plus'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { urlProblem } from '../../../shared/batch'
-import { canEdit, canRetry, canStart, canStop, isClearable, isFinished, isUnfinishedVod, startOrStop } from '../../../shared/tasks'
+import { canEdit, canRetry, canStart, canStop, isClearable, isFinished, isRecording, isUnfinishedVod, startOrStop } from '../../../shared/tasks'
 import type { VideoTask } from '../../../shared/types'
 import { api } from '../api'
 import { useConfig } from '../composables/useConfig'
@@ -16,8 +17,9 @@ import TaskDetails from './TaskDetails.vue'
 
 /**
  * The download list: one row per task, oldest first. Click selects a row, ⌘-click or its checkbox adds or removes
- * one, ⇧-click selects a range; the selection gets Start / Stop / Retry / Delete next to Clear Finished Tasks,
- * and the details panel shows the row clicked last. Right-click shows the task menu (native, built by the main
+ * one, ⇧-click selects a range; while rows are selected the list's header becomes their bar (Start / Stop / Retry /
+ * Delete), so the toolbar never changes: New Download, Clear Finished Tasks, Start All, Stop All. The details panel
+ * shows the row clicked last. Right-click shows the task menu (native, built by the main
  * process: taskMenu.ts). Double-click and Enter start or stop (pause) a download; double-click on a finished one
  * shows its video in Finder (never plays it: that opened too easily). ⌘C copies the selection's links, ⌘E edits a
  * stopped one, ⌘⌫ deletes.
@@ -30,6 +32,8 @@ const finishedCount = computed(() => tasks.value.filter(isClearable).length)
 const startable = computed(() => selectedTasks.value.filter(canStart).length)
 const stoppable = computed(() => selectedTasks.value.filter(canStop).length)
 const retryable = computed(() => selectedTasks.value.filter(canRetry).length)
+const anyStartable = computed(() => tasks.value.some(canStart))
+const anyStoppable = computed(() => tasks.value.some(canStop))
 const allSelected = computed(() => tasks.value.length > 0 && selected.value.length === tasks.value.length)
 const someSelected = computed(() => selected.value.length > 0 && !allSelected.value)
 
@@ -56,6 +60,40 @@ function openEdit(task: VideoTask): void {
 }
 
 /** A dialog is open: New Download, Delete, or another tab's. */
+/** Start All: what Select All + Start does, the paused and not started downloads in list order, within the limit. */
+function startAll(): void {
+	void api.invoke(
+		'tasks:act',
+		tasks.value.map((task) => task.id),
+		'start'
+	)
+}
+
+/**
+ * Stop All: what Select All + Stop does, downloads pause and live recordings end. A recording can't record on once
+ * stopped, so with any running it asks first (owner, 2026-12-17).
+ */
+async function stopAll(): Promise<void> {
+	const recordings = tasks.value.filter(isRecording).length
+	if (recordings) {
+		const go = await ElMessageBox.confirm(t('taskList.stopAllLive', recordings), t('taskList.stopAll'), {
+			confirmButtonText: t('taskList.stopAll'),
+			cancelButtonText: t('common.cancel'),
+			customClass: 'stop-all-confirm',
+			type: 'warning'
+		}).then(
+			() => true,
+			() => false
+		)
+		if (!go) return
+	}
+	void api.invoke(
+		'tasks:act',
+		tasks.value.map((task) => task.id),
+		'stop'
+	)
+}
+
 function dialogOpen(): boolean {
 	return dialogVisible.value || [...document.querySelectorAll<HTMLElement>('.el-overlay')].some((overlay) => overlay.style.display !== 'none')
 }
@@ -218,25 +256,8 @@ onBeforeUnmount(stopWatchingAdds)
 			<el-button class="clear-finished" :icon="Tickets" :disabled="finishedCount === 0" @click="clearFinished">
 				{{ t('taskList.clearFinished', { count: finishedCount }) }}
 			</el-button>
-			<template v-if="selectedTasks.length">
-				<span class="toolbar-divider" aria-hidden="true"></span>
-				<span class="selection-count">
-					{{ t('taskList.selected', { count: selectedTasks.length }) }}
-					<el-button class="clear-selection" text circle size="small" :icon="Close" :aria-label="t('taskList.clearSelection')" @click="clearSelection" />
-				</span>
-				<el-button class="bulk-start" type="primary" plain :icon="VideoPlay" :disabled="!startable" @click="act('start')">
-					{{ t('taskList.start') }}<span class="bulk-count">{{ startable }}</span>
-				</el-button>
-				<el-button class="bulk-stop" type="primary" plain :icon="VideoPause" :disabled="!stoppable" @click="act('stop')">
-					{{ t('taskList.stop') }}<span class="bulk-count">{{ stoppable }}</span>
-				</el-button>
-				<el-button class="bulk-retry" type="primary" plain :icon="RefreshRight" :disabled="!retryable" @click="act('retry')">
-					{{ t('taskList.retry') }}<span class="bulk-count">{{ retryable }}</span>
-				</el-button>
-				<el-button class="bulk-delete" type="danger" plain :icon="Delete" @click="askDelete()">
-					{{ t('taskList.delete') }}<span class="bulk-count">{{ selectedTasks.length }}</span>
-				</el-button>
-			</template>
+			<el-button class="start-all" :icon="VideoPlay" :disabled="!anyStartable" @click="startAll">{{ t('taskList.startAll') }}</el-button>
+			<el-button class="stop-all" :icon="VideoPause" :disabled="!anyStoppable" @click="stopAll">{{ t('taskList.stopAll') }}</el-button>
 		</div>
 		<div class="task-table">
 			<div class="task-head">
@@ -250,12 +271,32 @@ onBeforeUnmount(stopWatchingAdds)
 						@change="toggleAll"
 					/>
 				</span>
-				<span>{{ t('taskList.columns.name') }}</span>
-				<span>{{ t('taskList.columns.progress') }}</span>
-				<span>{{ t('taskList.columns.status') }}</span>
-				<span>{{ t('taskList.columns.speed') }}</span>
-				<span>{{ t('taskList.columns.timeLeft') }}</span>
-				<span>{{ t('taskList.columns.added') }}</span>
+				<div v-if="selectedTasks.length" class="selection-bar">
+					<span class="selection-count">
+						{{ t('taskList.selected', { count: selectedTasks.length }) }}
+						<el-button class="clear-selection" text circle size="small" :icon="Close" :aria-label="t('taskList.clearSelection')" @click="clearSelection" />
+					</span>
+					<el-button class="bulk-start" type="primary" plain size="small" :icon="VideoPlay" :disabled="!startable" @click="act('start')">
+						{{ t('taskList.start') }}<span class="bulk-count">{{ startable }}</span>
+					</el-button>
+					<el-button class="bulk-stop" type="primary" plain size="small" :icon="VideoPause" :disabled="!stoppable" @click="act('stop')">
+						{{ t('taskList.stop') }}<span class="bulk-count">{{ stoppable }}</span>
+					</el-button>
+					<el-button class="bulk-retry" type="primary" plain size="small" :icon="RefreshRight" :disabled="!retryable" @click="act('retry')">
+						{{ t('taskList.retry') }}<span class="bulk-count">{{ retryable }}</span>
+					</el-button>
+					<el-button class="bulk-delete" type="danger" plain size="small" :icon="Delete" @click="askDelete()">
+						{{ t('taskList.delete') }}<span class="bulk-count">{{ selectedTasks.length }}</span>
+					</el-button>
+				</div>
+				<template v-else>
+					<span>{{ t('taskList.columns.name') }}</span>
+					<span>{{ t('taskList.columns.progress') }}</span>
+					<span>{{ t('taskList.columns.status') }}</span>
+					<span>{{ t('taskList.columns.speed') }}</span>
+					<span>{{ t('taskList.columns.timeLeft') }}</span>
+					<span>{{ t('taskList.columns.added') }}</span>
+				</template>
 			</div>
 			<ul
 				ref="list"

@@ -196,11 +196,17 @@ html[data-platform='win32'] .app-header {
 	margin-left: 0;
 }
 
-.toolbar-divider {
-	width: 1px;
-	height: 22px;
-	margin: 0 4px;
-	background: var(--el-border-color);
+/* While rows are selected, the list's header holds their actions instead of the column titles (the toolbar stays). */
+.selection-bar {
+	grid-column: 2 / -1;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+}
+
+.selection-bar .el-button + .el-button {
+	margin-left: 0;
 }
 
 .selection-count {

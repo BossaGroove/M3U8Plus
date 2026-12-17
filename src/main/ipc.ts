@@ -11,7 +11,7 @@ import { fileNameProblem, nameKey, normalizeFileName } from '../shared/fileName'
 import { normalizeProxy } from '../shared/proxy'
 import { isLanguageSetting, type LanguageSetting, type Locale } from '../shared/i18n'
 import { isQuality } from '../shared/quality'
-import { canEdit, canRetry, canStart, canStop, isClearable, taskLink } from '../shared/tasks'
+import { canEdit, canForceStart, canRetry, canStart, canStop, isClearable, taskLink } from '../shared/tasks'
 import { resolveFfmpegPath } from './ffmpeg'
 import { isCertificateCode, setAllowInvalidCertificates, setProxy, setRequestTimeout } from './http'
 import { currentLocale, systemLocale, t } from './i18n'
@@ -28,7 +28,7 @@ import { pumpQueue } from './tasks/queue'
 import { getTasks, removeTask, removeTasks, running, saveTasks } from './tasks/state'
 import { defaultFileName, nameClash, taskDir, videoName } from './tasks/taskDir'
 import { taskDetails } from './tasks/details'
-import { applyConnectionsPerDownload, cancelDownload, deleteTaskFiles, isDownloadActive, pauseDownload, queueDownload, resumeDownload } from './tasks/vod'
+import { applyConnectionsPerDownload, cancelDownload, deleteTaskFiles, forceStartDownload, isDownloadActive, pauseDownload, queueDownload, resumeDownload } from './tasks/vod'
 import { applyUpdaterProxy, checkForUpdates, installUpdate, setUpdateSetting, skipVersion, updateState } from './updater'
 import { copyText, playVideo, taskMenuTemplate } from './taskMenu'
 import { formatTime } from './util'
@@ -158,11 +158,18 @@ function stopTask(task: VideoTask): boolean {
 	return stopRecording(task.id)
 }
 
-/** A list of task ids (numbers), as the selection sends them. */
-/** Start / Stop / Retry for these tasks, where each applies (the toolbar and the task menu); returns the ids acted on. */
+/**
+ * Start / Stop / Retry / Force Start for these tasks, where each applies (the selection bar, Start All / Stop All
+ * and the task menu); returns the ids acted on.
+ */
 function actOn(ids: number[], action: BulkAction): number[] {
 	const chosen = getTasks().filter((task) => ids.includes(task.id))
-	return chosen.filter((task) => (action === 'stop' ? stopTask(task) : startTask(task, action))).map((task) => task.id)
+	const act = (task: VideoTask): boolean => {
+		if (action === 'stop') return stopTask(task)
+		if (action === 'force') return canForceStart(task) && forceStartDownload(task)
+		return startTask(task, action)
+	}
+	return chosen.filter(act).map((task) => task.id)
 }
 
 function assertIds(ids: unknown): asserts ids is number[] {
@@ -321,11 +328,12 @@ export function registerIpcHandlers(onLanguageChange: (language: LanguageSetting
 		return task?.isLiving && stopTask(task) ? task : null
 	})
 
-	// The selection's Start / Stop / Retry: applied to the tasks it suits, the rest are left alone. Returns the
-	// ids acted on. Resumed tasks go to the front of the queue in list order (see enqueue).
+	// The selection's Start / Stop / Retry / Force Start, and Start All / Stop All (every task's id): applied to the
+	// tasks each suits, the rest are left alone. Returns the ids acted on. Resumed tasks go to the front of the queue
+	// in list order (see enqueue).
 	handle('tasks:act', (_event, ids, action) => {
 		assertIds(ids)
-		if (action !== 'start' && action !== 'stop' && action !== 'retry') throw new TypeError('action must be start, stop or retry')
+		if (action !== 'start' && action !== 'stop' && action !== 'retry' && action !== 'force') throw new TypeError('action must be start, stop, retry or force')
 		return actOn(ids, action)
 	})
 

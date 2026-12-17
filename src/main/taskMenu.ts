@@ -1,6 +1,6 @@
 import fs from 'node:fs'
 import { clipboard, shell, type MenuItemConstructorOptions } from 'electron'
-import { canEdit, canRetry, canStart, canStop, isFinished, startOrStop, taskLink } from '../shared/tasks'
+import { canEdit, canForceStart, canRetry, canStart, canStop, isFinished, startOrStop, taskLink } from '../shared/tasks'
 import type { BulkAction, VideoTask } from '../shared/types'
 import { t } from './i18n'
 import { logger } from './logger'
@@ -17,9 +17,9 @@ export interface TaskMenuActions {
 /**
  * The right-click menu of the download list, for the tasks right-clicked (the selection, in list order). Like
  * Finder's, it shows only what applies (Apple: hide unavailable items in a context menu).
- * One task: Start / Stop / Retry; then Play and Show in Finder (finished, video still there), Edit… (stopped or
+ * One task: Start / Stop / Retry, Force Start; then Play and Show in Finder (finished, video still there), Edit… (stopped or
  * failed), Open Download Folder (unfinished, once its folder exists), Copy Link; then Delete….
- * Several: Start / Stop / Retry with how many each applies to, then Delete N Downloads….
+ * Several: Start / Stop / Retry / Force Start with how many each applies to, then Delete N Downloads….
  * Items show the list's shortcuts as a Mac app's menus do: ↩ where Enter does the same, ⌘E, ⌘C, ⌘⌫ (Delete on
  * Windows). The list handles the keys (TaskList.vue); here they are only shown, never registered.
  */
@@ -32,7 +32,9 @@ export function taskMenuTemplate(tasks: VideoTask[], actions: TaskMenuActions): 
 	const bulk: [BulkAction, (task: VideoTask) => boolean][] = [
 		['start', canStart],
 		['stop', canStop],
-		['retry', canRetry]
+		['retry', canRetry],
+		// Past Settings → Simultaneous Downloads, without raising it (queue.ts, startNow).
+		['force', canForceStart]
 	]
 	const runs: MenuItemConstructorOptions[] = []
 	for (const [action, applies] of bulk) {

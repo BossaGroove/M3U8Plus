@@ -29,6 +29,15 @@ export const canEdit = (task: VideoTask): boolean => !task.isLiving && (PAUSED_S
 export const canRetry = (task: VideoTask): boolean => !task.isLiving && FAILED_VOD_STATUSES.includes(task.status.key)
 
 /**
+ * Force Start applies: an on-demand task waiting in the queue, paused, not started or failed. It starts now, past
+ * Settings → Simultaneous Downloads, without raising that limit (main/tasks/queue.ts, startNow).
+ */
+export const canForceStart = (task: VideoTask): boolean => !task.isLiving && (task.status.key === 'queued' || canStart(task) || canRetry(task))
+
+/** Live recordings that Stop would end: Stop All asks first when there are any (they can't record on). */
+export const isRecording = (task: VideoTask): boolean => task.isLiving && canStop(task)
+
+/**
  * A task that finished with its video (on-demand or a stopped live recording): the only
  * kind "Clear Finished Tasks" removes. Anything waiting, running, paused, failed or
  * interrupted is not finished.

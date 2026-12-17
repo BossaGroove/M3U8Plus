@@ -4,6 +4,17 @@ All notable changes to M3U8 Plus are recorded here. Each release's entry is show
 
 Version headings are `## <version> — <date>`; the release workflow reads the version from the heading, so it must match the tag. Keep each entry on one line: GitHub shows line breaks in release notes as they are.
 
+## 1.2.0 — unreleased
+
+### Added
+
+- **Start All and Stop All:** in the Downloads toolbar; Start All starts every stopped or not started download in list order, within Simultaneous Downloads, and Stop All stops every download, asking first when it would end a live recording.
+- **Force Start:** in a download's right-click menu, starts it now even when Simultaneous Downloads are all in use; the limit stays, so the queue starts the next download only once fewer than the limit run.
+
+### Changed
+
+- **Selected downloads:** their Start, Stop, Retry and Delete buttons sit in the list's header while rows are selected, so the toolbar no longer changes.
+
 ## 1.1.1 — 2026-12-16
 
 **Updating from 1.0.0:** after Install and Restart the window closes but the app keeps running; quit it (⌘Q) to finish the update, then open it again. Later updates restart by themselves.
