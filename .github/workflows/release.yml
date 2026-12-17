@@ -9,29 +9,46 @@ name: Release
 # publish an unsigned build as a pre-release, which Software Update would offer
 # to users with Include Beta Versions on and then fail to install (D50, owner:
 # no pre-releases). The Windows files are built as is (unsigned, never tested).
+#
+# The Mac and Windows builds run side by side, each on its own runner (Windows
+# alone took 10-16 minutes, most of it compressing the installer), and hand
+# their files to the publish job as artifacts. Run it from the Actions tab
+# (Run workflow) for a dry run: both builds as for a release of package.json's
+# version, signed and notarized, and everything but publishing.
 
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
-  release:
-    name: Build, sign, notarize, publish
+  mac:
+    name: Build macOS (universal), sign, notarize
     runs-on: macos-latest
-    permissions:
-      contents: write
     env:
       HAS_SIGNING: ${{ secrets.MACOS_CERTIFICATE_P12 != '' && secrets.APPLE_TEAM_ID != '' }}
       HAS_NOTARY: ${{ secrets.APPLE_ID != '' && secrets.APPLE_APP_PASSWORD != '' }}
     steps:
       - uses: actions/checkout@v5
 
+      # The tag's version; a dry run takes package.json's.
+      - name: Version
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            VERSION=$(node -p 'require("./package.json").version')
+          else
+            VERSION="${GITHUB_REF_NAME#v}"
+          fi
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+
       # Fails before the (long) build if the tagged version has no changelog
       # entry — the release notes feed the GitHub release, which Software
       # Update shows when it offers the version.
       - name: Extract release notes from CHANGELOG.md
         run: |
-          VERSION="${GITHUB_REF_NAME#v}"
           # Strip blank lines from both ends, keeping the ones that separate
           # blocks — markdown needs them around headings and lists.
           trim() {
@@ -58,7 +75,6 @@ jobs:
       # app reports another version — Software Update compares the two.
       - name: Check package.json has this version
         run: |
-          VERSION="${GITHUB_REF_NAME#v}"
           PACKAGE_VERSION=$(node -p 'require("./package.json").version')
           if [ "$PACKAGE_VERSION" != "$VERSION" ]; then
             echo "package.json says $PACKAGE_VERSION — set \"version\": \"$VERSION\", commit, and retag." >&2
@@ -112,23 +128,103 @@ jobs:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: yarn release-mac
 
-      # Provided as is: built with each release, never run or tested, unsigned.
-      # electron-builder makes the NSIS installer on macOS without Wine.
-      - name: Build Windows (x64)
+      - name: Collect release files
         run: |
-          node scripts/fetch-ffmpeg.mjs win32-x64
-          yarn electron-builder --win --publish never
+          mkdir -p upload
+          cp dist/*.dmg dist/*.zip dist/*.blockmap dist/latest-mac.yml upload/
+          ls -l upload
+
+      # DMG and ZIP are compressed already: stored as they are, which is faster.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: files-mac
+          path: upload/
+          compression-level: 0
+          retention-days: 3
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-notes
+          path: release-notes.md
+          retention-days: 3
+          if-no-files-found: error
+
+  # Provided as is: built with each release, never run or tested, unsigned.
+  # electron-builder makes the NSIS installer on macOS without Wine. Its own
+  # runner, so it doesn't wait for the Mac build (yarn pack-win builds the app
+  # itself: fetches the Windows ffmpeg, typechecks, builds, packages).
+  windows:
+    name: Build Windows (x64)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - name: Install dependencies
+        run: |
+          command -v yarn >/dev/null || npm install -g yarn
+          yarn install --frozen-lockfile
+
+      - name: Build Windows (x64)
+        run: yarn pack-win
 
       - name: Collect release files
         run: |
-          mkdir -p artifacts
-          cp dist/*.dmg dist/*.zip dist/*.blockmap dist/*.exe dist/latest*.yml artifacts/
+          mkdir -p upload
+          cp dist/*.exe dist/*.zip dist/latest.yml upload/
+          ls -l upload
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: files-windows
+          path: upload/
+          compression-level: 0
+          retention-days: 3
+          if-no-files-found: error
+
+  # Waits for both builds; a release gets all eight files or none. A dry run
+  # stops before creating the release.
+  publish:
+    name: Publish
+    needs: [mac, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: release-notes
+          path: notes
+
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: files-*
+          merge-multiple: true
+          path: artifacts
+
+      - name: Check the release files
+        run: |
           ls -l artifacts
+          cd artifacts
+          for pattern in '*.dmg' '*.dmg.blockmap' 'M3U8-Plus-mac_*.zip' 'M3U8-Plus-mac_*.zip.blockmap' latest-mac.yml '*.exe' 'M3U8-Plus-win_*.zip' latest.yml; do
+            set -- $pattern
+            if [ ! -e "$1" ]; then
+              echo "missing: $pattern" >&2
+              exit 1
+            fi
+          done
+          [ "$(ls | wc -l)" -eq 8 ] || { echo "expected 8 files" >&2; exit 1; }
 
       - name: Publish GitHub release
+        if: github.event_name == 'push'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "$GITHUB_REF_NAME" artifacts/* \
+            --repo "$GITHUB_REPOSITORY" \
             --title "M3U8 Plus ${GITHUB_REF_NAME#v}" \
-            --notes-file release-notes.md
+            --notes-file notes/release-notes.md
